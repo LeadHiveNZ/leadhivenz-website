@@ -1,0 +1,72 @@
+{
+  "_notes": [
+    "HostFix ad account 4122299028062440 (Pacific/Auckland, NZD). Page 61596524465533. Pixel 2212898842912576 (Lead = 'HostFix owner lead' on hostfix.co.nz).",
+    "Campaigns, ad sets, videos and thumbnails are created (paused). The ads below fail with 'Facebook Page is Missing' until Windsor is granted the HostFix Page.",
+    "All ads: page_id 61596524465533, status paused."
+  ],
+  "campaigns": {
+    "owners_pms": {"campaign_id": "52579568181152", "adset_id": "52579568303352", "budget": "$20/day ad set", "targeting": "25 km around Queenstown + Wanaka, home/recent/frequently in, 30-65"},
+    "tradies": {"campaign_id": "52579568292352", "adset_id": "52579568310752", "budget": "$20/day ad set", "targeting": "25 km around Queenstown + Wanaka + Cromwell, 18-65"},
+    "waitlist": {"campaign_id": "52579568294152", "adset_id": "52579568318752", "budget": "$10/day ad set", "targeting": "NZ, excluding 25 km around Queenstown + Wanaka + Cromwell, 30-65", "verdict": "old version cost $32-44 a lead and brought sign-ups from towns HostFix doesn't serve; keep off unless building a waitlist on purpose"}
+  },
+  "ads": [
+    {
+      "adset": "owners_pms", "name": "Owners | Founding partners video",
+      "drive_file": "HostFix - edited - PREVIEW.mp4", "video_id": "1156723100236306", "image_hash": "9522b7446953022da50aa79443e67048",
+      "headline": "Free to join. Fixed prices. Pay when it's fixed.", "cta": "LEARN_MORE",
+      "link": "https://hostfix.co.nz/?utm_source=facebook&utm_medium=paid&utm_campaign=qt-wanaka-owners&utm_content=founding-video",
+      "message": "Airbnb owners, I've built something for you.\n\nHostFix sorts your maintenance: leaking shower, blocked drain, power's out, whatever it is. You see the fixed price before you say yes, there's no call-out fee on top, and it's free to join. You only pay when something's fixed.\n\nYour cleaner can report it, your guest can scan a QR code in the house, and you get a text at every step. A checked local tradie is on site within 24 hours, 4 if it's urgent. Miss that and the call-out's on us.\n\nWe're launching in Queenstown and Wānaka, with 100+ holiday homes already on the launch list.\n\nFill out the form, watch the 2-minute video, and I'll give you a call."
+    },
+    {
+      "adset": "owners_pms", "name": "Owners | Airbnb owners (nationwide video)",
+      "drive_file": "HostFix - nationwide - PREVIEW.mp4", "video_id": "2360791648003198", "image_hash": "da5cb749d3ac954f223a952bc9e94b9f",
+      "headline": "Your holiday home maintenance, sorted", "cta": "LEARN_MORE",
+      "link": "https://hostfix.co.nz/?utm_source=facebook&utm_medium=paid&utm_campaign=qt-wanaka-owners&utm_content=airbnb-owners-video",
+      "message": "Airbnb owners: I've built something that sorts all your maintenance.\n\nLeaking shower, blocked drain, power outage, whatever it is: your cleaner reports it, your guests can scan a QR code, and you get a text at every step. You see the fixed price and say yes on the app, and the tradie is locked in.\n\nThere's no call-out fee on top and it's free to join. You only pay when something's fixed.\n\nFill out the form, watch how it works, and I'll give you a call.",
+      "_check": "Video shows '25 founding properties, free subscription'. Confirm the founding offer is still open."
+    },
+    {
+      "adset": "owners_pms", "name": "Owners | Ad 1 Changeover",
+      "drive_file": "HostFix video 1 - FB IG ad - quick cuts - PREVIEW (HDR).mp4", "video_id": "1460642239515698", "image_hash": "3206098ff0c47af45a44df55d48df7d0",
+      "headline": "Report it in 30 seconds. Tradie in 24 hrs.", "cta": "LEARN_MORE",
+      "link": "https://hostfix.co.nz/?utm_source=facebook&utm_medium=paid&utm_campaign=qt-wanaka-owners&utm_content=ad1-changeover",
+      "message": "Guest checks in at 3pm and the toilet's running? If you've got a holiday home in Queenstown or Wānaka, you know the feeling.\n\nWith HostFix, you, your cleaner or your guest can report it in 30 seconds. A local, insured tradie is there within 24 hours. You see the fixed price before you book, photos after, and payment is handled.\n\nFree to join for owners and tradies. Tap below and I'll send you the details."
+    },
+    {
+      "adset": "owners_pms", "name": "Owners | Ad 2 Price list",
+      "drive_file": "HostFix video 2 - price list ad - PREVIEW HDR.mp4", "video_id": "28658571837153907", "image_hash": "ffe6cd3bc52c80b1c9c686e6f2952bce",
+      "headline": "The actual price list. Call-out included.", "cta": "LEARN_MORE",
+      "link": "https://hostfix.co.nz/?utm_source=facebook&utm_medium=paid&utm_campaign=qt-wanaka-owners&utm_content=ad2-price-list",
+      "message": "Here's what a tradie actually costs in Queenstown or Wānaka with HostFix:\n\nDripping tap: $235\nBlocked toilet: $245\nLight bulbs (up to 5): $165\nHeat pump fault: $245\n\nCall-out included. No surprises: you see the price before you book and photos after the job.\n\nFree to join, and you only pay when something's fixed. Tap below for the full price list."
+    },
+    {
+      "adset": "owners_pms", "name": "PMs | Ad 3 Property managers",
+      "drive_file": "HostFix video 3 - property managers ad - PREVIEW HDR.mp4", "video_id": "1813847659725573", "image_hash": "d8fcf34fcfee7e7bfd0e755e1597419c",
+      "headline": "Never ring round for a tradie again", "cta": "LEARN_MORE",
+      "link": "https://hostfix.co.nz/?utm_source=facebook&utm_medium=paid&utm_campaign=qt-wanaka-owners&utm_content=ad3-property-managers",
+      "message": "Property managers in Queenstown and Wānaka 👋\n\nIf you look after 10 or more holiday homes, you know the drill: something breaks, a guest is waiting, and you're ringing round for a tradie.\n\nHostFix sorts it. You, your cleaner or your guest reports the job, you see the fixed price before you approve it, and a checked local tradie is on site within 24 hours, 4 if it's urgent. Miss that and the call-out's on us. You get a text at every step.\n\nFree to join. You only pay when something's fixed. Tap below and I'll give you a call."
+    },
+    {
+      "adset": "owners_pms", "name": "Owners | How it works (animated)",
+      "drive_file": "HostFix how it works - animated - PREVIEW.mp4", "video_id": "1765263897911308", "image_hash": "15d3c0743be3020558c9341c19b67b3d",
+      "headline": "Fixed-price repairs for holiday homes", "cta": "LEARN_MORE",
+      "link": "https://hostfix.co.nz/?utm_source=facebook&utm_medium=paid&utm_campaign=qt-wanaka-owners&utm_content=how-it-works",
+      "message": "How HostFix works, in 45 seconds.\n\nSet up your property once: lockbox code, water main, switchboard, house details. When something breaks, log a job, or let your cleaner or guests report it with your approval. A fully vetted tradie with public liability insurance accepts it at a fixed price, and you see exactly what's being done and what it costs.\n\nFree to join for owners. Tap below to get set up.",
+      "_check": "Old version brought 1 lead (looked fake) for $29. Weakest of the owner ads."
+    },
+    {
+      "adset": "tradies", "name": "Tradies | Ad 4",
+      "drive_file": "HostFix video 4 - tradies ad - PREVIEW HDR.mp4", "video_id": "1444848367314610", "image_hash": "c9f323874a791239324f77599b536013",
+      "headline": "Plumbers, sparkies, handymen + any other trades", "cta": "SIGN_UP",
+      "link": "https://hostfix.co.nz/tradies?utm_source=facebook&utm_campaign=launch&utm_content=ad4-tradies",
+      "message": "Plumbers, sparkies, handymen, cleaners + any other trades in Queenstown and Wānaka 👋\n\nHoliday homes need fixing every week: plumbing, electrical, cleaning, gardening, painting, roofing, heat pumps, locks and more. HostFix sends you the jobs, at a fixed price, straight to your phone.\n\n💰 See your pay before you accept. Take the jobs that suit you\n🧾 No quoting, no invoicing, no chasing. We do the paperwork\n🔒 The price is held on the owner's card before you go, and your pay is guaranteed up to $1,000 a job\n🤝 Free to join. Bring your own clients for 5%\n\n100+ holiday homes already on the launch list. Get in before the jobs start 👇"
+    },
+    {
+      "adset": "waitlist", "name": "Waitlist | Ad 5 Is your town next",
+      "drive_file": "HostFix video 5 - coming to your town ad - PREVIEW HDR.mp4", "video_id": "1702222158122993", "image_hash": "41cf5bfdfbbae23c08d0019094621b89",
+      "headline": "Is your town next?", "cta": "SIGN_UP",
+      "link": "https://hostfix.co.nz/?utm_source=facebook&utm_medium=paid&utm_campaign=waitlist&utm_content=ad5-town-next",
+      "message": "Own a holiday home anywhere in New Zealand?\n\nWe're launching HostFix in Queenstown: fixed-price repairs from insured tradies, booked from your phone. We're opening town by town, and the towns with the most owner and property manager sign-ups get set up next.\n\nTap below, tell us where your place is, and let's get your town next."
+    }
+  ]
+}

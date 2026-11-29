@@ -121,6 +121,12 @@ Open areas used in the spec (confirm first):
 | HostFix \| Tradies LEADS \| QT + Wanaka + Cromwell (Ad 4) | 120252059974030026 | 120252059974630026 | $20/day (ad set) | waiting on HostFix page access |
 | HostFix \| Owners + Property Managers LEADS \| QT + Wanaka | 120252060087470026 | 120252060089030026 | $20/day (ad set) | waiting on HostFix page access |
 
+**Superseded for HostFix:** HostFix now has its own ad account, **4122299028062440**. All HostFix
+campaigns, ad sets, the 8 videos from Drive and their thumbnails are built there (paused). The ad
+copy and IDs are in `hostfix-ads.json`. The two HostFix campaigns above in the LeadHive account
+(120252059974030026, 120252060087470026) have no ads and should be deleted when that account is
+connected again.
+
 HostFix page: **61596524465533** (facebook.com/profile.php?id=61596524465533). Meta returns "Facebook
 Page is Missing" until the page is added to the business, connected to ad account 980467938118272,
 and ticked when Windsor is reconnected.
