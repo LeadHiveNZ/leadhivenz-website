@@ -117,14 +117,14 @@ Open areas used in the spec (confirm first):
 | Campaign | Campaign ID | Ad set ID | Budget | Ad |
 |---|---|---|---|---|
 | LeadHive \| Handyman Partners \| Open regions | 120252059969580026 | 120252059971160026 | $10/day (campaign) | 120252059984730026 "Handymen - Joe video v2" |
-| LeadHive \| Sparky Partners \| Open regions | 120252059970060026 | 120252059972470026 | $10/day (campaign) | 120252059985520026 raw cut (interim) |
+| LeadHive \| Sparky Partners \| Open regions | 120252059970060026 | 120252059972470026 | $10/day (campaign) | 120252060024450026 "Sparkies - Joe video (edited cut)" |
 | HostFix \| Tradies LEADS \| QT + Wanaka + Cromwell (Ad 4) | 120252059974030026 | 120252059974630026 | $20/day (ad set) | waiting on HostFix page id |
 
 Videos uploaded to the new account from Google Drive (files are link-shared):
 - Handymen - edited (Drive `1-o_8LMH-6VZ8WrcYwHUWg9q7StH-4cEs`) → video `1698273195236361`, thumbnail hash `d508cf34216945095e43f2c86893c0ea`
-- Sparkies raw (Drive `1uMBeeEb7qWLH4n51pxbdoIE5U6M5t9lc`) → video `1128216699842193`, thumbnail hash `e2482fd8deb00a848202928c3836d69f`.
-  The edited sparky cut (2x better) is not in Drive; swap it in when found. The raw file shows a
-  "Made with Videoleap" watermark near the start.
+- Sparkies - edited (Drive `1pUE0hi7dlm38zfyZYsj7PnQCFXIFGogo`) → video `1161605213474161`, thumbnail hash `e8af9adaaa1a6c9a9c987160e6d48f43`.
+  The raw cut (video `1128216699842193`) was uploaded first as a stand-in; its ad was deleted once the
+  edited cut arrived.
 - HostFix video 4 - tradies (Drive `1Zauv1Q6iFBA3XFsETajdaXEQsSrtKsfp`) → video `1885450432901560`, thumbnail hash `c9f323874a791239324f77599b536013`
 
 The pixel (`2212898842912576`) was accepted on the new account. The Tipsy Tui is not built yet: its
