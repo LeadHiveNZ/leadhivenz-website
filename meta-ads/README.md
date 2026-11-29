@@ -121,11 +121,14 @@ Open areas used in the spec (confirm first):
 | HostFix \| Tradies LEADS \| QT + Wanaka + Cromwell (Ad 4) | 120252059974030026 | 120252059974630026 | $20/day (ad set) | waiting on HostFix page access |
 | HostFix \| Owners + Property Managers LEADS \| QT + Wanaka | 120252060087470026 | 120252060089030026 | $20/day (ad set) | waiting on HostFix page access |
 
-**Superseded for HostFix:** HostFix now has its own ad account, **4122299028062440**. All HostFix
-campaigns, ad sets, the 8 videos from Drive and their thumbnails are built there (paused). The ad
-copy and IDs are in `hostfix-ads.json`. The two HostFix campaigns above in the LeadHive account
-(120252059974030026, 120252060087470026) have no ads and should be deleted when that account is
-connected again.
+**Decision (30 Nov 2026): one ad account for everything.** Joe wants all ads (LeadHive, HostFix,
+The Tipsy Tui) in **Joe Ingram 980467938118272**, with Windsor connected to that account only.
+The HostFix campaigns briefly built in the separate HostFix ad account (4122299028062440) were
+deleted; its uploaded videos stay in that account's library unused. HostFix ads go into the two
+HostFix campaigns above. Video IDs and thumbnail hashes in `hostfix-ads.json` belong to the HostFix
+account, so the five videos not yet in 980467938118272 (nationwide, Ad 1, Ad 2, Ad 5, animated) must
+be uploaded again there. The copy in `hostfix-ads.json` is unchanged. Windsor still needs the HostFix
+**Page** granted, or every HostFix ad fails with "Facebook Page is Missing".
 
 HostFix page: **61596524465533** (facebook.com/profile.php?id=61596524465533). Meta returns "Facebook
 Page is Missing" until the page is added to the business, connected to ad account 980467938118272,
