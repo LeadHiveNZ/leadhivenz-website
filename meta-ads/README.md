@@ -118,7 +118,27 @@ Open areas used in the spec (confirm first):
 |---|---|---|---|---|
 | LeadHive \| Handyman Partners \| Open regions | 120252059969580026 | 120252059971160026 | $10/day (campaign) | 120252059984730026 "Handymen - Joe video v2" |
 | LeadHive \| Sparky Partners \| Open regions | 120252059970060026 | 120252059972470026 | $10/day (campaign) | 120252060024450026 "Sparkies - Joe video (edited cut)" |
-| HostFix \| Tradies LEADS \| QT + Wanaka + Cromwell (Ad 4) | 120252059974030026 | 120252059974630026 | $20/day (ad set) | waiting on HostFix page id |
+| HostFix \| Tradies LEADS \| QT + Wanaka + Cromwell (Ad 4) | 120252059974030026 | 120252059974630026 | $20/day (ad set) | waiting on HostFix page access |
+| HostFix \| Owners + Property Managers LEADS \| QT + Wanaka | 120252060087470026 | 120252060089030026 | $20/day (ad set) | waiting on HostFix page access |
+
+HostFix page: **61596524465533** (facebook.com/profile.php?id=61596524465533). Meta returns "Facebook
+Page is Missing" until the page is added to the business, connected to ad account 980467938118272,
+and ticked when Windsor is reconnected.
+
+Owners + PMs ad set: custom 25 km radius around Queenstown and Wānaka, location types home / recent /
+frequently in (catches absentee holiday-home owners), age 30–65, Advantage+ audience off, pixel `LEAD`
+("HostFix owner lead" fires on the hostfix.co.nz form). Two ads to add:
+1. **Owners | Founding partners video**: video `1337158968505942` (Drive "HostFix - edited"),
+   thumbnail `9522b7446953022da50aa79443e67048`, headline "Free to join. Fixed prices. Pay when it's
+   fixed.", CTA Learn more, link `https://hostfix.co.nz/?utm_source=facebook&utm_medium=paid&utm_campaign=qt-wanaka-owners&utm_content=founding-video`.
+   Copy = the original founding-partners text, with "first 25 Queenstown properties / not in
+   Queenstown?" replaced by "We're launching in Queenstown and Wānaka, with 100+ holiday homes already
+   on the launch list."
+2. **Property managers video**: video `1285228010673174` (Drive "HostFix video 3 - property managers"),
+   thumbnail `d8fcf34fcfee7e7bfd0e755e1597419c`, headline "Never ring round for a tradie again", CTA
+   Learn more, link `...&utm_campaign=qt-wanaka-owners&utm_content=pm-video`.
+
+HostFix tradies (Ad 4): video `1885450432901560`, thumbnail `c9f323874a791239324f77599b536013`.
 
 Videos uploaded to the new account from Google Drive (files are link-shared):
 - Handymen - edited (Drive `1-o_8LMH-6VZ8WrcYwHUWg9q7StH-4cEs`) → video `1698273195236361`, thumbnail hash `d508cf34216945095e43f2c86893c0ea`
