@@ -138,6 +138,13 @@ email), whose Facebook connection 11186457 expired on 22 Nov 2026 and must be re
 When the Instant Form campaigns go live, pause the pixel campaigns (or they double the spend once the
 pixel is shared).
 
+**Live 30 Nov 2026:** Joe no longer uses Make, so form leads are read in Meta Business Suite → Leads
+Center. Instant Form campaigns enabled; pixel campaigns (120252059969580026, 120252059970060026)
+paused. The Tipsy Tui rebuilt as a Click-to-Messenger ad (enquiries go to the Tipsy Tui page inbox):
+campaign 120252060172570026 (OUTCOME_ENGAGEMENT, $10/day), ad set 120252060172730026 (Canterbury towns,
+24–65, CONVERSATIONS), ad 120252060174720026 (old video 1005955888818396 reused, original copy),
+enabled.
+
 **Decision (30 Nov 2026): one ad account for everything.** Joe wants all ads (LeadHive, HostFix,
 The Tipsy Tui) in **Joe Ingram 980467938118272**, with Windsor connected to that account only.
 The HostFix campaigns briefly built in the separate HostFix ad account (4122299028062440) were
