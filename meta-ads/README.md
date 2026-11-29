@@ -121,6 +121,23 @@ Open areas used in the spec (confirm first):
 | HostFix \| Tradies LEADS \| QT + Wanaka + Cromwell (Ad 4) | 120252059974030026 | 120252059974630026 | $20/day (ad set) | waiting on HostFix page access |
 | HostFix \| Owners + Property Managers LEADS \| QT + Wanaka | 120252060087470026 | 120252060089030026 | $20/day (ad set) | waiting on HostFix page access |
 
+**Pixel problem (30 Nov 2026):** the website-form ads above show "Unassociated pixel": ad account
+980467938118272 has no access to pixel 2212898842912576 (it belongs to the old/restricted business).
+Fix = share the pixel with this ad account in the pixel owner's Business Settings (Joe only).
+Workaround built: Instant Form versions that need no pixel (cheapest format historically).
+
+| Campaign | Campaign ID | Ad set ID | Ad ID | Form |
+|---|---|---|---|---|
+| LeadHive \| Handyman Partners \| Instant Form \| Open regions ($10/day) | 120252060165540026 | 120252060167380026 | 120252060169040026 | 1473330854891332 "Handyman area check (Dec 2026)" |
+| LeadHive \| Sparky Partners \| Instant Form \| Open regions ($10/day) | 120252060166000026 | 120252060168050026 | 120252060169390026 | 1946449153008246 "Sparky area check (Dec 2026)" |
+
+Forms: Higher-intent review on, name / phone / email / business name / region (open regions + "Somewhere
+else"), end screen links to leadhivenz.com/how-it-works. Leads reach Joe through Make scenario 7552650
+"LeadHive: Meta lead → 2-minute follow-up" (email alert + Pipedrive lead + 2-minute call task + holding
+email), whose Facebook connection 11186457 expired on 22 Nov 2026 and must be reauthorised in Make.
+When the Instant Form campaigns go live, pause the pixel campaigns (or they double the spend once the
+pixel is shared).
+
 **Decision (30 Nov 2026): one ad account for everything.** Joe wants all ads (LeadHive, HostFix,
 The Tipsy Tui) in **Joe Ingram 980467938118272**, with Windsor connected to that account only.
 The HostFix campaigns briefly built in the separate HostFix ad account (4122299028062440) were
