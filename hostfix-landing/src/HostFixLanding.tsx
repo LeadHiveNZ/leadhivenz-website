@@ -99,9 +99,16 @@ export function HostFixLanding({ saveLead }: Props) {
               {unlocked ? (
                 <div className="hf-card hf-done">
                   <p className="hf-done-title">You're in.</p>
-                  <p>Watch the 2-minute video below. We'll give you a quick call to set you up. It's free.</p>
-                  <button type="button" className="hf-btn hf-btn-plum" onClick={() => videoRef.current?.scrollIntoView({ behavior: "smooth" })}>
-                    Watch the video
+                  <p>
+                    Holiday home in Queenstown, Arrowtown or Wānaka? Set up your free account now and add your properties, so you're
+                    ready the day bookings open. No card needed.
+                  </p>
+                  <a className="hf-btn hf-btn-plum" href="https://app.hostfix.co.nz/sign-up">
+                    Set up my free account
+                  </a>
+                  <p>Somewhere else in New Zealand? We'll email you when your town opens.</p>
+                  <button type="button" className="hf-btn hf-btn-ghost" onClick={() => videoRef.current?.scrollIntoView({ behavior: "smooth" })}>
+                    Watch the 2-minute video
                   </button>
                 </div>
               ) : (

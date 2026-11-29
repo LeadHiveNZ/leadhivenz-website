@@ -83,6 +83,7 @@
 .hf-btn-lime:hover { transform: translateY(-1px); background: #def75a; }
 .hf-btn-lime:active { transform: translateY(1px); }
 .hf-btn-plum { background: var(--plum); color: #fff; margin-top: 6px; }
+.hf-btn-ghost { background: transparent; border: 1px solid var(--ink); color: var(--ink); }
 .hf-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
 
 .hf-done { padding: 24px; color: var(--ink); display: grid; gap: 8px; }

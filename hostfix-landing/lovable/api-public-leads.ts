@@ -10,6 +10,7 @@ const LEAD_EMAIL_TO = "hello@leadhivenz.com";
 // Resend's shared sender: it can only deliver to the address that owns the Resend account.
 // Once a domain is verified in Resend, change this to an address on that domain.
 const LEAD_EMAIL_FROM = "HostFix Leads <onboarding@resend.dev>";
+const WELCOME_EMAIL_FROM = "HostFix <hello@hostfix.co.nz>";
 
 function text(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
@@ -116,12 +117,13 @@ export const Route = createFileRoute("/api/public/leads")({
         }
 
         // Every failure after saving returns success, including missing secrets and timeouts.
+        const key = process.env["RESEND_API_KEY"];
+        if (!key) {
+          console.error("RESEND_API_KEY is not set, so no lead email was sent");
+          return Response.json({ ok: true, emailed: false });
+        }
+        let emailed = false;
         try {
-          const key = process.env["RESEND_API_KEY"];
-          if (!key) {
-            console.error("RESEND_API_KEY is not set, so no lead email was sent");
-            return Response.json({ ok: true, emailed: false });
-          }
           const source = [lead.utm_source, lead.utm_campaign, lead.utm_content].filter(Boolean).join(" / ") || "direct";
           const lines = [
             `New HostFix lead. Call within the hour.`,
@@ -155,13 +157,49 @@ export const Route = createFileRoute("/api/public/leads")({
           if (!response.ok) {
             // Do not log provider bodies: they may contain credentials or submitted details.
             console.error(`Lead email failed [${response.status}]`);
-            return Response.json({ ok: true, emailed: false });
+          } else {
+            emailed = true;
           }
-          return Response.json({ ok: true, emailed: true });
         } catch {
           console.error("Lead email failed");
-          return Response.json({ ok: true, emailed: false });
         }
+
+        // The lead's own welcome email, with the link to set up their account. Never changes the answer.
+        try {
+          const firstName = lead.name.split(/\s+/)[0];
+          const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            signal: AbortSignal.timeout(10000),
+            headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": `hostfix-lead-welcome-${saved.id}` },
+            body: JSON.stringify({
+              from: WELCOME_EMAIL_FROM,
+              to: [lead.email],
+              reply_to: "hello@hostfix.co.nz",
+              subject: "Your HostFix account: set it up in 2 minutes",
+              text: `Hi ${firstName},
+
+Thanks for your interest in HostFix: fixed-price repairs for holiday homes, with a checked local tradie on site within 24 hours.
+
+If your place is in Queenstown, Arrowtown or Wānaka, you can set up your account now:
+
+https://app.hostfix.co.nz/sign-up
+
+It takes about 2 minutes. Add your properties and you're ready the day bookings open. It's free, and no card is needed yet: we'll email you the day we go live, and you add one then. It's only charged when a job is done.
+
+Somewhere else in New Zealand? We're opening town by town, and we'll email you when yours opens.
+
+Any questions, just reply to this email.
+
+Joe
+HostFix
+hello@hostfix.co.nz`,
+            }),
+          });
+          if (!response.ok) console.error("Lead welcome email failed", response.status);
+        } catch {
+          console.error("Lead welcome email failed");
+        }
+        return Response.json({ ok: true, emailed });
       },
     },
   },
