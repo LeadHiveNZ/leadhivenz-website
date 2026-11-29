@@ -112,5 +112,16 @@ Open areas used in the spec (confirm first):
 - **Sparky:** Northland, Hawke's Bay (Napier), Gisborne, New Plymouth, Nelson, Dunedin, Invercargill,
   plus Auckland outside South Auckland **only if** the Auckland Electrician spot is confirmed open.
 
+### Built in the new account (29 Nov 2026, all paused)
+
+| Campaign | Campaign ID | Ad set ID | Budget | Ad |
+|---|---|---|---|---|
+| LeadHive \| Handyman Partners \| Open regions | 120252059969580026 | 120252059971160026 | $10/day (campaign) | waiting on video |
+| LeadHive \| Sparky Partners \| Open regions | 120252059970060026 | 120252059972470026 | $10/day (campaign) | waiting on video |
+| HostFix \| Tradies LEADS \| QT + Wanaka + Cromwell (Ad 4) | 120252059974030026 | 120252059974630026 | $20/day (ad set) | waiting on video + HostFix page id |
+
+The pixel (`2212898842912576`) was accepted on the new account. The Tipsy Tui is not built yet: its
+Messenger lead form has to be recreated on the new account first.
+
 Do not rebuild: Traffic-objective campaigns, Workshop Recording, Content Hive (Melbourne), Tradie
 Website AU, HostFix Waitlist Ad 5, sparky raw cut, workshop stills and retargeting.
