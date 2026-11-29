@@ -16,6 +16,9 @@ clients/
     manawatu-electrician-master.html
     README.md                   routes, Lovable project, Google Ads build, pre-launch checks
     screens/                    rendered previews of each page
+meta-ads/
+  README.md                     Meta ads playbook: what worked, what didn't, rebuild plan
+  rebuild-spec.json             exact settings to rebuild the winners in the new ad account
 ```
 
 Preview any client file directly in a browser; add `?page=<key>` to view a service page.

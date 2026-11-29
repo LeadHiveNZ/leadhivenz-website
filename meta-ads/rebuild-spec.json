@@ -1,0 +1,201 @@
+{
+  "_notes": [
+    "Target ad account: 980467938118272 (new, Pacific/Auckland, NZD). Source: 2069841593323757 (closed).",
+    "Budgets are in NZD cents (1000 = $10.00/day). Everything is created paused.",
+    "video_id values are placeholders: upload each video to the new account first (create_ad_video) and paste the returned id.",
+    "Confirm open-area geo lists with Joe before launching. Geo city keys come from the old account's targeting."
+  ],
+  "pixel_id": "2212898842912576",
+  "pages": {
+    "leadhive": "1232945516571020",
+    "tipsy_tui": "661637933700070"
+  },
+  "campaigns": [
+    {
+      "name": "LeadHive | Handyman Partners | Open regions",
+      "objective": "OUTCOME_LEADS",
+      "daily_budget": 1000,
+      "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+      "special_ad_categories": [],
+      "adsets": [
+        {
+          "name": "Handymen | open regions | 25-65 | Lead",
+          "optimization_goal": "OFFSITE_CONVERSIONS",
+          "billing_event": "IMPRESSIONS",
+          "destination_type": "WEBSITE",
+          "promoted_object": {"pixel_id": "2212898842912576", "custom_event_type": "LEAD"},
+          "advantage_audience": true,
+          "targeting": {
+            "age_min": 25,
+            "age_max": 65,
+            "geo_locations": {
+              "cities": [
+                {"key": "1672167", "radius": 25, "distance_unit": "mile", "_name": "Palmerston North"},
+                {"key": "1671896", "radius": 25, "distance_unit": "mile", "_name": "New Plymouth"},
+                {"key": "1671293", "radius": 25, "distance_unit": "mile", "_name": "Invercargill"},
+                {"key": "1670988", "radius": 25, "distance_unit": "mile", "_name": "Dunedin"},
+                {"key": "1671886", "radius": 25, "distance_unit": "mile", "_name": "Nelson"}
+              ],
+              "regions": [
+                {"key": "2727", "_name": "Gisborne District"},
+                {"key": "2730", "_name": "Marlborough Region"},
+                {"key": "2738", "_name": "West Coast"}
+              ],
+              "location_types": ["home", "recent"]
+            }
+          },
+          "ads": [
+            {
+              "name": "Handymen - Joe video v2",
+              "page_id": "1232945516571020",
+              "video_id": "<UPLOAD: handyman Joe video v2>",
+              "headline": "Only 1 Handyman Per Region",
+              "call_to_action_type": "LEARN_MORE",
+              "link": "https://leadhivenz.com/handymen?utm_source=facebook&utm_medium=paid_social&utm_campaign=handyman-partner-nz&utm_content=video-v2",
+              "message": "Handymen: tired of chasing quotes that go nowhere?\n\nI run Google Ads that put ONE handyman at the top of Google the moment someone in your area needs a job done. They tap. Your phone rings. No competing with 5 other handymen on Builderscrack for the same job.\n\n✅ Exclusive: only 1 handyman per region\n✅ Inbound calls from people who need the work done now, not quote-shoppers\n✅ Your own landing page + call tracking, ads live within 24 hours\n\nIs your region still open? Tap below, leave your number and your region, and I'll personally give you a call to tell you straight."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LeadHive | Sparky Partners | Open regions",
+      "objective": "OUTCOME_LEADS",
+      "daily_budget": 1000,
+      "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+      "special_ad_categories": [],
+      "adsets": [
+        {
+          "name": "Sparkies | open regions | 25-65 | Lead",
+          "optimization_goal": "OFFSITE_CONVERSIONS",
+          "billing_event": "IMPRESSIONS",
+          "destination_type": "WEBSITE",
+          "promoted_object": {"pixel_id": "2212898842912576", "custom_event_type": "LEAD"},
+          "advantage_audience": true,
+          "targeting": {
+            "age_min": 25,
+            "age_max": 65,
+            "geo_locations": {
+              "cities": [
+                {"key": "1671880", "radius": 25, "distance_unit": "mile", "_name": "Napier (Hawke's Bay)"},
+                {"key": "1671896", "radius": 25, "distance_unit": "mile", "_name": "New Plymouth"},
+                {"key": "1671886", "radius": 25, "distance_unit": "mile", "_name": "Nelson"},
+                {"key": "1670988", "radius": 25, "distance_unit": "mile", "_name": "Dunedin"},
+                {"key": "1671293", "radius": 25, "distance_unit": "mile", "_name": "Invercargill"}
+              ],
+              "regions": [
+                {"key": "2732", "_name": "Northland Region"},
+                {"key": "2727", "_name": "Gisborne District"}
+              ],
+              "location_types": ["home", "recent"],
+              "_optional_if_confirmed_open": {"cities": [{"key": "1670745", "radius": 20, "distance_unit": "mile", "_name": "Auckland (check South Auckland exclusion)"}]}
+            }
+          },
+          "ads": [
+            {
+              "name": "Sparkies - Joe video (edited cut)",
+              "page_id": "1232945516571020",
+              "video_id": "<UPLOAD: sparky edited cut>",
+              "headline": "Only 1 Sparky Per Region",
+              "call_to_action_type": "LEARN_MORE",
+              "link": "https://leadhivenz.com/sparkies?utm_source=facebook&utm_medium=paid_social&utm_campaign=sparky-partner-nz&utm_content=video-edited",
+              "message": "Sparkies: tired of chasing quotes that go nowhere?\n\nI run Google Ads that put ONE electrician at the top of Google the moment someone in your area needs a sparky right now. They tap. Your phone rings. Nobody else gets that lead.\n\n✅ Exclusive: only 1 electrician per region\n✅ Inbound calls from people who need a sparky today, not quote-shoppers\n✅ Your own landing page + call tracking, ads live within 24 hours\n\nIs your region still open? Tap below, leave your number and your region, and I'll personally give you a call to tell you straight."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HostFix | Tradies LEADS | QT + Wanaka + Cromwell (Ad 4)",
+      "objective": "OUTCOME_LEADS",
+      "adsets": [
+        {
+          "name": "Tradies | QT + Wanaka + Cromwell 25km | Lead",
+          "daily_budget": 2000,
+          "optimization_goal": "OFFSITE_CONVERSIONS",
+          "billing_event": "IMPRESSIONS",
+          "destination_type": "WEBSITE",
+          "promoted_object": {"pixel_id": "2212898842912576", "custom_event_type": "LEAD"},
+          "advantage_audience": false,
+          "targeting": {
+            "age_min": 18,
+            "age_max": 65,
+            "geo_locations": {
+              "custom_locations": [
+                {"latitude": -44.6998, "longitude": 169.1324, "radius": 25, "distance_unit": "kilometer", "_name": "Wanaka"},
+                {"latitude": -45.0312, "longitude": 168.6626, "radius": 25, "distance_unit": "kilometer", "_name": "Queenstown"},
+                {"latitude": -45.0381, "longitude": 169.1966, "radius": 25, "distance_unit": "kilometer", "_name": "Cromwell"}
+              ],
+              "location_types": ["frequently_in", "home", "recent"]
+            }
+          },
+          "ads": [
+            {
+              "name": "Ad 4 | Tradies | Joe video | LEADS",
+              "page_id": "<HostFix page id: check in Ads Manager>",
+              "video_id": "<UPLOAD: HostFix Ad 4 tradies video>",
+              "headline": "Plumbers, sparkies, handymen + any other trades",
+              "call_to_action_type": "SIGN_UP",
+              "link": "https://hostfix.co.nz/tradies?utm_source=facebook&utm_campaign=launch&utm_content=ad4-tradies",
+              "message": "Plumbers, sparkies, handymen, cleaners + any other trades in Queenstown and Wānaka 👋\n\nHoliday homes need fixing every week: plumbing, electrical, cleaning, gardening, painting, roofing, heat pumps, locks and more. HostFix sends you the jobs, at a fixed price, straight to your phone.\n\n💰 See your pay before you accept. Take the jobs that suit you\n🧾 No quoting, no invoicing, no chasing. We do the paperwork\n🔒 The price is held on the owner's card before you go, and your pay is guaranteed up to $1,000 a job\n🤝 Free to join. Bring your own clients for 5%\n\n100+ holiday homes already on the launch list. Get in before the jobs start 👇"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Tipsy Tui",
+      "objective": "OUTCOME_LEADS",
+      "daily_budget": 1000,
+      "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+      "adsets": [
+        {
+          "name": "Canterbury towns | Messenger lead form",
+          "optimization_goal": "LEAD_GENERATION",
+          "billing_event": "IMPRESSIONS",
+          "destination_type": "LEAD_FORM_MESSENGER",
+          "promoted_object": {"page_id": "661637933700070"},
+          "advantage_audience": true,
+          "targeting": {
+            "age_min": 24,
+            "age_max": 65,
+            "geo_locations": {
+              "cities": [
+                {"key": "1671152", "radius": 25, "distance_unit": "mile", "_name": "Hanmer Springs"},
+                {"key": "1671327", "radius": 25, "distance_unit": "mile", "_name": "Kaikoura"},
+                {"key": "1671783", "radius": 25, "distance_unit": "mile", "_name": "Methven"},
+                {"key": "1672484", "radius": 25, "distance_unit": "mile", "_name": "Rolleston"},
+                {"key": "1672747", "radius": 25, "distance_unit": "mile", "_name": "Tekapo"},
+                {"key": "1672826", "radius": 25, "distance_unit": "mile", "_name": "Timaru"},
+                {"key": "2673712", "radius": 25, "distance_unit": "mile", "_name": "Akaroa"},
+                {"key": "2673713", "radius": 25, "distance_unit": "mile", "_name": "Ashburton"},
+                {"key": "2687052", "radius": 25, "distance_unit": "mile", "_name": "Rangiora"}
+              ],
+              "location_types": ["home", "recent"]
+            }
+          },
+          "ads": [
+            {
+              "name": "Video Ad",
+              "page_id": "661637933700070",
+              "video_id": "<UPLOAD: Tipsy Tui video>",
+              "headline": "Mobile Bar Hire for Your Next Event",
+              "call_to_action_type": "GET_QUOTE",
+              "message": "Planning a wedding, birthday, or corporate event in Canterbury? 🍹 The Tipsy Tui brings a fully-stocked mobile bar straight to your event — no stress, no logistics, just good drinks and good vibes. Send us your date and we'll get you a quote within 24 hours.",
+              "_note": "Messenger lead form must be recreated on the new account (create_lead_form) before this ad can be built."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "do_not_rebuild": [
+    "Any OUTCOME_TRAFFIC campaign (HostFix Launch Ads 1-4, Founding partners traffic)",
+    "Workshop Recording - NZ + AU",
+    "Content Hive (Melbourne)",
+    "Tradie Website $500 - AU",
+    "HostFix | Waitlist Ad 5 (NZ excl QT Lakes)",
+    "Sparkies - Joe video (raw cut)",
+    "Workshop stills, Video D and retargeting ad sets"
+  ]
+}

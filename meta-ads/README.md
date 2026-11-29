@@ -1,0 +1,116 @@
+# Meta ads playbook: what worked, what didn't, and how to rebuild
+
+Source: Windsor read of the old ad account **2069841593323757** ("Joe Ingram"), last 90 days
+(31 Aug – 28 Nov 2026), plus the area-check emails in Gmail. The account was **closed** when its
+time zone was changed from Los Angeles to Auckland; Meta created a new account,
+**980467938118272** (Pacific/Auckland, NZD), which is empty. The business account is also
+restricted (banner in Ads Manager); nothing can run until that review clears.
+
+Total spend in 90 days: **$5,086 NZD**. Pixel: `2212898842912576`. LeadHive Facebook page:
+`1232945516571020`. The Tipsy Tui page: `661637933700070`. Content Hive page: `1264700826728952`.
+
+## Scoreboard
+
+| Campaign | Spend | Results | Cost each | Verdict |
+|---|---|---|---|---|
+| Handyman partner, Instant Form (31 Aug – 1 Oct) | $305 | 120 leads | $2.54 | **Winner** |
+| Handyman partner, website (20 Oct – 24 Nov), "Joe video v2" | $258 | 85 area checks | $3.04 | **Winner** |
+| HostFix Tradies, QT + Wānaka + Cromwell (Ad 4) | $20 | 6 sign-ups | $3.36 | **Winner** |
+| Electrician partner, Instant Form (31 Aug – 1 Oct) | $260 | 54 leads | $4.81 | **Winner** |
+| Plumber partner, Instant Form (22 Sep – 1 Oct) | $89 | 15 leads | $5.94 | Good |
+| The Tipsy Tui, Messenger lead form | $322 | 35 leads | $9.20 | Good |
+| Sparky partner, website, "edited cut" | $172 | 18 area checks | $9.54 | Good |
+| Tradie AI Workshop (Video C "$1k anchor" did most of it) | $1,757 | 42 tickets, $2,400 | ROAS 1.37 | Profitable, only for live events |
+| Sparky partner, website, "raw cut" | $172 | 9 area checks | $19.06 | Drop (edited cut is 2x better) |
+| Tradie Website $500 NZ, "Video v2 short" | $380 | 19 leads | $20.00 | Only if website sales close |
+| HostFix Queenstown owners, Founding partners LEADS | $178 | 8 leads | $22.30 | OK, owners are a harder sell |
+| Tradie Website $500 AU | $212 | 7 leads | $30.22 | **Loser** |
+| HostFix Waitlist Ad 5 (NZ excl. QT) | $44 | 1 lead | $44 | **Loser**, leads outside service area |
+| Content Hive (Melbourne) | $199 | 5 leads | $39.89 | **Loser** (CTA was set to "Book travel") |
+| HostFix Launch LEADS, owners QT + Wānaka | $100 | 2 leads | $49.98 | **Loser** |
+| HostFix Launch Ads 1–4 + Founding partners, **Traffic objective** | $114 | 0 leads | – | **Loser**: Traffic objective buys clicks, not leads |
+| Workshop Recording, NZ + AU | $221 | 1 sale ($50) | $221 | **Loser** |
+| Workshop retargeting, Video D, stills | $129 | 0 sales | – | **Loser** |
+
+## The winning formula (tradie partner recruitment)
+
+1. **Objective:** Leads (`OUTCOME_LEADS`). Never Traffic.
+2. **Optimisation:** either Meta Instant Form (`QUALITY_LEAD`, destination `ON_AD`) or the website
+   area-check form (`OFFSITE_CONVERSIONS` on pixel event `LEAD`, destination website). Instant Forms
+   were cheaper per lead; the website version produced the sign-ups that became clients (Duncan,
+   Keystone Homes, Steve King, Philsbuilder, TDS Builders, SGS, Craig Otway, H Painting).
+3. **Budget:** $5–10 a day per trade, campaign budget, lowest cost. Small is enough in NZ.
+4. **Audience:** age 25–65, Advantage+ audience on, cities with a 25-mile radius plus regions.
+   **Target open areas only, exclude taken ones.** The last sparky campaign was aimed at
+   Wellington / Hamilton / Christchurch and the last handyman one at Tauranga / Hamilton / Dunedin /
+   Hawke's Bay, all of which are now sold, so 62% of recent sign-ups were for taken areas.
+5. **Creative:** Joe talking to camera. The edited cut beat the raw cut 2 to 1.
+6. **Hook and copy:** "Tired of chasing quotes that go nowhere?" + "Only 1 [trade] per region" +
+   "Is your region still open? Tap below…". CTA "Learn more" (website) or "See details" (form).
+7. **Fatigue:** NZ audiences burn out fast (52 → 29 → 5 sign-ups a week). Refresh the video every
+   2–3 weeks.
+8. **Follow-up:** area checks go to the closer within 15 minutes. 81 October sign-ups were never
+   forwarded.
+
+### Winning copy: handyman (website, $3.04 per area check)
+
+> Handymen: tired of chasing quotes that go nowhere?
+>
+> I run Google Ads that put ONE handyman at the top of Google the moment someone in your area needs a
+> job done. They tap. Your phone rings. No competing with 5 other handymen on Builderscrack for the
+> same job.
+>
+> ✅ Exclusive: only 1 handyman per region
+> ✅ Inbound calls from people who need the work done now, not quote-shoppers
+> ✅ Your own landing page + call tracking, ads live within 24 hours
+>
+> Is your region still open? Tap below, leave your number and your region, and I'll personally give
+> you a call to tell you straight.
+
+Headline: **Only 1 Handyman Per Region** · CTA: Learn more ·
+Link: `https://leadhivenz.com/handymen?utm_source=facebook&utm_medium=paid_social&utm_campaign=handyman-partner-nz&utm_content=video-v2`
+
+### Winning copy: sparky (website, edited cut, $9.54 per area check)
+
+Same structure as handyman, with "Sparkies", "ONE electrician", "needs a sparky right now",
+"Nobody else gets that lead", "only 1 electrician per region", "people who need a sparky today".
+Headline: **Only 1 Sparky Per Region** · CTA: Learn more ·
+Link: `https://leadhivenz.com/sparkies?utm_source=facebook&utm_medium=paid_social&utm_campaign=sparky-partner-nz&utm_content=video-edited`
+
+### Winning copy: Instant Form version (handyman $2.54, electrician $4.81, plumber $5.94)
+
+> Tired of chasing quotes that go nowhere? We send exclusive, ready-to-work leads straight to your
+> phone — no competing with 5 other [handymen / Sparkies / Plumbers] for the same job. Only 1 spot
+> per region. Tap below to check if yours is open.
+
+Headline: **Only 1 [Handyman / Electrician / Plumber] Per Region** · CTA: See details.
+
+### HostFix tradies (Ad 4, $3.36 per sign-up)
+
+Custom 25 km radius around Queenstown, Wānaka and Cromwell, age 18–65, Advantage+ audience off,
+pixel `LEAD`, link `https://hostfix.co.nz/tradies?utm_source=facebook&utm_campaign=launch&utm_content=ad4-tradies`,
+CTA Sign up. Copy starts "Plumbers, sparkies, handymen, cleaners + any other trades in Queenstown and
+Wānaka 👋" (full text in `rebuild-spec.json`).
+
+## Rebuild plan for the new account (980467938118272)
+
+See `rebuild-spec.json` for exact parameters. Everything is created **paused**.
+
+Before it can run:
+1. The business account restriction must be lifted (review or Meta chat support).
+2. Windsor must be connected to **both** ad accounts (old for history, new for building).
+3. Videos: the new account can't use the old account's video IDs. Re-upload from a public link
+   (Google Drive "anyone with the link" or Dropbox) with Windsor `create_ad_video`, or re-upload in
+   Ads Manager. Needed: handyman "Joe video v2", sparky "edited cut", HostFix "Ad 4 tradies",
+   The Tipsy Tui video.
+4. Confirm the open-area lists below with Joe before launch, and update the Open Areas page
+   (Christchurch Electrician and Tauranga Handyman are shown wrongly; Manawatū Handyman is missing).
+
+Open areas used in the spec (confirm first):
+- **Handyman:** Palmerston North (Manawatū), New Plymouth (Taranaki), Invercargill (Southland),
+  Dunedin (Otago), Nelson, Gisborne, Marlborough, West Coast.
+- **Sparky:** Northland, Hawke's Bay (Napier), Gisborne, New Plymouth, Nelson, Dunedin, Invercargill,
+  plus Auckland outside South Auckland **only if** the Auckland Electrician spot is confirmed open.
+
+Do not rebuild: Traffic-objective campaigns, Workshop Recording, Content Hive (Melbourne), Tradie
+Website AU, HostFix Waitlist Ad 5, sparky raw cut, workshop stills and retargeting.
