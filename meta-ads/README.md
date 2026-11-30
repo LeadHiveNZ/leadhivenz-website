@@ -145,6 +145,19 @@ campaign 120252060172570026 (OUTCOME_ENGAGEMENT, $10/day), ad set 12025206017273
 24–65, CONVERSATIONS), ad 120252060174720026 (old video 1005955888818396 reused, original copy),
 enabled.
 
+**HostFix live 30 Nov 2026 (Instant Forms, page 1492790063909463).** The real HostFix Page ID is
+**1492790063909463**; the profile link ID 61596524465533 does not work with the ads API.
+Forms: owners + PMs 1453411729770551 (role, properties, town), tradies 28761954326815877 (trade, area).
+- Owners + PMs campaign 120252060087470026, ad set 120252060270760026 ($20/day, QT + Wānaka 25 km incl.
+  frequently-in, 30–65), ads: Founding 120252060275290026, Airbnb owners 120252060275640026, Changeover
+  120252060276180026, Price list 120252060277100026, Property managers 120252060277280026, Animated
+  120252060278290026. **Enabled.**
+- Tradies campaign 120252059974030026, ad set 120252060271090026 ($20/day, QT + Wānaka + Cromwell 25 km),
+  ad 120252060278690026. **Enabled.**
+- Waitlist campaign 120252060271930026, ad set 120252060273390026 ($10/day, NZ excl. QT lakes), ad
+  120252060279260026. **Paused** (previous version brought out-of-area leads at $32–44).
+The old pixel-based HostFix ad sets (120252060089030026, 120252059974630026) were deleted.
+
 **Decision (30 Nov 2026): one ad account for everything.** Joe wants all ads (LeadHive, HostFix,
 The Tipsy Tui) in **Joe Ingram 980467938118272**, with Windsor connected to that account only.
 The HostFix campaigns briefly built in the separate HostFix ad account (4122299028062440) were
