@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 /**
  * HostFix tradie landing page: the one link to send a plumber, sparky or
@@ -97,6 +97,19 @@ const FAQS: [string, string][] = [
 
 export function HostFixTradies({ saveLead }: Props) {
   const [done, setDone] = useState(false);
+  const [joinHref, setJoinHref] = useState("/tradies/join");
+
+  // The full sign-up link keeps the ad's tags, so a sign-up still shows which ad it came from.
+  useEffect(() => {
+    const src = new URLSearchParams(window.location.search);
+    const out = new URLSearchParams();
+    for (const key of ["utm_source", "utm_campaign", "utm_content"]) {
+      const value = src.get(key);
+      if (value) out.set(key, value);
+    }
+    const qs = out.toString();
+    setJoinHref(qs ? `/tradies/join?${qs}` : "/tradies/join");
+  }, []);
 
   return (
     <div className="hf">
@@ -129,9 +142,16 @@ export function HostFixTradies({ saveLead }: Props) {
             <div className="hf-hero-form">
               {done ? (
                 <div className="hf-card hf-done">
-                  <p className="hf-done-title">Cheers. You're on the list.</p>
-                  <p>Joe will ring you for 10 minutes. Have your public liability certificate handy; a photo of it is all we need.</p>
-                  <a href="#video" className="hf-btn hf-btn-plum">
+                  <p className="hf-done-title">Cheers. One step left.</p>
+                  <p>
+                    Finish your sign-up now and you're ready for jobs: the areas you cover, the hours you work, your insurance and the
+                    agreement. About 10 minutes. Your name, mobile and email are already filled in.
+                  </p>
+                  <a className="hf-btn hf-btn-plum" href={joinHref}>
+                    Finish my sign-up
+                  </a>
+                  <p>Not got your public liability certificate handy? A photo of it is all we need. You can come back to this any time.</p>
+                  <a href="#video" className="hf-btn hf-btn-ghost">
                     Watch the 4-minute walkthrough
                   </a>
                 </div>
@@ -312,6 +332,9 @@ function HandUpForm({ saveLead, onDone }: { saveLead: Props["saveLead"]; onDone:
       setFailed(true);
       return;
     }
+    try {
+      sessionStorage.setItem("hf_tradie_prefill", JSON.stringify({ name: name.slice(0, 100), phone: phone.slice(0, 30), email: email.slice(0, 255) }));
+    } catch { /* ignore */ }
     onDone();
   }
 

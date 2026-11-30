@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { AGREEMENT_TEXT, DAYS, LICENSED_TRADES, TRADES, nzToday, validateSignup, type SignupErrors } from "@/lib/tradie-signup";
 
@@ -36,6 +36,31 @@ export function HostFixTradieJoin({ onSigned }: { onSigned: () => void }) {
   const [failed, setFailed] = useState("");
   const today = nzToday();
   const todayLabel = new Intl.DateTimeFormat("en-NZ", { timeZone: "Pacific/Auckland", dateStyle: "long" }).format(new Date());
+
+  // Someone who has just put their hand up on /tradies is not asked for their name, mobile and email again.
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("hf_tradie_prefill");
+      if (!raw) return;
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return;
+      const data = parsed as Record<string, unknown>;
+      const fields: [string, string, number][] = [
+        ["full_name", "name", 100],
+        ["phone", "phone", 30],
+        ["email", "email", 255],
+      ];
+      for (const [id, key, max] of fields) {
+        const el = document.getElementById(id);
+        const val = data[key];
+        if (el instanceof HTMLInputElement && el.value === "" && typeof val === "string" && val.length > 0 && val.length <= max) {
+          el.value = val;
+        }
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

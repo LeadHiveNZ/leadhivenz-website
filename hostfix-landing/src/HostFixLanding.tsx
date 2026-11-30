@@ -24,6 +24,19 @@ function trackLead() {
   window.fbq("track", "Lead", { content_name: "HostFix owner lead", value: 0, currency: "NZD" });
 }
 
+/** Carries name, email and mobile to the sign-up form on app.hostfix.co.nz for 30 minutes, so nobody types them twice. */
+function rememberForSignUp(details: { name: string; email: string; phone: string }) {
+  try {
+    const host = window.location.hostname;
+    // Only on our own domain: the cookie is shared with app.hostfix.co.nz. On a preview address it would go nowhere.
+    if (host !== "hostfix.co.nz" && !host.endsWith(".hostfix.co.nz")) return;
+    const value = encodeURIComponent(JSON.stringify({ name: details.name, email: details.email, phone: details.phone }));
+    document.cookie = `hf_prefill=${value}; Domain=.hostfix.co.nz; Path=/; Max-Age=1800; Secure; SameSite=Lax`;
+  } catch {
+    /* no cookies: the sign-up form is simply empty */
+  }
+}
+
 export type Lead = {
   name: string;
   phone: string;
@@ -100,8 +113,8 @@ export function HostFixLanding({ saveLead }: Props) {
                 <div className="hf-card hf-done">
                   <p className="hf-done-title">You're in.</p>
                   <p>
-                    Holiday home in Queenstown, Arrowtown or Wānaka? Set up your free account now and add your properties, so you're
-                    ready the day bookings open. No card needed.
+                    Holiday home in Queenstown, Arrowtown or Wānaka? Set up your free account now. Your details are already filled in:
+                    check them, tap Continue, and add your properties. No card needed.
                   </p>
                   <a className="hf-btn hf-btn-plum" href="https://app.hostfix.co.nz/sign-up">
                     Set up my free account
@@ -173,20 +186,6 @@ const ROLES: [string, string][] = [
   ["manager", "I manage for owners"],
   ["cohost", "I co-host or clean"],
 ];
-const WHO_NOW: [string, string][] = [
-  ["", "Who sorts it?"],
-  ["me", "Me, ringing round"],
-  ["manager", "My property manager"],
-  ["handyman", "A handyman I know"],
-  ["nobody", "Nobody. It piles up"],
-];
-const CALL_TIMES: [string, string][] = [
-  ["", "Best time?"],
-  ["morning", "Morning"],
-  ["afternoon", "Afternoon"],
-  ["evening", "After 6pm"],
-  ["text", "Text me first"],
-];
 
 function LeadForm({ saveLead, onDone }: { saveLead: Props["saveLead"]; onDone: () => void }) {
   const [errors, setErrors] = useState<Errors>({});
@@ -224,8 +223,8 @@ function LeadForm({ saveLead, onDone }: { saveLead: Props["saveLead"]; onDone: (
       properties,
       role,
       town: town.slice(0, 100),
-      who_now: get("who_now").slice(0, 40) || null,
-      call_time: get("call_time").slice(0, 40) || null,
+      who_now: null,
+      call_time: null,
       suburb: null,
       utm_source: param("utm_source"),
       utm_campaign: param("utm_campaign"),
@@ -237,6 +236,7 @@ function LeadForm({ saveLead, onDone }: { saveLead: Props["saveLead"]; onDone: (
       setFailed(true);
       return;
     }
+    rememberForSignUp({ name: name.slice(0, 100), email: email.slice(0, 255), phone: phone.slice(0, 30) });
     trackLead();
     onDone();
   }
@@ -273,22 +273,6 @@ function LeadForm({ saveLead, onDone }: { saveLead: Props["saveLead"]; onDone: (
         </Field>
         <Field id="town" label="Town" error={errors.town}>
           <input id="town" name="town" maxLength={100} placeholder="e.g. Queenstown" autoComplete="address-level2" className="hf-input" />
-        </Field>
-      </div>
-      <div className="hf-row">
-        <Field id="who_now" label="Repairs today">
-          <select id="who_now" name="who_now" className="hf-input" defaultValue="">
-            {WHO_NOW.map(([key, label]) => (
-              <option key={key} value={key}>{label}</option>
-            ))}
-          </select>
-        </Field>
-        <Field id="call_time" label="Call you">
-          <select id="call_time" name="call_time" className="hf-input" defaultValue="">
-            {CALL_TIMES.map(([key, label]) => (
-              <option key={key} value={key}>{label}</option>
-            ))}
-          </select>
         </Field>
       </div>
       {failed && <p className="hf-error-box">That didn't send. Please check your connection and try again.</p>}
