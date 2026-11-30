@@ -241,6 +241,14 @@ it when you change one.
   the queue (`trade_needed`) until staff tap a trade (`chooseTrade` in `src/lib/dispatch/cascade.ts`). A trade no
   approved tradie in the market has goes straight to the queue as "Nobody accepted", saying so. The trade keys in
   `config/trades.ts` are shared with the separate public sign-up form: never rename one.
+- **Nobody outside the team ever sees a web address in an email from us. They see a button with words on it**
+  (DECISIONS.md, 2026-11-30, third entry). Outlook and Hotmail rewrite every address in an email, and in plain text
+  the reader sees the rewritten one (four lines of "safelinks.protection.outlook.com"), which looks like spam. Gmail's
+  draft tool rewrites links too, into ones that stop working after a day. So an email to an owner, a tradie or a lead
+  that carries a link is built with `outreachEmail` (`src/lib/outreach/email.ts`, `scripts/outreach-email.ts`): HTML,
+  one button, our own pages only, no pictures, no tracking. It refuses a web address typed into the words. It is sent
+  through the email service (Resend) from hello@hostfix.co.nz, never through a Gmail draft. A Gmail draft is fine for a
+  reply with no link in it. Show the founder a sample before a new kind of email goes to many people.
 - **A link in a text never changes anything by being opened.** Phones and chat apps open links to preview
   them. Accepting needs a button press.
 - **Plain language on every screen.** No jargon. Error messages say what to do next.

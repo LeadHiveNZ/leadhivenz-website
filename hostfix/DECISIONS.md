@@ -9,6 +9,16 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-11-30 (third entry) — Emails carry a button, never a web address
+
+The 36 sign-up emails of 30 Nov went out as plain text with the link written out. An owner on Hotmail saw it as four
+lines of "https://aus01.safelinks.protection.outlook.com/?url=..." (Microsoft rewrites every address in mail it
+delivers), and the founder said it looked like spam. Earlier batches had a different version of the same fault: links
+put through a Gmail draft became google.com/url links that stopped working after a day. From today every email with a
+link is HTML with one button (`src/lib/outreach/email.ts`): the rewriting then happens behind the button, out of sight.
+The public page's automatic welcome email to a new lead was changed the same day. Emails already sent are not sent
+again: their links work, they only look bad for people on Outlook and Hotmail.
+
 ## 2026-11-30 (second entry) — The central Queenstown area is renamed
 
 One of the first owners to set up (a Fernhill owner, 30 Nov 2026) could not find Fernhill or Sunshine Bay in the Area
