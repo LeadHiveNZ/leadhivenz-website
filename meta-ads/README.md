@@ -158,6 +158,27 @@ Forms: owners + PMs 1453411729770551 (role, properties, town), tradies 287619543
   120252060279260026. **Paused** (previous version brought out-of-area leads at $32–44).
 The old pixel-based HostFix ad sets (120252060089030026, 120252059974630026) were deleted.
 
+**Back on the landing pages (30 Nov 2026).** Joe prefers leads to go through his own landing pages
+(form → email, same as before), not Instant Forms. He created a new pixel **1592643136002904**
+in the Joe Ingram business, so this ad account owns it. Both sites now load both pixels:
+`fbq('init','2212898842912576')` + `fbq('init','1592643136002904')`, and the existing
+`fbq('track','Lead')` calls on form submit fire to both.
+- hostfix.co.nz: `src/routes/__root.tsx` in Lovable project a885afbb…, live and checked (/ and /tradies).
+- leadhivenz.com: `index.html` in Lovable project ec2c7f2f… (commit 62dda35), redeployed.
+
+New landing-page ad sets (pixel 1592643136002904, event LEAD; same targeting, copy and videos as above):
+
+| Ad set | ID | Budget | Ads | Link | Status |
+|---|---|---|---|---|---|
+| LeadHive handyman (campaign 120252059969580026) | 120252060327500026 | $10/day (campaign) | 120252060329940026 | leadhivenz.com/handymen…video-v2 | see below |
+| LeadHive sparky (campaign 120252059970060026) | 120252060328330026 | $10/day (campaign) | 120252060330040026 | leadhivenz.com/sparkies…video-edited | see below |
+| HostFix owners + PMs (campaign 120252060087470026) | 120252060328740026 | $20/day | founding 120252060330100026, nationwide 120252060330250026, changeover 120252060330630026, price list 120252060330710026, PMs 120252060330770026, animated 120252060331490026 | hostfix.co.nz/?utm… | **Enabled** |
+| HostFix tradies (campaign 120252059974030026) | 120252060329240026 | $20/day | 120252060332050026 | hostfix.co.nz/tradies?utm… | **Enabled** |
+
+HostFix Instant Form ad sets 120252060270760026 and 120252060271090026 are **paused** (kept for
+comparison; turn back on only if the landing pages underperform). The old ad sets on pixel
+2212898842912576 (120252059971160026, 120252059972470026) stay paused: this account can't use that pixel.
+
 **Decision (30 Nov 2026): one ad account for everything.** Joe wants all ads (LeadHive, HostFix,
 The Tipsy Tui) in **Joe Ingram 980467938118272**, with Windsor connected to that account only.
 The HostFix campaigns briefly built in the separate HostFix ad account (4122299028062440) were
@@ -193,8 +214,9 @@ Videos uploaded to the new account from Google Drive (files are link-shared):
   edited cut arrived.
 - HostFix video 4 - tradies (Drive `1Zauv1Q6iFBA3XFsETajdaXEQsSrtKsfp`) → video `1885450432901560`, thumbnail hash `c9f323874a791239324f77599b536013`
 
-The pixel (`2212898842912576`) was accepted on the new account. The Tipsy Tui is not built yet: its
-Messenger lead form has to be recreated on the new account first.
+Pixel note: the old pixel `2212898842912576` later showed as "Unassociated" on this account; ads now
+optimise on Joe's new pixel `1592643136002904` (see "Back on the landing pages"). The Tipsy Tui was
+rebuilt as Click-to-Messenger (see "Live 30 Nov 2026").
 
 Do not rebuild: Traffic-objective campaigns, Workshop Recording, Content Hive (Melbourne), Tradie
 Website AU, HostFix Waitlist Ad 5, sparky raw cut, workshop stills and retargeting.
