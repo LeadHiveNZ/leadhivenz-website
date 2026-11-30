@@ -149,7 +149,11 @@ test("an owner signs up before launch, sets everything up, and never meets a car
 
   // Add a property: the form says no card is needed, and saving it never leads to a card page.
   await expect(shown(page, "Bookings open soon in Queenstown").first()).toBeVisible();
-  await expect(shown(page, /Nothing is charged now, and no card is needed yet\./).first()).toBeVisible();
+  // Everything is free (DECISIONS.md, 2026-11-30, fifth entry): one line says so, with no membership to choose, no retainer and no surcharge.
+  await expect(shown(page, "Free to join. No joining fee and no monthly fee. You only pay the fixed price of a job when it is done.").first()).toBeVisible();
+  await expect(shown(page, /No card is needed yet\. You add one the day bookings open in Queenstown\./).first()).toBeVisible();
+  await expect(shown(page, "Choose a membership")).toHaveCount(0);
+  await expect(shown(page, /Portfolio|retainer|a month|NZ\$50|within 4 hours/)).toHaveCount(0);
   const first = await addProperty(page, "queenstown", {
     name: "Gorge Road Flat", address: "120 Gorge Road", suburb: "Queenstown", postcode: "9300", access: "Lockbox by the meter box, code 1357.", hazards: "Steep steps at the back.",
   });

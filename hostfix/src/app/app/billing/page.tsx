@@ -19,7 +19,7 @@ import { formatMoney } from "@/lib/money";
 import { isMonthKey, shiftMonth } from "@/lib/months";
 import { getBilling } from "@/lib/owners/service";
 import { DEPOSIT_ABOVE_CENTS } from "@/lib/jobs/pricing";
-import { tierPriceLabel } from "@/lib/markets/display";
+import { tierPriceLabel, PORTFOLIO_OFFERED } from "@/lib/markets/display";
 import { membershipLabel } from "@/lib/properties/display";
 import { minimumProperties } from "@/lib/markets/bands";
 import { countPortfolioProperties, listPortfolios, retainerFor } from "@/lib/properties/portfolio";
@@ -66,7 +66,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Sear
 
   // PORTFOLIO: one retainer for the whole account, in this market.
   const portfolio = (await listPortfolios(db, viewer.ownerId)).find((candidate) => candidate.market === market.slug && candidate.status !== "cancelled") ?? null;
-  const portfolioTierOffered = [...tiers.values()].find((tier) => tier.market === market.slug && tier.active && tier.billingBasis === "per_account") ?? null;
+  // Everything is free (DECISIONS.md, 2026-11-30, fifth entry): the retainer is not offered. An account already on one still sees it.
+  const portfolioTierOffered = PORTFOLIO_OFFERED ? ([...tiers.values()].find((tier) => tier.market === market.slug && tier.active && tier.billingBasis === "per_account") ?? null) : null;
   const portfolioTier = portfolio ? (tiers.get(portfolio.tierId) ?? null) : null;
   const portfolioCount = portfolio ? await countPortfolioProperties(db, portfolio.id) : 0;
   const portfolioPaying = portfolio?.status === "active" || portfolio?.status === "past_due";

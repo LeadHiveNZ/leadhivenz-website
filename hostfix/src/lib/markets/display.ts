@@ -33,6 +33,24 @@ export function tierLine(tier: MembershipTier, market: Pick<Market, "currency" |
 }
 
 /**
+ * EVERYTHING IS FREE (the founder, 30 Nov 2026; DECISIONS.md, fifth entry of that day). An owner is never offered
+ * the Portfolio retainer, on any screen, and choosing it is refused on the server. The retainer code stays for the
+ * day HostFix charges for something: turn this on then, not before the founder says so.
+ */
+export const PORTFOLIO_OFFERED = false;
+
+/** The one thing said about a free membership, wherever an owner sets up: no prices, no surcharges, no options. */
+export const FREE_WORDS = "Free to join. No joining fee and no monthly fee. You only pay the fixed price of a job when it is done.";
+
+/**
+ * The words under a membership's name where an owner sets up or looks at their cover. A free one says only that
+ * it is free: the urgent surcharge belongs on the price list and where a job is booked, not on the way in.
+ */
+export function membershipWords(tier: MembershipTier, market: Pick<Market, "currency" | "urgentSurchargeCents">): string {
+  return tier.monthlyPriceCents === 0 ? FREE_WORDS : tierLine(tier, market);
+}
+
+/**
  * What a per-property membership costs, in the words shown beside it: "Free to
  * join" for a free one (DECISIONS.md, 2026-11-17), "NZ$99 a month" otherwise.
  */

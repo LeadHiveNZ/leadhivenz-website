@@ -9,6 +9,27 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-11-30 (fifth entry) — Everything is free: no retainer is offered, and the way in says only "free"
+
+The founder, 30 Nov 2026: "I do not want that. Everything is free. They only have the free option. And nothing more
+needs to be said." The add-a-property screen had been offering "Portfolio: for 10 or more properties, from NZ$600 a
+month" beside the free membership, and the free one carried "Urgent call-outs (within 4 hours) for NZ$50 extra". Both
+made a free sign-up look like it had a catch, in the week owners and managers were being sent the link.
+
+- **The retainer is not offered to anyone.** `PORTFOLIO_OFFERED = false` in `src/lib/markets/display.ts`. The
+  add-a-property screen and the Billing page no longer show it, and the server refuses it (`choosePortfolioAction`;
+  `addProperty` swaps a retainer membership sent by an old open page for the town's free one). The retainer code and
+  its tests stay for the day HostFix charges for something. Only the founder turns it back on.
+- **One free membership means no choice is shown.** The add-a-property screen and a property's own page carry the
+  membership as a hidden value and say `FREE_WORDS`: "Free to join. No joining fee and no monthly fee. You only pay
+  the fixed price of a job when it is done."
+- **No surcharge is mentioned on the way in.** `membershipWords` replaces `tierLine` on owner set-up screens. The
+  urgent and after-hours surcharges are still shown where they belong: on the price list and where a job is booked,
+  before the owner confirms it.
+- **Anyone who already picked the retainer is put right** (`20261211000000_retainer_not_offered.sql`): a Portfolio
+  chosen but never started is closed and its properties go onto the free membership. Nobody was charged: no town is
+  live.
+
 ## 2026-11-30 (fourth entry) — The suburb decides the town; a list of addresses is enough
 
 Owners in Wānaka were emailed the sign-up link, and the founder asked why Wānaka was not on the add-a-property

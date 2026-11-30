@@ -21,8 +21,9 @@ import { ownerObjects } from "@/lib/jobs/not-described";
 import { answerQuote as answerQuoteWithCharge, reportTradieAbsent } from "@/lib/jobs/work";
 import { confirmFixed } from "@/lib/jobs/confirm";
 import { guestFromForm } from "@/lib/jobs/guest-form";
+import { PORTFOLIO_OFFERED } from "@/lib/markets/display";
 import { inPreLaunch, ownersCanJoin, preLaunchWords } from "@/lib/markets/stage";
-import { getMarket } from "@/lib/markets/store";
+import { getMarket, getTier } from "@/lib/markets/store";
 import { openBankPage, openCardPage } from "@/lib/owners/card-pages";
 import { updateOwnerContact } from "@/lib/owners/service";
 import { paymentsFor } from "@/lib/payments";
@@ -34,7 +35,7 @@ import { marketForSuburb } from "@/lib/markets/areas";
 import { saveRowsByTown, tierForMarket } from "@/lib/properties/place";
 import { geocoder } from "@/lib/maps/geocode";
 import { confirmPin, fillMissingPins, lookUpPin } from "@/lib/properties/pin";
-import { cancelPortfolio, choosePortfolio, getPortfolio, PortfolioError, startPortfolio } from "@/lib/properties/portfolio";
+import { cancelPortfolio, choosePortfolio, getPortfolio, openPortfolio, PortfolioError, startPortfolio } from "@/lib/properties/portfolio";
 import { changeTier, createProperty, getProperty, PropertyError, requestCancel, rotateReportLink, startMembership, updateProperty } from "@/lib/properties/service";
 
 /**
@@ -85,7 +86,10 @@ export async function addProperty(_previous: FormState, formData: FormData): Pro
   try {
     // The suburb decides the town (src/lib/properties/place.ts): a Wānaka suburb typed on the Queenstown screen is saved in Wānaka.
     const placed = marketForSuburb(await joinableMarkets(db), market, fields.suburb);
-    const placedTier = placed === market ? tierId : await tierForMarket(db, viewer.ownerId, placed, tierId);
+    // Everything is free: a retainer membership sent by hand (an old page left open) is swapped for the town's own.
+    const asked = await getTier(db, tierId);
+    const retainerAsked = !PORTFOLIO_OFFERED && asked?.billingBasis === "per_account" && !(await openPortfolio(db, viewer.ownerId, placed));
+    const placedTier = placed === market && !retainerAsked ? tierId : await tierForMarket(db, viewer.ownerId, placed, retainerAsked ? "" : tierId);
     const saveIn = placedTier ? placed : market;
     const where = await getMarket(db, saveIn);
     // The gateway lets a property joining a Portfolio change the retainer's band straight away.
@@ -102,6 +106,8 @@ export async function addProperty(_previous: FormState, formData: FormData): Pro
 /** The owner picks Portfolio for their whole account in one area. */
 export async function choosePortfolioAction(_previous: FormState, formData: FormData): Promise<FormState> {
   const viewer = await requireOwner("/app/billing");
+  // Everything is free (DECISIONS.md, 2026-11-30, fifth entry): the retainer cannot be chosen, whatever a page sends.
+  if (!PORTFOLIO_OFFERED) return { message: "HostFix is free to join. There is no retainer to choose." };
   try {
     await choosePortfolio(await getDb(), viewer.ownerId, text(formData, "market"));
   } catch (error) {

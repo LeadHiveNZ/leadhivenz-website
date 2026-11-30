@@ -21,7 +21,7 @@ import { baseUrl } from "@/lib/env";
 import { listUploads } from "@/lib/files/uploads";
 import { centsToDollars } from "@/lib/forms";
 import { listJobsForOwner } from "@/lib/jobs/store";
-import { tierLine, tierPriceLabel } from "@/lib/markets/display";
+import { membershipWords, tierPriceLabel } from "@/lib/markets/display";
 import { inPreLaunch, preLaunchWords } from "@/lib/markets/stage";
 import { getMarket, listTiers } from "@/lib/markets/store";
 import { formatMoney } from "@/lib/money";
@@ -177,17 +177,21 @@ export default async function PropertyPage({ params, searchParams }: { params: P
           ) : (
             <ActionForm action={beginMembership} className="space-y-4">
               <input type="hidden" name="propertyId" value={property.id} />
-              <RadioCards
-                name="tierId"
-                legend="Membership"
-                defaultValue={property.tierId ?? tiers[0]?.id}
-                options={tiers.filter((candidate) => candidate.active).map((candidate) => ({
-                  value: candidate.id,
-                  title: candidate.name,
-                  detail: tierLine(candidate, market),
-                  right: tierPriceLabel(candidate, market.currency),
-                }))}
-              />
+              {allFree && tiers.filter((candidate) => candidate.active).length === 1 ? (
+                <input type="hidden" name="tierId" value={tiers.find((candidate) => candidate.active)!.id} />
+              ) : (
+                <RadioCards
+                  name="tierId"
+                  legend="Membership"
+                  defaultValue={property.tierId ?? tiers[0]?.id}
+                  options={tiers.filter((candidate) => candidate.active).map((candidate) => ({
+                    value: candidate.id,
+                    title: candidate.name,
+                    detail: membershipWords(candidate, market),
+                    right: tierPriceLabel(candidate, market.currency),
+                  }))}
+                />
+              )}
               {deposit && !allFree && (
                 <p className="rounded-xl bg-done-soft px-4 py-3 text-sm font-semibold text-done">
                   Your {money(deposit.amountCents)} founding member deposit comes off the first month.
@@ -365,7 +369,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
               ...(cardLine ? [{ label: "Card", value: cardLine }] : []),
             ]}
           />
-          {tier && !onPortfolio && <p className="mt-2 text-sm text-muted">{tierLine(tier, market)}</p>}
+          {tier && !onPortfolio && <p className="mt-2 text-sm text-muted">{membershipWords(tier, market)}</p>}
           {onPortfolio && (
             <p className="mt-2 text-sm text-muted">
               The retainer and the band you are on are on the{" "}
@@ -402,7 +406,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
                       options={tiers.filter((candidate) => candidate.active && candidate.id !== property.tierId).map((candidate) => ({
                         value: candidate.id,
                         title: candidate.name,
-                        detail: tierLine(candidate, market),
+                        detail: membershipWords(candidate, market),
                         right: tierPriceLabel(candidate, market.currency),
                       }))}
                     />

@@ -503,7 +503,10 @@ test("a new owner joins free, adds a card and gets their QR card", async ({ page
   await page.getByLabel("Suburb or town").fill("Queenstown");
   await page.getByLabel("How does a tradie get in?").fill("Lockbox by the meter box, code 1357.");
   // There is one membership (DECISIONS.md), already chosen.
-  await expect(page.getByRole("radio", { name: /Essential/ })).toBeChecked();
+  // Everything is free (DECISIONS.md, 2026-11-30, fifth entry): no membership to choose, no retainer, no surcharge mentioned.
+  await expect(shown(page, "Choose a membership")).toHaveCount(0);
+  await expect(shown(page, /Portfolio|retainer|a month|NZ\$50|within 4 hours/)).toHaveCount(0);
+  await expect(shown(page, "Free to join. No joining fee and no monthly fee. You only pay the fixed price of a job when it is done.").first()).toBeVisible();
   await expect(page.getByRole("radio", { name: /Priority/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Save and continue" }).click();
   await page.waitForURL(/added=1/);

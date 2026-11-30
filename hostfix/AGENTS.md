@@ -94,8 +94,11 @@ it when you change one.
   Essential costs NZ$0: a property is covered once a card is on file, with no subscription. The founding
   deposit is no longer offered (paid ones are refunded by hand); the lead form has one button, "send me
   the price list". The demand test's scorecard still counts leads and any deposits paid before the change.
-- **Two tiers, one fee.** Essential (free) for owners. Portfolio for managers with 10+ properties, a
-  retainer banded by portfolio size, built and switched off for now. The platform fee is tiered (DECISIONS.md,
+- **Everything is free for owners. One fee.** Essential (free) is the only thing an owner or manager is offered,
+  with no choice shown and no surcharge mentioned on the way in (`FREE_WORDS`, `membershipWords`; DECISIONS.md,
+  2026-11-30, fifth entry). Portfolio (a retainer for 10+ properties) is built and NOT offered:
+  `PORTFOLIO_OFFERED` in `src/lib/markets/display.ts` is false, the screens hide it and the server refuses it.
+  Only the founder turns it on. Never put a monthly price or a surcharge on a sign-up or add-a-property screen. The platform fee is tiered (DECISIONS.md,
   2026-11-23, second entry): 15% of the first NZ$1,000 of every job's price and 3% of the part above it
   (`markets.tier_threshold_cents` 100000, `above_tier_fee_bps` 300; `TIER_THRESHOLD_CENTS`, `ABOVE_TIER_FEE_BPS` are
   the starting values), on everything the 15% applies to (menu price, surcharges, call-out, quotes, hourly); parts

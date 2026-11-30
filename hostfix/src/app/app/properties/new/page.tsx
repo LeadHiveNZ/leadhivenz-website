@@ -7,7 +7,7 @@ import { AreaPicker } from "@/components/properties/AreaPicker";
 import { Card, Notice, PageTitle } from "@/components/ui/Bits";
 import { requireOwner } from "@/lib/auth/current";
 import { getDb } from "@/lib/db";
-import { tierLine, tierPriceLabel } from "@/lib/markets/display";
+import { FREE_WORDS, membershipWords, PORTFOLIO_OFFERED, tierPriceLabel } from "@/lib/markets/display";
 import { joinableMarkets } from "@/lib/markets/launch";
 import { inPreLaunch, preLaunchWords } from "@/lib/markets/stage";
 import { listTiers } from "@/lib/markets/store";
@@ -48,7 +48,10 @@ export default async function NewPropertyPage({ searchParams }: { searchParams: 
   const offered = (await listTiers(db, market.slug)).filter((tier) => tier.active);
   // Per-property memberships first. Portfolio is for the whole account, so it is offered as its own choice.
   const tiers = offered.filter((tier) => tier.billingBasis === "per_property");
-  const portfolioOffer = offered.find((tier) => tier.billingBasis === "per_account") ?? null;
+  // Everything is free (DECISIONS.md, 2026-11-30, fifth entry): the retainer is not offered.
+  const portfolioOffer = PORTFOLIO_OFFERED ? (offered.find((tier) => tier.billingBasis === "per_account") ?? null) : null;
+  // One free membership and nothing else to choose: no choice is shown at all.
+  const onlyFree = !portfolioOffer && tiers.length === 1 && tiers[0]!.monthlyPriceCents === 0 ? tiers[0]! : null;
   const portfolio = await openPortfolio(db, viewer.ownerId, market.slug);
   const preferred = tiers.find((tier) => tier.id === params.tier) ?? tiers[0];
   const early = inPreLaunch(market);
@@ -131,6 +134,16 @@ export default async function NewPropertyPage({ searchParams }: { searchParams: 
               </p>
               <p className="text-sm text-muted">Your retainer follows how many properties you have, from the next monthly payment. Jobs are charged at the fixed price when they are done.</p>
             </>
+          ) : onlyFree ? (
+            <>
+              <input type="hidden" name="tierId" value={onlyFree.id} />
+              <p className="rounded-xl bg-tint px-4 py-3 font-semibold text-ink">{FREE_WORDS}</p>
+              <p className="text-sm text-muted">
+                {early
+                  ? `No card is needed yet. You add one the day bookings open in ${market.name}.`
+                  : "On the next screen you add your card. Nothing is charged today."}
+              </p>
+            </>
           ) : (
             <>
               <RadioCards
@@ -141,7 +154,7 @@ export default async function NewPropertyPage({ searchParams }: { searchParams: 
                   ...tiers.map((tier) => ({
                     value: tier.id,
                     title: tier.name,
-                    detail: tierLine(tier, market),
+                    detail: membershipWords(tier, market),
                     right: tierPriceLabel(tier, market.currency),
                   })),
                   ...(portfolioOffer

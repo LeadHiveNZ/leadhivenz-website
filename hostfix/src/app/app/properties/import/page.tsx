@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { importProperties } from "@/app/actions/owner";
 import { PasteImport } from "@/components/properties/PasteImport";
 import { Card, Notice, PageTitle } from "@/components/ui/Bits";
