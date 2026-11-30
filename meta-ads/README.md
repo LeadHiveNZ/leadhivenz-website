@@ -164,14 +164,18 @@ in the Joe Ingram business, so this ad account owns it. Both sites now load both
 `fbq('init','2212898842912576')` + `fbq('init','1592643136002904')`, and the existing
 `fbq('track','Lead')` calls on form submit fire to both.
 - hostfix.co.nz: `src/routes/__root.tsx` in Lovable project a885afbb…, live and checked (/ and /tradies).
-- leadhivenz.com: `index.html` in Lovable project ec2c7f2f… (commit 62dda35), redeployed.
+- leadhivenz.com: `index.html` in Lovable project ec2c7f2f… (commit 62dda35). Three API publishes
+  (1d36f181, f948f690, ebbe7c44) did not reach the live site, which still loads only the old pixel.
+  Joe to press Publish → Update in the Lovable editor; then enable the two LeadHive landing-page ad
+  sets and pause the LeadHive Instant Form campaigns (120252060165540026, 120252060166000026), which
+  stay live until then so LeadHive never goes dark.
 
 New landing-page ad sets (pixel 1592643136002904, event LEAD; same targeting, copy and videos as above):
 
 | Ad set | ID | Budget | Ads | Link | Status |
 |---|---|---|---|---|---|
-| LeadHive handyman (campaign 120252059969580026) | 120252060327500026 | $10/day (campaign) | 120252060329940026 | leadhivenz.com/handymen…video-v2 | see below |
-| LeadHive sparky (campaign 120252059970060026) | 120252060328330026 | $10/day (campaign) | 120252060330040026 | leadhivenz.com/sparkies…video-edited | see below |
+| LeadHive handyman (campaign 120252059969580026) | 120252060327500026 | $10/day (campaign) | 120252060329940026 | leadhivenz.com/handymen…video-v2 | Paused: waiting on publish |
+| LeadHive sparky (campaign 120252059970060026) | 120252060328330026 | $10/day (campaign) | 120252060330040026 | leadhivenz.com/sparkies…video-edited | Paused: waiting on publish |
 | HostFix owners + PMs (campaign 120252060087470026) | 120252060328740026 | $20/day | founding 120252060330100026, nationwide 120252060330250026, changeover 120252060330630026, price list 120252060330710026, PMs 120252060330770026, animated 120252060331490026 | hostfix.co.nz/?utm… | **Enabled** |
 | HostFix tradies (campaign 120252059974030026) | 120252060329240026 | $20/day | 120252060332050026 | hostfix.co.nz/tradies?utm… | **Enabled** |
 
