@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { addTradie, staffSetSlot, staffSwapSlots } from "@/app/actions/staff";
+import { WebsiteSignups } from "@/components/admin/WebsiteSignups";
 import { ActionForm, CheckList, Checks, Field, Select, Tick } from "@/components/forms/ActionForm";
 import { HoursFields } from "@/components/forms/HoursFields";
 import { SubmitButton } from "@/components/forms/SubmitButton";
@@ -64,6 +66,11 @@ export default async function TradiesPage({ searchParams }: { searchParams: Sear
           ))}
         </div>
       )}
+
+      {/* Asks the website, so it must never hold the rest of the page up. */}
+      <Suspense fallback={null}>
+        <WebsiteSignups />
+      </Suspense>
 
       {prompts.map((prompt) => (
         <Card key={prompt.trade} className="border-alert/40">

@@ -56,6 +56,8 @@ const sharedEnv = {
   VAPID_PUBLIC_KEY: "",
   VAPID_PRIVATE_KEY: "",
   VAPID_SUBJECT: "",
+  // The tests never ask the website for its sign-ups.
+  WEBSITE_SIGNUPS: "",
   MAP_TILES: "off",
 };
 

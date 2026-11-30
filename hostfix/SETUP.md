@@ -393,6 +393,7 @@ keys (step 6) and, for texts, whatever registration that country requires.
 | `MAP_TILES` | Optional. `off` shows no map pictures (used by the browser tests) | You choose it |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Optional. App notifications (offers first by notification, fewer texts) | Run `npx web-push generate-vapid-keys` once (free) |
 | `VAPID_SUBJECT` | With the two above: who the push services can contact | `mailto:` and your email address |
+| `WEBSITE_SIGNUPS` | Optional. `on` lists tradies who signed up on the website on the admin Tradies page, to bring into the app | You choose it. The website checks the app's requests with the public key shown at `/api/website-sync-key`; if `APP_SECRET` ever changes, copy the new public key into the website's `/api/app-tradie-signups` route |
 
 ## Try the demo
 

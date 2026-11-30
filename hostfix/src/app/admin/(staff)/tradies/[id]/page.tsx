@@ -139,6 +139,12 @@ export default async function StaffTradiePage({ params, searchParams }: { params
           deciding anything. Nothing on their account has been changed, and only a person can pause or remove a tradie.
         </Notice>
       )}
+      {query.fromWebsite && (
+        <Notice tone="good" title="Brought in from the website">
+          Everything they typed when they signed up is here, with their certificate. Next: open the certificate and check it matches, check their licence on the public register, mark their record check
+          as seen, then approve them.{typeof query.notes === "string" && query.notes ? ` ${query.notes.slice(0, 600)}` : ""}
+        </Notice>
+      )}
       {query.added && (
         <Notice tone="good" title="Added">
           Next: add their insurance and certificate, and check their licences, then approve them.

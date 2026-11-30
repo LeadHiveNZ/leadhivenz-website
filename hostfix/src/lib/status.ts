@@ -194,6 +194,15 @@ export async function setupStatus(): Promise<StatusItem[]> {
           detail: "LINZ_DATA_KEY is not set, so addresses are not looked up: owners put each property's pin on the map by hand. The key is free from the LINZ Data Service (SETUP.md).",
         },
   );
+  // Tradies who signed up on the website (DECISIONS.md, 2026-12-01).
+  items.push(
+    env("WEBSITE_SIGNUPS") === "on"
+      ? { key: "website-signups", label: "Website tradie sign-ups", state: "ok", detail: "Tradies who sign up on hostfix.co.nz are listed on the Tradies page, to bring into the app with one tap." }
+      : {
+          key: "website-signups", label: "Website tradie sign-ups", state: "todo",
+          detail: "WEBSITE_SIGNUPS is not switched on, so tradies who sign up on hostfix.co.nz are not listed in the app: they are added by hand (SETUP.md).",
+        },
+  );
   const tiles = mapTiles();
   items.push(
     tiles?.kind === "aerial"

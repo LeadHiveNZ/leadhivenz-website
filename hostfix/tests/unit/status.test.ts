@@ -10,7 +10,7 @@ async function statusOf(key: string): Promise<StatusItem> {
 describe("the setup checklist", () => {
   it("lists every part of the system once", async () => {
     const keys = (await setupStatus()).map((item) => item.key);
-    expect(keys).toEqual(["database", "email", "sms", "payments", "timer", "photos", "address-lookup", "map-pictures", "push", "hourly-rates", "pixel", "capi", "analytics", "copy", "legal"]);
+    expect(keys).toEqual(["database", "email", "sms", "payments", "timer", "photos", "address-lookup", "website-signups", "map-pictures", "push", "hourly-rates", "pixel", "capi", "analytics", "copy", "legal"]);
   });
 
   it("lists app notifications as still to do until the three VAPID settings are set, and the hourly rates as confirmed (DECISIONS.md, 2026-11-24, second entry)", async () => {

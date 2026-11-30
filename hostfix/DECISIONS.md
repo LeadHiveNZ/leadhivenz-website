@@ -9,6 +9,36 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-01 — Tradies who sign up on the website come into the app with one tap
+
+The founder, 1 Dec 2026: "Why can't I see these on my end in the app?" Nine tradies had signed the agreement and
+uploaded their insurance on hostfix.co.nz/tradies/join, and none were in the app. The sign-up form is a separate
+system (Lovable) with its own database, and nothing copied a signed tradie across.
+
+- **The admin Tradies page lists them** ("Signed up on the website", whichever town is open) with "Bring into the
+  app" on each and "Bring all in". `src/lib/tradies/website.ts`, `src/components/admin/WebsiteSignups.tsx`,
+  `src/app/actions/staff-website.ts`.
+- **What comes across:** name, business, mobile, email, trades, areas, days and hours, GST, licences, LBP number,
+  insurer, policy number, expiry and the certificate file. They arrive "waiting for approval". **Nothing is approved
+  by bringing them in**: a person still checks the certificate, the licence register and the record check.
+- **The agreement they signed on the website counts**, when it is the current version: `agreement_version` and
+  `agreed_at` are set to when they signed there, and the audit entry keeps the website's fingerprint of the text
+  they signed (`agreementSha256`). An older version is not recorded, so the app asks them to agree again.
+- **No password is shared between the two systems.** The app signs each request with a private key
+  it works out from `APP_SECRET` (never stored, never typed anywhere; switched on by `WEBSITE_SIGNUPS=on`), and shows
+  the public half at `/api/website-sync-key`; the website's route (`/api/app-tradie-signups`, mirrored in
+  `hostfix-landing/lovable/api-app-tradie-signups.ts`) holds only the public key and answers 401 to anything
+  unsigned or older than five minutes. If `APP_SECRET` changes, the new public key goes into that route. Certificate links it hands out last ten minutes.
+- **One town per tradie, for now.** A tradie row belongs to one market. Someone who ticked areas in both towns is
+  saved where they ticked the most, and the other town's areas are written in their notes. STILL OWED: a tradie
+  covering both Queenstown and Wānaka gets offers in only one. Three of the first nine are like this, and Wānaka's
+  cover depends on it.
+- **A tradie from a town the app has not opened is never put in another town.** One who ticked no area and typed
+  no Queenstown or Wānaka town (a plumber in Christchurch) is listed apart on the same screen, with no button, until
+  their town opens. The founder is posting nationwide from 1 Dec 2026, so these will arrive.
+- The website's area keys are not the app's (`lake_hayes_shotover` is `lake-hayes`): `WEBSITE_AREAS` maps them.
+  Change both when an area is added.
+
 ## 2026-11-30 (fifth entry) — Everything is free: no retainer is offered, and the way in says only "free"
 
 The founder, 30 Nov 2026: "I do not want that. Everything is free. They only have the free option. And nothing more
