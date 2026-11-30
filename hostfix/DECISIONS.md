@@ -9,6 +9,16 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-11-30 — An owner who has just left their details is not asked to type them again
+
+Ads send owners to the public page (hostfix.co.nz), whose form asks for a name, mobile and email. Its "You're in" card
+now sends them on to sign-up here, which asked for the same three things again. From today the public page leaves a
+cookie for the whole site (`hf_prefill`, `.hostfix.co.nz`, 30 minutes, name, email and mobile only) and the sign-up
+form reads it to fill in its boxes (`src/lib/leads/prefill.ts`). Nothing is saved from it until the owner sends the
+sign-up form. The cookie is read as untrusted text. The privacy page's cookie section says so (updated 30 Nov 2026).
+On the tradie page the same idea needs no cookie (both forms are on the public site): "put my hand up" now leads
+straight on to the full sign-up form with name, mobile and email already filled in.
+
 ## 2026-11-27 (third entry) — The first full run against Stripe's real test area; the card page takes cards only
 
 The app's own money code was run against the HostFix Stripe sandbox (`tests/unit/stripe-live.test.ts`, 11 checks, all

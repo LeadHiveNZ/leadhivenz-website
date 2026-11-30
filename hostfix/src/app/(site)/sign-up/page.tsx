@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { brand } from "@config/brand";
@@ -7,6 +8,7 @@ import { startOwnerSignUp } from "@/app/actions/auth";
 import { ActionForm, Field } from "@/components/forms/ActionForm";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Notice } from "@/components/ui/Bits";
+import { PREFILL_COOKIE, readPrefill } from "@/lib/leads/prefill";
 import { publicMarketsNow } from "@/lib/markets/public";
 import { bookingOpen, inPreLaunch, marketNames, ownersCanJoin } from "@/lib/markets/stage";
 import { formatMoney } from "@/lib/money";
@@ -37,6 +39,8 @@ async function Join({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const slug = typeof params.market === "string" ? params.market.slice(0, 40) : "";
   const ref = typeof params.ref === "string" ? params.ref.slice(0, 12) : "";
+  // Someone who has just left their details on the public page is not asked to type them again (src/lib/leads/prefill.ts).
+  const typed = readPrefill((await cookies()).get(PREFILL_COOKIE)?.value);
   const joinable = (await publicMarketsNow()).map((entry) => entry.market).filter(ownersCanJoin);
 
   if (joinable.length === 0) {
@@ -83,8 +87,8 @@ async function Join({ searchParams }: { searchParams: SearchParams }) {
         <ActionForm action={startOwnerSignUp}>
           {slug && <input type="hidden" name="market" value={slug} />}
           {ref && <input type="hidden" name="ref" value={ref} />}
-          <Field label="Your name" name="name" autoComplete="name" required maxLength={80} />
-          <Field label="Email" name="email" type="email" inputMode="email" autoComplete="email" required maxLength={254} hint="We send your sign-in code here." />
+          <Field label="Your name" name="name" autoComplete="name" required maxLength={80} defaultValue={typed.name} />
+          <Field label="Email" name="email" type="email" inputMode="email" autoComplete="email" required maxLength={254} defaultValue={typed.email} hint="We send your sign-in code here." />
           <Field
             label="Mobile number"
             name="phone"
@@ -93,6 +97,7 @@ async function Join({ searchParams }: { searchParams: SearchParams }) {
             autoComplete="tel"
             required
             maxLength={30}
+            defaultValue={typed.phone}
             hint={preLaunch ? "Once bookings open, we text you when a tradie is booked and when the job is done." : "We text you when a tradie is booked and when the job is done."}
           />
           <Field label="Where do you live?" name="homeLocation" maxLength={80} placeholder="Town or city (optional)" />

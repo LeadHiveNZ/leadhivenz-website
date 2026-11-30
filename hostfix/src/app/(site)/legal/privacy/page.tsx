@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: `What ${brand.name} holds about you, why, who sees it, and how to ask for it or have it removed.`,
 };
 
-const UPDATED = "26 November 2026";
+const UPDATED = "30 November 2026";
 
 export default function Page() {
   const n = brand.name;
@@ -149,7 +149,8 @@ export default function Page() {
       <Section n={6} title="Cookies">
         <p>
           We use one cookie to keep you signed in, one for our team&rsquo;s sign-in, and one that remembers for seven days which public form you filled
-          in, so you are not asked again. Our public pages may carry Meta&rsquo;s own cookie for ad measurement. There is no advertising tracking inside
+          in, so you are not asked again. If you leave your details on our public page, one more cookie carries your name, email and mobile
+          to the sign-up form for 30 minutes, so you do not type it twice. Our public pages may carry Meta&rsquo;s own cookie for ad measurement. There is no advertising tracking inside
           the app once you are signed in.
         </p>
       </Section>
