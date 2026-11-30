@@ -22,6 +22,10 @@ function nzTime(date: Date): string {
   return new Intl.DateTimeFormat("en-NZ", { timeZone: "Pacific/Auckland", dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
 export const Route = createFileRoute("/api/public/leads")({
   server: {
     handlers: {
@@ -166,7 +170,37 @@ export const Route = createFileRoute("/api/public/leads")({
 
         // The lead's own welcome email, with the link to set up their account. Never changes the answer.
         try {
-          const firstName = lead.name.split(/\s+/)[0];
+          const firstName = lead.name.split(/\s+/)[0] ?? "";
+          // HTML with a button, never a web address in the words: Outlook and Hotmail rewrite every address in an
+          // email, and in plain text the reader sees the rewritten one (hostfix/AGENTS.md, the email rule).
+          const p = (words: string) => `<p style="margin:0 0 16px">${words}</p>`;
+          const welcomeHtml =
+            `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>` +
+            `<body style="margin:0;padding:0;background:#ffffff">` +
+            `<div style="max-width:560px;margin:0;padding:24px 20px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#24122a">` +
+            `<p style="margin:0 0 22px;font-size:20px;font-weight:800;letter-spacing:-0.01em;color:#3b1e3f">HostFix</p>` +
+            p(`Hi ${escapeHtml(firstName)},`) +
+            p(`Thanks for your interest in HostFix: fixed-price repairs for holiday homes, with a checked local tradie on site within 24 hours.`) +
+            p(`If your place is in Queenstown, Arrowtown or Wānaka, you can set up your account now. It takes about 2 minutes.`) +
+            `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 22px"><tr>` +
+            `<td align="center" bgcolor="#3b1e3f" style="border-radius:999px;background:#3b1e3f">` +
+            `<a href="https://app.hostfix.co.nz/sign-up" target="_blank" style="display:inline-block;padding:14px 28px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:999px">Set up my account</a>` +
+            `</td></tr></table>` +
+            p(`Add your properties and you're ready the day bookings open. It's free, and no card is needed yet: we'll email you the day we go live, and you add one then. It's only charged when a job is done.`) +
+            p(`Somewhere else in New Zealand? We're opening town by town, and we'll email you when yours opens.`) +
+            p(`Any questions, just reply to this email.`) +
+            `<p style="margin:0;padding-top:16px;border-top:1px solid #e2d9e6;font-size:14px;line-height:1.5;color:#6a5b70">Joe<br>HostFix<br>hello@hostfix.co.nz</p>` +
+            `</div></body></html>`;
+          const welcomeText = [
+            `Hi ${firstName},`,
+            `Thanks for your interest in HostFix: fixed-price repairs for holiday homes, with a checked local tradie on site within 24 hours.`,
+            `If your place is in Queenstown, Arrowtown or Wānaka, you can set up your account now. It takes about 2 minutes.`,
+            `Set up my account: app.hostfix.co.nz/sign-up`,
+            `Add your properties and you're ready the day bookings open. It's free, and no card is needed yet: we'll email you the day we go live, and you add one then. It's only charged when a job is done.`,
+            `Somewhere else in New Zealand? We're opening town by town, and we'll email you when yours opens.`,
+            `Any questions, just reply to this email.`,
+            `Joe\nHostFix\nhello@hostfix.co.nz`,
+          ].join("\n\n");
           const response = await fetch("https://api.resend.com/emails", {
             method: "POST",
             signal: AbortSignal.timeout(10000),
@@ -176,23 +210,8 @@ export const Route = createFileRoute("/api/public/leads")({
               to: [lead.email],
               reply_to: "hello@hostfix.co.nz",
               subject: "Your HostFix account: set it up in 2 minutes",
-              text: `Hi ${firstName},
-
-Thanks for your interest in HostFix: fixed-price repairs for holiday homes, with a checked local tradie on site within 24 hours.
-
-If your place is in Queenstown, Arrowtown or Wānaka, you can set up your account now:
-
-https://app.hostfix.co.nz/sign-up
-
-It takes about 2 minutes. Add your properties and you're ready the day bookings open. It's free, and no card is needed yet: we'll email you the day we go live, and you add one then. It's only charged when a job is done.
-
-Somewhere else in New Zealand? We're opening town by town, and we'll email you when yours opens.
-
-Any questions, just reply to this email.
-
-Joe
-HostFix
-hello@hostfix.co.nz`,
+              html: welcomeHtml,
+              text: welcomeText,
             }),
           });
           if (!response.ok) console.error("Lead welcome email failed", response.status);
