@@ -9,6 +9,14 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-11-30 (second entry) — The central Queenstown area is renamed
+
+One of the first owners to set up (a Fernhill owner, 30 Nov 2026) could not find Fernhill or Sunshine Bay in the Area
+list, and pointed out that "Queenstown Central" is the name of the shopping centre at Five Mile, in Frankton. The area
+is now "Central Queenstown, Fernhill & Sunshine Bay" (`config/markets.ts`, migration `20261210000000`). Its key is
+unchanged, so nothing already saved moves. "Queenstown Central" typed as a suburb no longer picks an area by itself;
+"Central Queenstown" and "Queenstown CBD" do. The public tradie sign-up form shows the same name.
+
 ## 2026-11-30 — An owner who has just left their details is not asked to type them again
 
 Ads send owners to the public page (hostfix.co.nz), whose form asks for a name, mobile and email. Its "You're in" card
@@ -161,7 +169,7 @@ From the same Queenstown electrician: some properties are 40 minutes each way (G
 **no travel charge, anywhere**. Instead each tradie chooses the areas they cover, and a job is only offered to tradies who cover
 its property's area. This settles "travel time across town" left open on 2026-11-25.
 
-- **Areas per market** (`ServiceArea` in `config/markets.ts`, saved as `markets.areas`, jsonb). Queenstown: Queenstown central
+- **Areas per market** (`ServiceArea` in `config/markets.ts`, saved as `markets.areas`, jsonb). Queenstown: Central Queenstown, Fernhill & Sunshine Bay (renamed 30 Nov 2026)
   (Fernhill, Sunshine Bay, Queenstown Hill), Frankton (Quail Rise, Remarkables Park), Kelvin Heights, Jack's Point & Hanley's Farm,
   Lake Hayes & Shotover Country (Lake Hayes Estate, Shotover Country, Lower Shotover), Arthurs Point, Arrowtown, Gibbston, Glenorchy &
   Kinloch. Wānaka: Wānaka town, Albert Town, Lake Hāwea & Hāwea Flat, Luggate, Cardrona. A market with no areas is one area (every

@@ -32,6 +32,8 @@ describe("the area from the suburb typed", () => {
     expect(areaForSuburb(queenstown.areas, "FRANKTON")).toBe("frankton");
     expect(areaForSuburb(queenstown.areas, "quail rise")).toBe("frankton");
     expect(areaForSuburb(queenstown.areas, "Fernhill")).toBe("queenstown-central");
+    expect(areaForSuburb(queenstown.areas, "Sunshine Bay")).toBe("queenstown-central");
+    expect(areaForSuburb(queenstown.areas, "Queenstown CBD")).toBe("queenstown-central");
     expect(areaForSuburb(queenstown.areas, "Jacks Point")).toBe("jacks-point");
     expect(areaForSuburb(queenstown.areas, "Hanley’s Farm")).toBe("jacks-point");
     expect(areaForSuburb(queenstown.areas, "Lower Shotover")).toBe("lake-hayes");
@@ -39,6 +41,24 @@ describe("the area from the suburb typed", () => {
     expect(areaForSuburb(wanaka.areas, "wanaka")).toBe("wanaka-town");
     expect(areaForSuburb(wanaka.areas, "Lake Hawea")).toBe("hawea");
     expect(areaForSuburb(wanaka.areas, "Cardrona")).toBe("cardrona");
+  });
+
+  it("never calls an area Queenstown Central, the shopping centre at Five Mile, and leaves that suburb to the owner", () => {
+    expect(queenstown.areas.map((area) => foldPlace(area.name))).not.toContain("queenstown central");
+    expect(queenstown.areas.find((area) => area.key === "queenstown-central")?.name).toBe("Central Queenstown, Fernhill & Sunshine Bay");
+    expect(areaForSuburb(queenstown.areas, "Queenstown Central")).toBeNull();
+  });
+
+  it("renames the area in a database that already had the old name, keeping the order and every other area", async () => {
+    const before = (await getMarket(t.db, "queenstown"))!.areas;
+    const old = before.map((area) => (area.key === "queenstown-central" ? { key: area.key, name: "Queenstown central", suburbs: ["Queenstown", "Queenstown Central", "Fernhill", "Sunshine Bay", "Queenstown Hill"] } : area));
+    await t.db.query("update markets set areas = $1::jsonb where slug = 'queenstown'", [JSON.stringify(old)]);
+    const sql = readFileSync(path.join(__dirname, "../../supabase/migrations/20261210000000_central_queenstown_area_name.sql"), "utf8");
+    await t.db.exec(sql);
+    expect((await getMarket(t.db, "queenstown"))!.areas).toEqual(queenstown.areas);
+    // Run again: nothing left to change.
+    await t.db.exec(sql);
+    expect((await getMarket(t.db, "queenstown"))!.areas).toEqual(queenstown.areas);
   });
 
   it("tries each part of a suburb with commas, and gives null when nothing matches", () => {

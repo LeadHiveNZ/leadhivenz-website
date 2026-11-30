@@ -19,7 +19,7 @@ alter table public.properties add column if not exists area text check (area is 
 alter table public.tradies add column if not exists areas text[] not null default '{}'::text[];
 
 update public.markets set areas = $queenstown$[
-  {"key": "queenstown-central", "name": "Queenstown central", "suburbs": ["Queenstown", "Queenstown Central", "Fernhill", "Sunshine Bay", "Queenstown Hill"]},
+  {"key": "queenstown-central", "name": "Central Queenstown, Fernhill & Sunshine Bay", "suburbs": ["Queenstown", "Central Queenstown", "Queenstown CBD", "Fernhill", "Sunshine Bay", "Queenstown Hill"]},
   {"key": "frankton", "name": "Frankton", "suburbs": ["Frankton", "Quail Rise", "Remarkables Park"]},
   {"key": "kelvin-heights", "name": "Kelvin Heights", "suburbs": ["Kelvin Heights", "Kelvin Peninsula"]},
   {"key": "jacks-point", "name": "Jack's Point & Hanley's Farm", "suburbs": ["Jack's Point", "Jacks Point", "Hanley's Farm", "Hanleys Farm"]},

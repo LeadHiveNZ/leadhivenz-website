@@ -306,7 +306,8 @@ export const markets: Market[] = [
     // Service areas (DECISIONS.md, 2026-11-26). The same list is in migration 20261207000000_service_areas.sql
     // for a database that already has the market; tests/unit/areas.test.ts checks the two agree.
     areas: [
-      { key: "queenstown-central", name: "Queenstown central", suburbs: ["Queenstown", "Queenstown Central", "Fernhill", "Sunshine Bay", "Queenstown Hill"] },
+      // Never "Queenstown Central": that is the name of the shopping centre at Five Mile, in Frankton (an owner told us, 30 Nov 2026).
+      { key: "queenstown-central", name: "Central Queenstown, Fernhill & Sunshine Bay", suburbs: ["Queenstown", "Central Queenstown", "Queenstown CBD", "Fernhill", "Sunshine Bay", "Queenstown Hill"] },
       { key: "frankton", name: "Frankton", suburbs: ["Frankton", "Quail Rise", "Remarkables Park"] },
       { key: "kelvin-heights", name: "Kelvin Heights", suburbs: ["Kelvin Heights", "Kelvin Peninsula"] },
       { key: "jacks-point", name: "Jack's Point & Hanley's Farm", suburbs: ["Jack's Point", "Jacks Point", "Hanley's Farm", "Hanleys Farm"] },
