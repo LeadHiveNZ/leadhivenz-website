@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { staffGoodwill, staffOwnerAccess } from "@/app/actions/staff";
+import { staffGoodwill, staffLoadProperties, staffOwnerAccess } from "@/app/actions/staff";
 import { setPortfolioRetainer } from "@/app/actions/staff-admin";
 import { ActionForm, Field } from "@/components/forms/ActionForm";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { smallButtonClass } from "@/components/forms/styles";
 import { JobRow } from "@/components/jobs/JobRow";
+import { PasteImport } from "@/components/properties/PasteImport";
 import { PropertyAreaForm } from "@/components/properties/PropertyAreaForm";
-import { Card, Chip, Facts, PageTitle, SectionTitle } from "@/components/ui/Bits";
+import { Card, Chip, Facts, Notice, PageTitle, SectionTitle } from "@/components/ui/Bits";
 import { Reveal } from "@/components/ui/Reveal";
 import { requireStaff } from "@/lib/auth/current";
 import { now } from "@/lib/clock";
 import { getDb } from "@/lib/db";
 import { listJobsForOwner } from "@/lib/jobs/store";
+import { joinableMarkets } from "@/lib/markets/launch";
 import { inPreLaunch } from "@/lib/markets/stage";
 import { listMarkets, listTiers } from "@/lib/markets/store";
 import { tierPriceLabel } from "@/lib/markets/display";
@@ -31,8 +33,9 @@ export const metadata: Metadata = { title: "Owner" };
 
 const CREDIT_WORDS: Record<string, string> = { missed_window: "Missed time (given before 18 Nov 2026, when these stopped)", goodwill: "Goodwill", founding_deposit: "Founding deposit" };
 
-export default async function StaffOwnerPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function StaffOwnerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params;
+  const query = await searchParams;
   await requireStaff();
   const db = await getDb();
   const owner = await getOwner(db, id);
@@ -45,6 +48,10 @@ export default async function StaffOwnerPage({ params }: { params: Promise<{ id:
   const tiers = new Map((await listTiers(db)).map((tier) => [tier.id, tier]));
   const zone = (slug: string) => markets.get(slug)?.timezone ?? "Pacific/Auckland";
   const at = now();
+  // Loading a list for them (staffLoadProperties): the towns it can go in, and what the last load did.
+  const loadTowns = await joinableMarkets(db);
+  const loaded = typeof query.loaded === "string" && /^\d{1,3}$/.test(query.loaded) ? Number(query.loaded) : null;
+  const alreadyThere = typeof query.there === "string" && /^\d{1,3}$/.test(query.there) ? Number(query.there) : 0;
   const portfolios = [];
   for (const portfolio of await listPortfolios(db, owner.id)) {
     if (portfolio.status !== "cancelled") portfolios.push({ portfolio, count: await countPortfolioProperties(db, portfolio.id) });
@@ -120,6 +127,31 @@ export default async function StaffOwnerPage({ params }: { params: Promise<{ id:
 
       <section>
         <SectionTitle>Properties</SectionTitle>
+        {loaded !== null && (
+          <div className="mb-3">
+            <Notice tone={loaded > 0 ? "good" : "info"} title={`${loaded} ${loaded === 1 ? "property" : "properties"} added`}>
+              {alreadyThere > 0 ? `${alreadyThere} ${alreadyThere === 1 ? "was" : "were"} already on their account and left alone. ` : ""}
+              They see them the next time they open the app.
+            </Notice>
+          </div>
+        )}
+        {loadTowns.length > 0 && !closed && (
+          <div className="mb-3">
+            <Reveal label="Load a list of properties for them">
+              <p className="mb-3 text-sm text-muted">
+                For a manager who has sent you their list. Paste it here and it goes into their account, each property in the right town from its suburb.
+                An address they already have is left out, so pasting the same list twice is safe.
+              </p>
+              <PasteImport
+                key={`load-${loaded ?? "new"}-${properties.length}`}
+                action={staffLoadProperties}
+                hidden={{ ownerId: owner.id, market: loadTowns[0]!.slug }}
+                towns={loadTowns.map((town) => ({ slug: town.slug, name: town.name, areas: town.areas }))}
+                chosen={loadTowns[0]!.slug}
+              />
+            </Reveal>
+          </div>
+        )}
         {properties.length === 0 ? (
           <p className="text-muted">They have not added a property yet.</p>
         ) : (

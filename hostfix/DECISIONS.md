@@ -24,8 +24,14 @@ Queenstown's areas. Three changes:
   saving. A line that starts with a street address needs no name (the address is the name), and the first screen
   after sign-up links straight to it, because a manager with 60 properties has a list of addresses, not names.
 
+**Staff can load a list for an owner** (same day, the founder's yes): on the owner's page in the admin area, "Load a
+list of properties for them" takes the same paste (`staffLoadProperties` in `src/app/actions/staff.ts`,
+`saveRowsByTown` in `src/lib/properties/place.ts`). The owner makes their own account first, which is where they agree
+to the terms. Each line goes to its town; an address the owner already has is left out, so pasting twice adds nothing;
+the load is written to the audit log under the staff member (`properties.loaded_for_owner`).
+
 Still owed for big managers: one saved card covering every property at go-live (today each is switched on separately),
-a way for staff to load a list into an owner's account, and the free LINZ address key so map pins place themselves.
+and the free LINZ address key so map pins place themselves.
 
 ## 2026-11-30 (third entry) — Emails carry a button, never a web address
 

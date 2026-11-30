@@ -3,7 +3,7 @@ import { findMarket } from "@config/markets";
 import { setTestNow } from "@/lib/clock";
 import { marketForSuburb } from "@/lib/markets/areas";
 import { listTiers } from "@/lib/markets/store";
-import { tierForMarket } from "@/lib/properties/place";
+import { saveRowsByTown, tierForMarket } from "@/lib/properties/place";
 import { createProperties, listProperties } from "@/lib/properties/service";
 import { testDb } from "./db";
 import { makeOwner, MONDAY_10AM } from "./factory";
@@ -74,5 +74,61 @@ describe("the membership a property joins in the other town", () => {
       ["5 Aubrey Road", "wanaka", "wanaka-town"],
       ["8 Capell Avenue", "wanaka", "hawea"],
     ]);
+  });
+});
+
+describe("a list loaded in one go, by the owner or by staff for them", () => {
+  const rowsFor = (lines: [string, string][]) => lines.map(([addressLine1, suburb]) => ({ name: addressLine1, addressLine1, suburb, postcode: "", accessNotes: "" }));
+
+  it("puts each line in its own town and says how many went where", async () => {
+    const owner = await makeOwner(t.db);
+    const tier = (await listTiers(t.db, "queenstown")).find((candidate) => candidate.active && candidate.billingBasis === "per_property")!.id;
+    const result = await saveRowsByTown(t.db, owner.ownerId, {
+      chosen: towns[0]!, wantedTierId: tier, joinable: towns,
+      rows: rowsFor([["12 Fernhill Road", "Fernhill"], ["5 Aubrey Road", "Wanaka"], ["3 Kawarau Road", "Frankton"], ["9 Mystery Lane", "Cromwell"]]),
+    }, () => null);
+    expect(result.saved).toBe(4);
+    expect(result.skipped).toBe(0);
+    // Cromwell is in neither town's areas: it stays in the town chosen, with no area.
+    expect(Object.fromEntries(result.byTown.map((town) => [town.slug, town.count]))).toEqual({ queenstown: 3, wanaka: 1 });
+    const saved = Object.fromEntries((await listProperties(t.db, owner.ownerId)).map((property) => [property.name, [property.market, property.area]]));
+    expect(saved).toEqual({
+      "12 Fernhill Road": ["queenstown", "queenstown-central"], "3 Kawarau Road": ["queenstown", "frankton"],
+      "9 Mystery Lane": ["queenstown", null], "5 Aubrey Road": ["wanaka", "wanaka-town"],
+    });
+  });
+
+  it("staff pasting the same list twice adds nothing the second time, and repeats inside a list are saved once", async () => {
+    const owner = await makeOwner(t.db);
+    const tier = (await listTiers(t.db, "queenstown")).find((candidate) => candidate.active && candidate.billingBasis === "per_property")!.id;
+    const list = rowsFor([["12 Fernhill Road", "Fernhill"], ["5 Aubrey Road", "Wanaka"], ["12  fernhill road ", "FERNHILL"]]);
+    const first = await saveRowsByTown(t.db, owner.ownerId, { chosen: towns[0]!, wantedTierId: tier, joinable: towns, rows: list, skipExisting: true }, () => null);
+    expect([first.saved, first.skipped]).toEqual([2, 1]);
+    const again = await saveRowsByTown(t.db, owner.ownerId, { chosen: towns[0]!, wantedTierId: tier, joinable: towns, rows: list, skipExisting: true }, () => null);
+    expect([again.saved, again.skipped]).toEqual([0, 3]);
+    expect(await listProperties(t.db, owner.ownerId)).toHaveLength(2);
+    // One new address among old ones: only the new one is added.
+    const more = await saveRowsByTown(t.db, owner.ownerId, { chosen: towns[0]!, wantedTierId: tier, joinable: towns, rows: [...list, ...rowsFor([["8 Capell Avenue", "Lake Hawea"]])], skipExisting: true }, () => null);
+    expect([more.saved, more.skipped]).toEqual([1, 3]);
+  });
+
+  it("takes a manager's 63 addresses across both towns in one paste", async () => {
+    const owner = await makeOwner(t.db);
+    const tier = (await listTiers(t.db, "queenstown")).find((candidate) => candidate.active && candidate.billingBasis === "per_property")!.id;
+    const list = rowsFor(Array.from({ length: 63 }, (_, index): [string, string] => [`${index + 1} Lake Road`, index % 3 === 0 ? "Albert Town" : "Frankton"]));
+    const result = await saveRowsByTown(t.db, owner.ownerId, { chosen: towns[0]!, wantedTierId: tier, joinable: towns, rows: list, skipExisting: true }, () => null);
+    expect(result.saved).toBe(63);
+    expect(Object.fromEntries(result.byTown.map((town) => [town.slug, town.count]))).toEqual({ queenstown: 42, wanaka: 21 });
+  });
+
+  it("does not let an owner's own list touch anyone else's account", async () => {
+    const mine = await makeOwner(t.db);
+    const theirs = await makeOwner(t.db);
+    const tier = (await listTiers(t.db, "queenstown")).find((candidate) => candidate.active && candidate.billingBasis === "per_property")!.id;
+    await saveRowsByTown(t.db, mine.ownerId, { chosen: towns[0]!, wantedTierId: tier, joinable: towns, rows: rowsFor([["12 Fernhill Road", "Fernhill"]]), skipExisting: true }, () => null);
+    expect(await listProperties(t.db, theirs.ownerId)).toHaveLength(0);
+    // The same address on another account is not "already there" for this one.
+    const other = await saveRowsByTown(t.db, theirs.ownerId, { chosen: towns[0]!, wantedTierId: tier, joinable: towns, rows: rowsFor([["12 Fernhill Road", "Fernhill"]]), skipExisting: true }, () => null);
+    expect([other.saved, other.skipped]).toEqual([1, 0]);
   });
 });

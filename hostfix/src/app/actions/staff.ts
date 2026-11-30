@@ -27,6 +27,13 @@ import { enqueue } from "@/lib/notify/outbox";
 import { resolveException } from "@/lib/ops/exceptions";
 import { normalisePhone } from "@/lib/phone";
 import { getPropertyForStaff, PropertyError, setPropertyAreaForStaff } from "@/lib/properties/service";
+import { IMPORT_MAX_ROWS, parsePropertyRows } from "@/lib/properties/import";
+import { saveRowsByTown, tierForMarket } from "@/lib/properties/place";
+import { fillMissingPins } from "@/lib/properties/pin";
+import { geocoder } from "@/lib/maps/geocode";
+import { joinableMarkets } from "@/lib/markets/launch";
+import { paymentsFor } from "@/lib/payments";
+import { getOwner } from "@/lib/owners/service";
 import {
   createTradie, getTradie, markLicenceVerified, markRecordCheckSeen, saveLicence, setSlot, setTradieAreas, setTradieStatus, swapSlots, TradieError, updateTradie, type TradieStatus,
 } from "@/lib/tradies/service";
@@ -469,6 +476,47 @@ export async function staffSetPropertyArea(_previous: FormState, formData: FormD
   const back = text(formData, "jobId");
   if (isUuid(back)) revalidatePath(jobPath(back));
   return { done: saved.area ? "Area saved. Its jobs go to tradies who cover it." : "Area cleared. Its jobs go to every tradie." };
+}
+
+/**
+ * Staff load a list of properties into an owner's account (30 Nov 2026): a manager with 60 places sends their list
+ * and the team pastes it in, rather than the manager setting up each one. The owner has made their own account first
+ * (that is where they agree to the terms). Each line is saved in the town its suburb belongs to; an address the owner
+ * already has is left out, so pasting a list twice adds nothing. Written to the audit log under the staff member.
+ */
+export async function staffLoadProperties(_previous: FormState, formData: FormData): Promise<FormState> {
+  const staff = await requireStaff();
+  const ownerId = text(formData, "ownerId");
+  const db = await getDb();
+  const owner = await getOwner(db, ownerId);
+  if (!owner) return { message: "We could not find that owner." };
+  const { rows, tooMany } = parsePropertyRows(text(formData, "rows"));
+  if (tooMany) return problem(formData, `That is more than ${IMPORT_MAX_ROWS} lines. Paste the first ${IMPORT_MAX_ROWS}, save them, then paste the rest.`);
+  const good = rows.filter((row) => row.problems.length === 0);
+  if (good.length === 0) return problem(formData, "There is nothing to save yet. Paste one property per line: street address, suburb, postcode. A name first and access notes last are optional.");
+  const joinable = await joinableMarkets(db);
+  const chosen = joinable.find((market) => market.slug === text(formData, "market")) ?? joinable[0];
+  if (!chosen) return problem(formData, "No town is taking properties yet. Open one on More > Markets first.");
+  const tier = await tierForMarket(db, owner.id, chosen.slug, "");
+  if (!tier) return problem(formData, `${chosen.name} has no membership to join. Add one on More > Markets first.`);
+  let result;
+  try {
+    result = await saveRowsByTown(db, owner.id, {
+      chosen, wantedTierId: tier, joinable, skipExisting: true,
+      rows: good.map((row) => ({ name: row.name, addressLine1: row.addressLine1, suburb: row.suburb, postcode: row.postcode, accessNotes: row.accessNotes })),
+    }, (inner, town) => paymentsFor(inner, town.country));
+  } catch (error) {
+    if (error instanceof PropertyError) return problem(formData, error.message);
+    throw error;
+  }
+  await audit(db, {
+    actor: staff.actor, action: "properties.loaded_for_owner", entity: "owner", entityId: owner.id,
+    detail: { saved: result.saved, already_there: result.skipped, towns: Object.fromEntries(result.byTown.map((town) => [town.slug, town.count])) },
+  });
+  // Each address is looked up for its map pin. A big paste is finished off by the timer, a few at a time.
+  await fillMissingPins(db, geocoder(), 25);
+  revalidatePath(`/admin/owners/${owner.id}`);
+  redirect(`/admin/owners/${owner.id}?loaded=${result.saved}&there=${result.skipped}`);
 }
 
 /** Staff add a tradie's public liability certificate for them, for example one they emailed in. */

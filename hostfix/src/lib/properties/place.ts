@@ -1,6 +1,10 @@
+import type { Market } from "@config/markets";
 import type { Db } from "@/lib/db/types";
+import { foldPlace, marketForSuburb } from "@/lib/markets/areas";
 import { getTier, listTiers } from "@/lib/markets/store";
+import type { PaymentsGateway } from "@/lib/payments/gateway";
 import { openPortfolio } from "./portfolio";
+import { createProperties, listProperties, PropertyError, type PropertyRowInput } from "./service";
 
 /**
  * WHICH TOWN A PROPERTY IS SAVED IN (30 Nov 2026).
@@ -31,4 +35,85 @@ export async function tierForMarket(db: Db, ownerId: string, marketSlug: string,
   const tiers = (await listTiers(db, marketSlug)).filter((tier) => tier.active && tier.billingBasis === "per_property");
   // The same kind of membership as the one asked for, where the town has it (Essential in one town, Essential in the other).
   return (tiers.find((tier) => wanted && tier.key === wanted.key) ?? tiers[0])?.id ?? null;
+}
+
+export type PlacedRows = {
+  saved: number;
+  /** Lines left out because the owner already has that address (only when `skipExisting` is on). */
+  skipped: number;
+  byTown: { slug: string; name: string; count: number }[];
+};
+
+const sameAddress = (row: { addressLine1: string; suburb: string }) => `${foldPlace(row.addressLine1)}|${foldPlace(row.suburb)}`;
+
+/**
+ * Saves a pasted list, each line in the town its suburb belongs to, with that
+ * town's membership. Used by the owner's own "Add many at once" and by staff
+ * loading a list a manager sent in (the admin owner page).
+ *
+ * `skipExisting` (staff loads) leaves out a line whose street address and
+ * suburb the owner already has, and repeats inside the list, so pasting the
+ * same list twice adds nothing the second time.
+ *
+ * Each town is saved in one step. If a later town fails the earlier ones stay
+ * saved, and the error says how many.
+ */
+export async function saveRowsByTown(
+  db: Db, ownerId: string,
+  input: { chosen: Market; wantedTierId: string; rows: PropertyRowInput[]; joinable: readonly Market[]; skipExisting?: boolean },
+  gatewayFor: (inner: Db, market: Market) => PaymentsGateway | null,
+): Promise<PlacedRows> {
+  let rows = input.rows;
+  let skipped = 0;
+  if (input.skipExisting) {
+    const have = new Set((await listProperties(db, ownerId)).filter((property) => property.status !== "cancelled").map(sameAddress));
+    const fresh: PropertyRowInput[] = [];
+    for (const row of rows) {
+      const key = sameAddress(row);
+      if (have.has(key)) skipped += 1;
+      else {
+        have.add(key);
+        fresh.push(row);
+      }
+    }
+    rows = fresh;
+  }
+
+  const byTown = new Map<string, PropertyRowInput[]>();
+  for (const row of rows) {
+    const town = marketForSuburb(input.joinable, input.chosen.slug, row.suburb);
+    byTown.set(town, [...(byTown.get(town) ?? []), row]);
+  }
+  const groups: { town: Market; tier: string; rows: PropertyRowInput[] }[] = [];
+  const keep = (extra: PropertyRowInput[]) => {
+    const home = groups.find((group) => group.town.slug === input.chosen.slug);
+    if (home) home.rows.push(...extra);
+    else groups.push({ town: input.chosen, tier: input.wantedTierId, rows: [...extra] });
+  };
+  for (const [slug, list] of byTown) {
+    if (slug === input.chosen.slug) {
+      keep(list);
+      continue;
+    }
+    const town = input.joinable.find((candidate) => candidate.slug === slug);
+    const tier = town ? await tierForMarket(db, ownerId, slug, input.wantedTierId) : null;
+    // A town with no membership to join: those lines stay in the town chosen.
+    if (town && tier) groups.push({ town, tier, rows: list });
+    else keep(list);
+  }
+
+  let saved = 0;
+  const placed: PlacedRows["byTown"] = [];
+  for (const group of groups) {
+    try {
+      // With a card already on file each one is covered straight away. In pre-launch they are only saved (createProperties).
+      await createProperties(db, ownerId, { market: group.town.slug, tierId: group.tier, rows: group.rows }, (inner) => gatewayFor(inner, group.town));
+    } catch (error) {
+      if (!(error instanceof PropertyError)) throw error;
+      throw new PropertyError(saved > 0 ? `${saved} were saved, the rest were not. ${error.message} Check the Properties list before pasting again.` : `Nothing was saved. ${error.message}`);
+    }
+    saved += group.rows.length;
+    placed.push({ slug: group.town.slug, name: group.town.name, count: group.rows.length });
+  }
+  return { saved, skipped, byTown: placed };
 }

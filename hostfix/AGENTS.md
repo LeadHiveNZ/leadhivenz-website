@@ -61,6 +61,7 @@ it when you change one.
 | Cleaners and co-hosts: the team, groups, each person's one link and their list of houses | `src/lib/team/service.ts`, `src/lib/team/device.ts`, `src/app/r/[token]/page.tsx` |
 | Pasting a list of properties (names optional: a list of addresses works) | `src/lib/properties/import.ts` |
 | Which town a property is saved in: the suburb decides, on the form and in a pasted list | `marketForSuburb` in `src/lib/markets/areas.ts`, `src/lib/properties/place.ts` |
+| Staff loading a manager's list into their account (admin owner page) | `staffLoadProperties` in `src/app/actions/staff.ts`, `saveRowsByTown` in `src/lib/properties/place.ts` |
 | The words of every text | `src/lib/notify/messages.ts` |
 | Stripe | `src/lib/payments/stripe-gateway.ts`, `product-events.ts`, `deposit.ts` |
 | The owner's invoice per job, in the tradie's name (HostFix as agent); GST only for a GST-registered tradie | `src/lib/billing/invoices.ts`, `/app/jobs/[id]/invoice` |

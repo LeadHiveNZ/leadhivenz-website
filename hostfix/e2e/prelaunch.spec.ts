@@ -75,6 +75,59 @@ test("the team switches set-up off and on again with one tick", async ({ page, b
   await expect(shown(page, /None has a card on file, and none can book a job, until you change the stage to Live\./).first()).toBeVisible();
 });
 
+test("the team loads a manager's list into their account, both towns at once, and pasting it twice adds nothing", async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  const problems = watchForErrors(page);
+  // A manager makes her own account (that is where she agrees to the terms), and adds nothing.
+  const MARA = { name: `Mara Manager ${stamp}`, email: `mara.manager.${stamp}@example.com`, phone: `027 ${stamp.slice(0, 3)} ${stamp.slice(3)}`, market: "queenstown" };
+  await startSignUp(page, MARA);
+  await page.waitForURL(/sign-in\/code/);
+  await ready(page);
+  await finishSignUp(page);
+
+  // She emails her list. The team pastes it on her page in the admin area: addresses only, two towns.
+  const admin = await browser.newPage();
+  await adminSignIn(admin);
+  await open(admin, "/admin/owners");
+  await admin.getByRole("link", { name: MARA.name }).first().click();
+  await admin.waitForURL(/\/admin\/owners\/[0-9a-f-]{36}$/);
+  await ready(admin);
+  await admin.getByText("Load a list of properties for them").filter({ visible: true }).first().click();
+  const list = ["Address\tSuburb\tPostcode", "41 Fernhill Road\tFernhill\t9300", "7 Aubrey Road, Wanaka, 9305, Lockbox 2468", "3/19 Kawarau Road\tFrankton\t9300", "No suburb Street"].join("\n");
+  await admin.getByLabel("Paste your properties").fill(list);
+  const preview = admin.getByRole("table", { name: "What will be saved" });
+  await expect(preview.getByText("Ready")).toHaveCount(3);
+  await expect(preview.getByText("No suburb or town.")).toBeVisible();
+  await expect(preview.getByRole("cell", { name: "Wānaka", exact: true })).toHaveCount(1);
+  await expect(preview.getByRole("cell", { name: "Queenstown", exact: true })).toHaveCount(2);
+  await admin.getByRole("button", { name: "Save 3 properties" }).click();
+  await admin.waitForURL(/\?loaded=3&there=0$/);
+  await ready(admin);
+  await expect(shown(admin, "3 properties added").first()).toBeVisible();
+  await expect(shown(admin, "41 Fernhill Road").first()).toBeVisible();
+  await expect(shown(admin, "7 Aubrey Road").first()).toBeVisible();
+
+  // The same list pasted again: nothing new. (The panel may still be open from the first paste.)
+  const box = admin.getByLabel("Paste your properties").filter({ visible: true });
+  if ((await box.count()) === 0) await admin.getByText("Load a list of properties for them").filter({ visible: true }).first().click();
+  await box.fill(list);
+  await admin.getByRole("button", { name: "Save 3 properties" }).click();
+  await admin.waitForURL(/\?loaded=0&there=3$/);
+  await ready(admin);
+  await expect(shown(admin, "0 properties added").first()).toBeVisible();
+  await expect(shown(admin, /3 were already on their account and left alone/).first()).toBeVisible();
+  await admin.close();
+
+  // She opens the app: all three are there, waiting for launch, with no card asked for.
+  await open(page, "/app/properties");
+  await expect(page.getByRole("link", { name: /41 Fernhill Road/ }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /7 Aubrey Road/ }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /3\/19 Kawarau Road/ }).filter({ visible: true }).first()).toBeVisible();
+  await expect(shown(page, "Opens soon")).toHaveCount(3);
+  await expectCalm(page, "the manager's list after the team loaded it");
+  expect(problems, "error replies or script errors on the manager's pages").toEqual([]);
+});
+
 test("an owner signs up before launch, sets everything up, and never meets a card form or an error", async ({ page, browser }) => {
   test.setTimeout(180_000);
   const problems = watchForErrors(page);
