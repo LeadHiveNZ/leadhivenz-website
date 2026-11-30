@@ -12,13 +12,13 @@ import { createFileRoute } from "@tanstack/react-router";
  * Each sign-up comes with a link to its insurance certificate (and record check, if uploaded) that works for ten
  * minutes: long enough for the app to copy the file, no longer.
  */
-const APP_PUBLIC_KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEKmzgQQkN7K089p3sUjyQ3xSubF28KBkrzZBvfx38pyy/y0qAHGVQz3nRTuWxTdzSWBTAnFcdVBCMRtRUSqAs7Q==";
+const APP_PUBLIC_KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEejwpuA9vMJ4tOCdsUQTeY6j6yVss1FqNEI2txbkEV/5ScpTduy+QrK/fu1eklLDSvl/Ao65TWDknvNGFIIsWFg==";
 const PURPOSE = "hostfix-app-sync:tradie-signups";
 const MAX_AGE_SECONDS = 300;
 const BUCKET = "tradie-docs";
 const LINK_SECONDS = 600;
 
-function fromBase64(value: string): Uint8Array {
+function fromBase64(value: string): Uint8Array<ArrayBuffer> {
   const text = atob(value.replace(/-/g, "+").replace(/_/g, "/"));
   return Uint8Array.from(text, (c) => c.charCodeAt(0));
 }

@@ -187,7 +187,7 @@ export const Route = createFileRoute("/api/public/leads")({
             `<a href="https://app.hostfix.co.nz/sign-up" target="_blank" style="display:inline-block;padding:14px 28px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:999px">Set up my account</a>` +
             `</td></tr></table>` +
             p(`Add your properties and you're ready the day bookings open. It's free, and no card is needed yet: we'll email you the day we go live, and you add one then. It's only charged when a job is done.`) +
-            p(`Somewhere else in New Zealand? We're opening town by town, and we'll email you when yours opens.`) +
+            p(`Somewhere else in New Zealand? We're opening area by area, and we'll email you when yours opens.`) +
             p(`Any questions, just reply to this email.`) +
             `<p style="margin:0;padding-top:16px;border-top:1px solid #e2d9e6;font-size:14px;line-height:1.5;color:#6a5b70">Joe<br>HostFix<br>hello@hostfix.co.nz</p>` +
             `</div></body></html>`;
@@ -197,7 +197,7 @@ export const Route = createFileRoute("/api/public/leads")({
             `If your place is in Queenstown, Arrowtown or Wānaka, you can set up your account now. It takes about 2 minutes.`,
             `Set up my account: app.hostfix.co.nz/sign-up`,
             `Add your properties and you're ready the day bookings open. It's free, and no card is needed yet: we'll email you the day we go live, and you add one then. It's only charged when a job is done.`,
-            `Somewhere else in New Zealand? We're opening town by town, and we'll email you when yours opens.`,
+            `Somewhere else in New Zealand? We're opening area by area, and we'll email you when yours opens.`,
             `Any questions, just reply to this email.`,
             `Joe\nHostFix\nhello@hostfix.co.nz`,
           ].join("\n\n");

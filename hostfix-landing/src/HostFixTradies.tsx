@@ -305,7 +305,7 @@ function HandUpForm({ saveLead, onDone }: { saveLead: Props["saveLead"]; onDone:
     if (phone.replace(/\D/g, "").length < 8 || !/^[0-9+()\s-]+$/.test(phone)) next.phone = "Please check your mobile number.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Please check your email.";
     if (!TRADES.some(([key]) => key === trade)) next.trade = "Pick your trade.";
-    if (town.length < 2) next.town = "Which town?";
+    if (town.length < 2) next.town = "Which town or city?";
     if (insured !== "yes" && insured !== "not_yet") next.insured = "Pick one.";
     setErrors(next);
     if (Object.keys(next).length > 0) return;

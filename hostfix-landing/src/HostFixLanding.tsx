@@ -99,7 +99,7 @@ export function HostFixLanding({ saveLead }: Props) {
               </h1>
               <p className="hf-lead">
                 Tap what's broken, see the fixed price, and a checked local handyman, sparky or plumber is on site within
-                24 hours. Free to join. Opening town by town across New Zealand. Leave your details to watch how it works.
+                24 hours. Free to join. Opening area by area across New Zealand. Leave your details to watch how it works.
               </p>
               <ul className="hf-ticks">
                 <li>Free to join. No monthly fee</li>
@@ -119,7 +119,7 @@ export function HostFixLanding({ saveLead }: Props) {
                   <a className="hf-btn hf-btn-plum" href="https://app.hostfix.co.nz/sign-up">
                     Set up my free account
                   </a>
-                  <p>Somewhere else in New Zealand? We'll email you when your town opens.</p>
+                  <p>Somewhere else in New Zealand? We'll email you when your area opens.</p>
                   <button type="button" className="hf-btn hf-btn-ghost" onClick={() => videoRef.current?.scrollIntoView({ behavior: "smooth" })}>
                     Watch the 2-minute video
                   </button>
@@ -142,7 +142,7 @@ export function HostFixLanding({ saveLead }: Props) {
                 <span className="hf-play" />
               </div>
               <div className="hf-founding hf-founding-fake">
-                <p className="hf-h2-light">Free to join. Opening town by town across New Zealand.</p>
+                <p className="hf-h2-light">Free to join. Opening area by area across New Zealand.</p>
               </div>
             </div>
             <div className="hf-lock-note">
@@ -205,7 +205,7 @@ function LeadForm({ saveLead, onDone }: { saveLead: Props["saveLead"]; onDone: (
     const next: Errors = {};
     if (name.length < 2) next.name = "Please enter your name.";
     if (!ROLES.some(([key]) => key === role)) next.role = "Pick one.";
-    if (town.length < 2) next.town = "Which town?";
+    if (town.length < 2) next.town = "Which town or city?";
     if (phone.replace(/\D/g, "").length < 8 || !/^[0-9+()\s-]+$/.test(phone)) next.phone = "Please check your mobile number.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Please check your email.";
     if (!Number.isInteger(properties) || properties < 1 || properties > 500) next.properties = "How many?";
@@ -271,7 +271,7 @@ function LeadForm({ saveLead, onDone }: { saveLead: Props["saveLead"]; onDone: (
         <Field id="properties" label="How many" error={errors.properties}>
           <input id="properties" name="properties" type="number" inputMode="numeric" min={1} max={500} defaultValue={1} className="hf-input" />
         </Field>
-        <Field id="town" label="Town" error={errors.town}>
+        <Field id="town" label="Town or city" error={errors.town}>
           <input id="town" name="town" maxLength={100} placeholder="e.g. Queenstown" autoComplete="address-level2" className="hf-input" />
         </Field>
       </div>
@@ -355,7 +355,7 @@ function Unlocked({ videoRef }: { videoRef: React.RefObject<HTMLElement | null> 
           <div className="hf-founding">
             <div>
               <p className="hf-kicker hf-kicker-lime">Step 2 · We call you</p>
-              <h2 className="hf-h2-light">Free to join. Opening town by town across New Zealand.</h2>
+              <h2 className="hf-h2-light">Free to join. Opening area by area across New Zealand.</h2>
               <ul className="hf-founding-list">
                 <li><strong>$0 to join.</strong> No monthly fee, no minimum, no contract</li>
                 <li><strong>Fixed prices</strong> you see before you say yes, GST included</li>
