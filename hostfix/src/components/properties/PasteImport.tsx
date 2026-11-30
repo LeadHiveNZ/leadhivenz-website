@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import type { FormState } from "@/lib/forms";
+import type { ServiceArea } from "@config/markets";
 import { IMPORT_MAX_ROWS, parsePropertyRows } from "@/lib/properties/import";
+import { marketForSuburb } from "@/lib/markets/areas";
 import { ActionForm } from "../forms/ActionForm";
 import { SubmitButton } from "../forms/SubmitButton";
 import { inputClass, labelClass } from "../forms/styles";
@@ -10,6 +12,9 @@ import { inputClass, labelClass } from "../forms/styles";
 type Props = {
   action: (previous: FormState, formData: FormData) => Promise<FormState>;
   hidden: Record<string, string>;
+  /** The towns a property can be saved in, and the one the screen is on. With more than one, each line shows its town. */
+  towns?: { slug: string; name: string; areas: ServiceArea[] }[];
+  chosen?: string;
 };
 
 /**
@@ -17,11 +22,12 @@ type Props = {
  * every line as it is pasted. Lines with a problem are shown and left out;
  * the rest are saved together.
  */
-export function PasteImport({ action, hidden }: Props) {
+export function PasteImport({ action, hidden, towns = [], chosen = "" }: Props) {
   const [pasted, setPasted] = useState("");
   const { rows, tooMany } = parsePropertyRows(pasted);
   const good = rows.filter((row) => row.problems.length === 0).length;
   const bad = rows.length - good;
+  const townOf = (suburb: string) => towns.find((town) => town.slug === marketForSuburb(towns, chosen, suburb))?.name ?? "";
 
   return (
     <ActionForm action={action} className="space-y-4">
@@ -55,6 +61,7 @@ export function PasteImport({ action, hidden }: Props) {
                 <th className="px-3 py-2 font-semibold">Line</th>
                 <th className="px-3 py-2 font-semibold">Name</th>
                 <th className="px-3 py-2 font-semibold">Address</th>
+                {towns.length > 1 && <th className="px-3 py-2 font-semibold">Town</th>}
                 <th className="px-3 py-2 font-semibold">Check</th>
               </tr>
             </thead>
@@ -64,6 +71,7 @@ export function PasteImport({ action, hidden }: Props) {
                   <td className="tabular px-3 py-2 text-muted">{row.line}</td>
                   <td className="px-3 py-2 font-semibold text-ink">{row.name || "-"}</td>
                   <td className="px-3 py-2 text-ink">{[row.addressLine1, row.suburb, row.postcode].filter(Boolean).join(", ") || "-"}</td>
+                  {towns.length > 1 && <td className="px-3 py-2 text-ink">{row.suburb ? townOf(row.suburb) : "-"}</td>}
                   <td className={`px-3 py-2 ${row.problems.length ? "text-red-700" : "text-done"}`}>{row.problems.length ? row.problems.join(" ") : "Ready"}</td>
                 </tr>
               ))}

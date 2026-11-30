@@ -53,3 +53,16 @@ export function cleanAreaKeys(areas: readonly ServiceArea[], keys: readonly stri
 export function allAreaKeys(areas: readonly ServiceArea[]): string[] {
   return areas.map((area) => area.key);
 }
+
+type Placeable = { slug: string; areas: readonly ServiceArea[] };
+
+/**
+ * The slug of the town this suburb is saved in (src/lib/properties/place.ts): the chosen one, unless the suburb is in
+ * none of its areas and in exactly one other town's.
+ */
+export function marketForSuburb(markets: readonly Placeable[], chosenSlug: string, suburb: string): string {
+  const chosen = markets.find((market) => market.slug === chosenSlug);
+  if (chosen && areaForSuburb(chosen.areas, suburb)) return chosenSlug;
+  const others = markets.filter((market) => market.slug !== chosenSlug && areaForSuburb(market.areas, suburb));
+  return others.length === 1 ? others[0]!.slug : chosenSlug;
+}

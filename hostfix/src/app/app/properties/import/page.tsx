@@ -7,7 +7,7 @@ import { geocoder } from "@/lib/maps/geocode";
 import { requireOwner } from "@/lib/auth/current";
 import { getDb } from "@/lib/db";
 import { joinableMarkets } from "@/lib/markets/launch";
-import { inPreLaunch } from "@/lib/markets/stage";
+import { inPreLaunch, marketNames } from "@/lib/markets/stage";
 import { listTiers } from "@/lib/markets/store";
 import { openPortfolio } from "@/lib/properties/portfolio";
 
@@ -42,25 +42,15 @@ export default async function ImportPropertiesPage({ searchParams }: { searchPar
       <PageTitle
         title="Add many at once"
         back={{ href: "/app/properties/new", label: "Add a property" }}
-        intro={`Paste a list from a spreadsheet. We check every line before anything is saved.${live.length > 1 ? ` These are added in ${market.name}.` : ""}`}
+        intro="Paste a list from a spreadsheet. We check every line before anything is saved."
       />
       {live.length > 1 && (
-        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-          <span className="font-semibold text-muted">Where are they?</span>
-          {live.map((candidate) => (
-            <Link
-              key={candidate.slug}
-              href={`/app/properties/import?market=${candidate.slug}`}
-              aria-current={candidate.slug === market.slug ? "true" : undefined}
-              className={`rounded-full border px-3.5 py-1.5 font-semibold ${candidate.slug === market.slug ? "border-brand bg-tint text-brand" : "border-line bg-surface text-muted hover:text-ink"}`}
-            >
-              {candidate.name}
-            </Link>
-          ))}
-        </div>
+        <Notice tone="info" title={`${marketNames(live)} can go in the same list`}>
+          We put each property in the right town from its suburb. The Town column below shows where each one will be saved.
+        </Notice>
       )}
       <Card className="sm:p-7">
-        <PasteImport action={importProperties} hidden={{ market: market.slug, tierId }} />
+        <PasteImport action={importProperties} hidden={{ market: market.slug, tierId }} towns={live.map((candidate) => ({ slug: candidate.slug, name: candidate.name, areas: candidate.areas }))} chosen={market.slug} />
         <p className="mt-4 text-sm text-muted">
           {portfolio
             ? "They join your Portfolio: your one monthly retainer covers them."

@@ -9,6 +9,24 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-11-30 (fourth entry) — The suburb decides the town; a list of addresses is enough
+
+Owners in Wānaka were emailed the sign-up link, and the founder asked why Wānaka was not on the add-a-property
+screen. It was, behind a small "Where is it?" toggle that started on Queenstown, so a Wānaka owner saw only
+Queenstown's areas. Three changes:
+
+- The town choice is a clear question with two big buttons ("Which town is it in?"), and the screen starts on the town
+  most of the owner's properties are in.
+- **The suburb decides the town** (`marketForSuburb` in `src/lib/markets/areas.ts`, `src/lib/properties/place.ts`): a
+  suburb that is in none of the chosen town's areas and in exactly one other town's is saved in that town, with that
+  town's membership of the same kind. The form says so as the suburb is typed.
+- Pasting a list ("Add many at once") takes Queenstown and Wānaka addresses together and shows each line's town before
+  saving. A line that starts with a street address needs no name (the address is the name), and the first screen
+  after sign-up links straight to it, because a manager with 60 properties has a list of addresses, not names.
+
+Still owed for big managers: one saved card covering every property at go-live (today each is switched on separately),
+a way for staff to load a list into an owner's account, and the free LINZ address key so map pins place themselves.
+
 ## 2026-11-30 (third entry) — Emails carry a button, never a web address
 
 The 36 sign-up emails of 30 Nov went out as plain text with the link written out. An owner on Hotmail saw it as four

@@ -13,6 +13,7 @@ import { inPreLaunch, preLaunchWords } from "@/lib/markets/stage";
 import { listTiers } from "@/lib/markets/store";
 import { formatMoney } from "@/lib/money";
 import { openPortfolio } from "@/lib/properties/portfolio";
+import { listProperties } from "@/lib/properties/service";
 
 export const metadata: Metadata = { title: "Add a property" };
 
@@ -40,7 +41,10 @@ export default async function NewPropertyPage({ searchParams }: { searchParams: 
     );
   }
 
-  const market = live.find((candidate) => candidate.slug === params.market) ?? live[0]!;
+  // No town in the link: start on the town most of their properties are in, so a Wānaka manager stays in Wānaka.
+  const mine = await listProperties(db, viewer.ownerId);
+  const usual = live.map((candidate) => ({ candidate, count: mine.filter((property) => property.market === candidate.slug).length })).sort((a, b) => b.count - a.count)[0];
+  const market = live.find((candidate) => candidate.slug === params.market) ?? (usual && usual.count > 0 ? usual.candidate : live[0]!);
   const offered = (await listTiers(db, market.slug)).filter((tier) => tier.active);
   // Per-property memberships first. Portfolio is for the whole account, so it is offered as its own choice.
   const tiers = offered.filter((tier) => tier.billingBasis === "per_property");
@@ -61,18 +65,20 @@ export default async function NewPropertyPage({ searchParams }: { searchParams: 
       </p>
 
       {live.length > 1 && (
-        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-          <span className="font-semibold text-muted">Where is it?</span>
-          {live.map((candidate) => (
-            <Link
-              key={candidate.slug}
-              href={`/app/properties/new?market=${candidate.slug}${ref ? `&ref=${encodeURIComponent(ref)}` : ""}`}
-              aria-current={candidate.slug === market.slug ? "true" : undefined}
-              className={`rounded-full border px-3.5 py-1.5 font-semibold ${candidate.slug === market.slug ? "border-brand bg-tint text-brand" : "border-line bg-surface text-muted hover:text-ink"}`}
-            >
-              {candidate.name}
-            </Link>
-          ))}
+        <div className="mb-4 rounded-2xl border border-line bg-surface p-4">
+          <p className="font-bold text-ink">Which town is it in?</p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {live.map((candidate) => (
+              <Link
+                key={candidate.slug}
+                href={`/app/properties/new?market=${candidate.slug}${ref ? `&ref=${encodeURIComponent(ref)}` : ""}`}
+                aria-current={candidate.slug === market.slug ? "true" : undefined}
+                className={`flex min-h-12 items-center justify-center rounded-xl border-2 px-3 py-2 text-center font-bold ${candidate.slug === market.slug ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:border-brand"}`}
+              >
+                {candidate.name}
+              </Link>
+            ))}
+          </div>
         </div>
       )}
 
@@ -95,7 +101,7 @@ export default async function NewPropertyPage({ searchParams }: { searchParams: 
             <Field label="Suburb or town" name="suburb" required maxLength={60} autoComplete="address-level2" placeholder={market.name} />
             <Field label="Postcode" name="postcode" maxLength={10} inputMode="numeric" autoComplete="postal-code" />
           </div>
-          <AreaPicker areas={market.areas} />
+          <AreaPicker areas={market.areas} elsewhere={live.filter((candidate) => candidate.slug !== market.slug).map((candidate) => ({ name: candidate.name, areas: candidate.areas }))} />
           <Area
             label="How does a tradie get in?"
             name="accessNotes"

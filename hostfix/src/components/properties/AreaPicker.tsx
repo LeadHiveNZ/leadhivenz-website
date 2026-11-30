@@ -11,22 +11,32 @@ import { areaForSuburb } from "@/lib/markets/areas";
  * market's list. It follows the suburb typed in the same form ("suburb") until
  * the owner picks one themselves. "Not sure" leaves it to the suburb on saving.
  */
-export function AreaPicker({ areas, defaultValue, suburbField = "suburb" }: { areas: readonly ServiceArea[]; defaultValue?: string | null; suburbField?: string }) {
+export function AreaPicker({ areas, defaultValue, suburbField = "suburb", elsewhere = [] }: {
+  areas: readonly ServiceArea[]; defaultValue?: string | null; suburbField?: string;
+  /** The other towns a property can be saved in. A suburb that belongs to one of them is saved there (src/lib/properties/place.ts). */
+  elsewhere?: { name: string; areas: readonly ServiceArea[] }[];
+}) {
   const id = useId();
   const ref = useRef<HTMLSelectElement>(null);
   const [value, setValue] = useState(defaultValue ?? "");
   // True once the owner picks an area themselves: from then on the suburb no longer changes it.
   const picked = useRef(false);
+  // The other town the typed suburb belongs to, if it is not in this one.
+  const [otherTown, setOtherTown] = useState("");
 
   useEffect(() => {
     const input = ref.current?.form?.elements.namedItem(suburbField);
     if (!(input instanceof HTMLInputElement)) return;
     const follow = () => {
-      if (!picked.current) setValue(areaForSuburb(areas, input.value) ?? "");
+      const here = areaForSuburb(areas, input.value);
+      if (!picked.current) setValue(here ?? "");
+      const others = here ? [] : elsewhere.filter((town) => areaForSuburb(town.areas, input.value));
+      setOtherTown(others.length === 1 ? others[0]!.name : "");
     };
     if (!defaultValue) follow();
     input.addEventListener("input", follow);
     return () => input.removeEventListener("input", follow);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the towns are fixed for the life of the page
   }, [areas, suburbField, defaultValue]);
 
   if (areas.length === 0) return null;
@@ -55,6 +65,11 @@ export function AreaPicker({ areas, defaultValue, suburbField = "suburb" }: { ar
           </option>
         ))}
       </select>
+      {otherTown && (
+        <p className="mt-1.5 text-sm font-semibold text-brand" role="status">
+          That suburb is in {otherTown}. We&rsquo;ll save this property in {otherTown} and pick its area for you.
+        </p>
+      )}
       <FieldMessages name={id} hint={hint} />
     </div>
   );

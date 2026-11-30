@@ -59,7 +59,8 @@ it when you change one.
 | Who is signed in and what they may open | `src/lib/auth/current.ts` |
 | One-tap links in texts | `src/lib/links.ts`, `src/lib/access/links.ts` |
 | Cleaners and co-hosts: the team, groups, each person's one link and their list of houses | `src/lib/team/service.ts`, `src/lib/team/device.ts`, `src/app/r/[token]/page.tsx` |
-| Pasting a spreadsheet of properties | `src/lib/properties/import.ts` |
+| Pasting a list of properties (names optional: a list of addresses works) | `src/lib/properties/import.ts` |
+| Which town a property is saved in: the suburb decides, on the form and in a pasted list | `marketForSuburb` in `src/lib/markets/areas.ts`, `src/lib/properties/place.ts` |
 | The words of every text | `src/lib/notify/messages.ts` |
 | Stripe | `src/lib/payments/stripe-gateway.ts`, `product-events.ts`, `deposit.ts` |
 | The owner's invoice per job, in the tradie's name (HostFix as agent); GST only for a GST-registered tradie | `src/lib/billing/invoices.ts`, `/app/jobs/[id]/invoice` |

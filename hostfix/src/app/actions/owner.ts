@@ -29,6 +29,9 @@ import { paymentsFor } from "@/lib/payments";
 import { normalisePhone } from "@/lib/phone";
 import { isUuid } from "@/lib/uuid";
 import { IMPORT_MAX_ROWS, parsePropertyRows } from "@/lib/properties/import";
+import { joinableMarkets } from "@/lib/markets/launch";
+import { marketForSuburb } from "@/lib/markets/areas";
+import { tierForMarket } from "@/lib/properties/place";
 import { geocoder } from "@/lib/maps/geocode";
 import { confirmPin, fillMissingPins, lookUpPin } from "@/lib/properties/pin";
 import { cancelPortfolio, choosePortfolio, getPortfolio, PortfolioError, startPortfolio } from "@/lib/properties/portfolio";
@@ -80,9 +83,13 @@ export async function addProperty(_previous: FormState, formData: FormData): Pro
   const db = await getDb();
   let property;
   try {
-    const where = await getMarket(db, market);
+    // The suburb decides the town (src/lib/properties/place.ts): a Wānaka suburb typed on the Queenstown screen is saved in Wānaka.
+    const placed = marketForSuburb(await joinableMarkets(db), market, fields.suburb);
+    const placedTier = placed === market ? tierId : await tierForMarket(db, viewer.ownerId, placed, tierId);
+    const saveIn = placedTier ? placed : market;
+    const where = await getMarket(db, saveIn);
     // The gateway lets a property joining a Portfolio change the retainer's band straight away.
-    property = await createProperty(db, viewer.ownerId, { ...fields, market, tierId, referralCode: text(formData, "ref") || null }, where ? paymentsFor(db, where.country) : null);
+    property = await createProperty(db, viewer.ownerId, { ...fields, market: saveIn, tierId: placedTier ?? tierId, referralCode: text(formData, "ref") || null }, where ? paymentsFor(db, where.country) : null);
   } catch (error) {
     if (error instanceof PropertyError) return problem(formData, error.message);
     throw error;
@@ -526,14 +533,36 @@ export async function importProperties(_previous: FormState, formData: FormData)
   if (!market || !ownersCanJoin(market)) return problem(formData, "We are not taking new properties in that area yet.");
   const tierId = text(formData, "tierId");
   if (!tierId) return problem(formData, "Choose a membership.");
+  // One list can hold more than one town: each line is saved in the town its suburb belongs to (src/lib/properties/place.ts).
+  const joinable = await joinableMarkets(db);
+  const byTown = new Map<string, typeof good>();
+  for (const row of good) {
+    const town = marketForSuburb(joinable, market.slug, row.suburb);
+    byTown.set(town, [...(byTown.get(town) ?? []), row]);
+  }
+  const groups: { town: (typeof joinable)[number]; tier: string; rows: typeof good }[] = [];
+  for (const [slug, rows] of byTown) {
+    const town = joinable.find((candidate) => candidate.slug === slug) ?? market;
+    const tier = slug === market.slug ? tierId : await tierForMarket(db, viewer.ownerId, slug, tierId);
+    // A town with no membership to join: keep those lines in the town the owner chose.
+    const last = groups.find((group) => group.town.slug === market.slug);
+    if (!tier && last) last.rows.push(...rows);
+    else groups.push({ town: tier ? town : market, tier: tier ?? tierId, rows });
+  }
+  let savedSoFar = 0;
   try {
-    // With a card already on file each one is covered straight away. In pre-launch they are only saved (createProperties).
-    await createProperties(db, viewer.ownerId, {
-      market: market.slug, tierId,
-      rows: good.map((row) => ({ name: row.name, addressLine1: row.addressLine1, suburb: row.suburb, postcode: row.postcode, accessNotes: row.accessNotes })),
-    }, (inner) => paymentsFor(inner, market.country));
+    for (const group of groups) {
+      // With a card already on file each one is covered straight away. In pre-launch they are only saved (createProperties).
+      await createProperties(db, viewer.ownerId, {
+        market: group.town.slug, tierId: group.tier,
+        rows: group.rows.map((row) => ({ name: row.name, addressLine1: row.addressLine1, suburb: row.suburb, postcode: row.postcode, accessNotes: row.accessNotes })),
+      }, (inner) => paymentsFor(inner, group.town.country));
+      savedSoFar += group.rows.length;
+    }
   } catch (error) {
-    if (error instanceof PropertyError) return problem(formData, `Nothing was saved. ${error.message}`);
+    if (error instanceof PropertyError) {
+      return problem(formData, savedSoFar > 0 ? `${savedSoFar} were saved, the rest were not. ${error.message} Check your Properties list before pasting again.` : `Nothing was saved. ${error.message}`);
+    }
     throw error;
   }
   // Each address is looked up for its map pin. A big paste is finished off by the timer, a few at a time.
