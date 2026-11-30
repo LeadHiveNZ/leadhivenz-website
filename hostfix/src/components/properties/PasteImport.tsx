@@ -33,7 +33,7 @@ export function PasteImport({ action, hidden }: Props) {
           Paste your properties
         </label>
         <p className="-mt-1 mb-2 text-sm text-muted">
-          One property per line, in this order: name, street address, suburb, postcode, how a tradie gets in. Copy the cells straight from a spreadsheet, or separate them with commas. Up to {IMPORT_MAX_ROWS}.
+          One property per line, in this order: name, street address, suburb, postcode, how a tradie gets in. No names? A plain list of addresses works too: street address, suburb, postcode. Copy the cells straight from a spreadsheet, or separate them with commas. Up to {IMPORT_MAX_ROWS}.
         </p>
         <textarea
           id="rows"

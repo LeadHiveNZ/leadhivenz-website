@@ -66,6 +66,9 @@ export default async function OwnerHome() {
         <Link href="/app/properties/new" className={`${buttonClass} mt-6 w-full`}>
           Add my first property
         </Link>
+        <Link href="/app/properties/import" className="mt-4 block text-center font-semibold text-brand underline underline-offset-2">
+          Got a list? Paste them all in at once
+        </Link>
       </div>
     );
   }

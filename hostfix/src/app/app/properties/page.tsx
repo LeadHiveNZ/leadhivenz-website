@@ -39,9 +39,14 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
         title="Properties"
         action={
           properties.length > 0 ? (
-            <Link href="/app/properties/new" className={smallButtonClass}>
-              <Icon name="plus" size={16} /> Add a property
-            </Link>
+            <span className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+              <Link href="/app/properties/import" className="text-sm font-semibold text-brand underline underline-offset-2">
+                Add many at once
+              </Link>
+              <Link href="/app/properties/new" className={smallButtonClass}>
+                <Icon name="plus" size={16} /> Add a property
+              </Link>
+            </span>
           ) : undefined
         }
       />
@@ -50,9 +55,14 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
           icon="property"
           title="No properties yet"
           action={
-            <Link href="/app/properties/new" className={buttonClass}>
-              Add my first property
-            </Link>
+            <span className="flex flex-col items-center gap-3">
+              <Link href="/app/properties/new" className={buttonClass}>
+                Add my first property
+              </Link>
+              <Link href="/app/properties/import" className="font-semibold text-brand underline underline-offset-2">
+                Got a list? Paste them all in at once
+              </Link>
+            </span>
           }
         >
           {early

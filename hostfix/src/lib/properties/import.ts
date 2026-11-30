@@ -4,7 +4,13 @@
  * One property per line: name, street address, suburb, postcode, access
  * notes. Columns are separated by tabs (what a spreadsheet gives you when you
  * copy cells) or by commas. A first line that looks like column headings is
- * skipped. Each line is checked the same way the Add a property form checks
+ * skipped.
+ *
+ * A LIST OF ADDRESSES WITH NO NAMES WORKS TOO (30 Nov 2026): a manager with
+ * 60 properties usually has a list of addresses, not names. A line that starts
+ * with a street address ("14B Lake Esplanade, Queenstown, 9300") is read as
+ * street address, suburb, postcode, access notes, and the address is used as
+ * the name. They can rename any of them later. Each line is checked the same way the Add a property form checks
  * it, and the problems are said per line, before anything is saved.
  *
  * No server code here: the screen uses it to show the preview as the person
@@ -53,6 +59,9 @@ function splitLine(line: string): string[] {
 }
 
 const HEADINGS = /^(name|property|property name|house)$/i;
+const ADDRESS_HEADINGS = /^(address|street|street address|property address)$/i;
+/** How a street address starts: "14B Lake Esplanade", "3/27 Atley Road", "Unit 3 27 Atley Road". */
+const STREET_START = /^(?:(?:unit|flat|apt|apartment|villa|lot)\s*\w+[\s,/-]+)?\d+[a-z]?(?:\/\d+[a-z]?)?\s+\S/i;
 
 export function parsePropertyRows(pasted: string): ImportResult {
   const lines = pasted.replace(/\r\n?/g, "\n").split("\n");
@@ -60,8 +69,11 @@ export function parsePropertyRows(pasted: string): ImportResult {
   let tooMany = false;
   lines.forEach((raw, index) => {
     if (raw.trim() === "") return;
-    const cells = splitLine(raw);
+    let cells = splitLine(raw);
     if (rows.length === 0 && HEADINGS.test(cells[0] ?? "") && /address|street/i.test(cells[1] ?? "")) return;
+    if (rows.length === 0 && ADDRESS_HEADINGS.test(cells[0] ?? "")) return;
+    // No name column: the line starts with the street address, and what follows it does not. The address is the name.
+    if (STREET_START.test(cells[0] ?? "") && !STREET_START.test(cells[1] ?? "")) cells = [(cells[0] ?? "").slice(0, 80), ...cells];
     if (rows.length >= IMPORT_MAX_ROWS) {
       tooMany = true;
       return;
