@@ -103,3 +103,9 @@ ads running longer"):
   status line always reads "Taking calls now". Form lede/success now "call you back as soon as we can, 7 days".
 - Ads: all 4 RSAs APPROVED as of 1 Dec (the two "destination not working" disapprovals cleared).
 - First 4 days live (27–30 Nov, weekday hours only): 52 impressions, 6 clicks, $52.88, 0 leads.
+- Keyword check vs other electrician campaigns (90 days): Duncan already had the proven winners
+  ("emergency electrician near me", "electrician(s) <town>", "electrician near me", "urgent electrician near
+  me", "no power in house electrician", "power out electrician"). Added PAUSED, waiting on Joe's OK:
+  Emergency Intent: "24hr electrician near me" (Chch 3 leads/$22), "24 hour electrician near me",
+  "electrician available now" (South Auckland 3 leads), "24 hour electrician palmerston north";
+  Quote Intent: "oven installation electrician near me" / "… palmerston north" (Chch 2 leads/$10).
