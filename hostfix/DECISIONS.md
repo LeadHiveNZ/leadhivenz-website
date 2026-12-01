@@ -9,6 +9,15 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-01 (fourth entry) — One link for "how do I get the app?"
+
+The founder wanted a link people can use to "download the app". HostFix is not in the App Store or Google Play: it
+is a web app that goes on the home screen (`src/app/manifest.ts`). `/get` is the one link to send: make your account
+(owner, or tradie on the website's form), then put it on your home screen, with the steps for that phone
+(`src/lib/install.ts`, `src/components/ui/InstallSteps.tsx`). A link opened inside Facebook, Messenger or Instagram
+opens in their own browser, which cannot add to a home screen, so those visitors are told to open it in their real
+browser first. Most of the founder's traffic comes from there. A real store listing is for after launch.
+
 ## 2026-12-01 (third entry) — Ads can link straight to sign-up, and a sign-up counts as a lead
 
 The founder's new owner ad (1 Dec 2026) links straight to `app.hostfix.co.nz/sign-up`, not to the website's lead form:
