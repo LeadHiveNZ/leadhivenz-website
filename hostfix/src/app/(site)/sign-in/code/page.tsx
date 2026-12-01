@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { finishSignIn, resendCode } from "@/app/actions/auth";
 import { ActionForm, Field } from "@/components/forms/ActionForm";
 import { SubmitButton } from "@/components/forms/SubmitButton";
+import { TrackEvent } from "@/components/tracking/TrackEvent";
 import { Notice } from "@/components/ui/Bits";
 import { openPending, PENDING_COOKIE } from "@/lib/auth/pending";
 import { appSecret } from "@/lib/env";
@@ -50,6 +51,10 @@ async function CodeForm() {
   const where = masked(pending.identifier.kind, pending.identifier.value);
   return (
     <>
+      {/* An owner who has just sent the sign-up form (DECISIONS.md, 2026-12-01, third entry): told to the Meta Pixel as a
+          lead, once, so an ad that links straight to sign-up can be judged by sign-ups and not clicks. This is a public
+          page. Nothing about the person is in the event, and nothing inside the signed-in app is ever sent to Meta. */}
+      {pending.purpose === "owner_sign_up" && <TrackEvent name="Lead" eventId={`owner-sign-up-${pending.expiresAt}`} params={{ content_name: "owner_sign_up" }} />}
       <p className="mt-2 text-muted">
         We sent a six-digit code to <strong className="text-ink">{where}</strong>. It works for 10 minutes.
       </p>

@@ -9,6 +9,19 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-01 (third entry) — Ads can link straight to sign-up, and a sign-up counts as a lead
+
+The founder's new owner ad (1 Dec 2026) links straight to `app.hostfix.co.nz/sign-up`, not to the website's lead form:
+one form, not two. The owner ad set is judged by Lead events on the Meta Pixel (1592643136002904, the one the
+website carries), and the app carried no pixel, so a sign-up from an ad was invisible to Meta.
+
+- `NEXT_PUBLIC_META_PIXEL_ID` is set on Vercel (not a secret). The pixel loads on the public pages only, as before.
+- The "Enter your code" page tells the pixel `Lead` once when the person has just sent the owner sign-up form
+  (`src/app/(site)/sign-in/code/page.tsx`). It is the form being sent, not the account being made: the account is
+  made inside the app, and the privacy page promises nothing inside the signed-in app goes to Meta. That stays true.
+- No personal detail is in the event. The server-side copy (CAPI) is still off: no token is set.
+- The ad's thumbnail is `public/ads/hostfix-owners-signup-thumb.jpg`.
+
 ## 2026-12-01 (second entry) — The owner terms say HostFix is the middleman; no job of NZ$30,000 or more
 
 A commercial lawyer (Downie Stewart, 1 Dec 2026) read the contracts for a fee estimate and listed what was missing.
