@@ -5,7 +5,7 @@ import { LegalPage, Section } from "@/components/LegalPage";
 import { FAR_METRES, PROPOSAL_DAYS, WINDOW_HOURS } from "@/lib/jobs/arrival";
 import { partsWords } from "@/lib/markets/display";
 import { formatMoney } from "@/lib/money";
-import { DEPOSIT_ABOVE_CENTS, DEPOSIT_BPS, PART_FEE_BPS } from "@/lib/jobs/pricing";
+import { DEPOSIT_ABOVE_CENTS, DEPOSIT_BPS, JOB_LIMIT_CENTS, PART_FEE_BPS } from "@/lib/jobs/pricing";
 import { FLAG_DAYS, TRUSTED_FINISHED_JOBS } from "@/lib/tradies/reliability";
 import { formatHourOfDay, TEXTING_ENDS, TEXTING_STARTS } from "@/lib/time";
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: `How ${brand.name} works for property owners: free to join, fixed prices, charged when a job is done.`,
 };
 
-const UPDATED = "27 November 2026";
+const UPDATED = "1 December 2026";
 
 /**
  * The hours in section 4 come from the launch market's settings (config/markets.ts), so the page cannot say
@@ -34,6 +34,8 @@ const quiet = `${formatHourOfDay(TEXTING_ENDS)} and ${formatHourOfDay(TEXTING_ST
 const minMinutes = launchMarket.minMinutesOnSite;
 const confirmHours = launchMarket.ownerConfirmHours;
 const money = (cents: number) => formatMoney(cents, launchMarket.currency);
+/** The most a job may come to through the app (pricing.ts): the Building Act's line for a written contract and disclosure. */
+const jobLimit = money(JOB_LIMIT_CENTS[launchMarket.country] ?? 0);
 
 export default function Page() {
   const n = brand.name;
@@ -48,8 +50,24 @@ export default function Page() {
           {n} arranges maintenance at your property: cleaning, gardens, windows and carpets as well as repairs, plumbing, electrical and building
           work. You, your cleaner or your guest reports a problem or books a job. We offer it to a local tradie we have checked, who comes and does it.
           Building work is only offered to a Licensed Building Practitioner, and plumbing, gas, electrical and drainlaying work only to someone whose
-          licence is on file and in date. When the job is sent out we hold its price on your saved card. You&rsquo;re only charged once it&rsquo;s fixed. We are the business you deal with:
-          you pay us, we pay the tradie, and you can raise any problem with us.
+          licence is on file and in date. When the job is sent out we hold its price on your saved card. You&rsquo;re only charged once it&rsquo;s fixed. We run the booking
+          service. We are not the tradie and we do not do the work.
+        </p>
+        <p>
+          <strong>Who your contract is with.</strong> There are two agreements. <strong>These terms</strong> are between you and {n}. They cover
+          your use of the {n} service: booking jobs, the prices shown, how you are charged and how problems are handled. <strong>Each job</strong> is
+          a separate contract between you and the tradie who accepts it (the &ldquo;job contract&rdquo;). The tradie supplies the work to you and is
+          responsible for it. {n} is not a party to the job contract.
+        </p>
+        <p>
+          The job contract is made when a tradie accepts your job. Its terms are: the job as you described it, the price shown to you, any extra
+          work or parts you approve, and sections 3 to 8 of these terms, which the tradie has agreed to.
+        </p>
+        <p>
+          {n} acts as the tradie&rsquo;s agent to offer and accept the job at the price shown, to collect your payment, to issue the tradie&rsquo;s
+          invoice to you, and to deal with a problem you raise. When you pay {n} for a job, you have paid the tradie: the tradie cannot ask you for
+          that amount again. You can raise any problem with us, and we will deal with it under section 8. That does not make us the supplier of
+          the work.
         </p>
       </Section>
 
@@ -265,6 +283,13 @@ export default function Page() {
           number and the GST in the price; if not, there is no GST in it. The price is the same either way. One statement a month in the app also shows
           every job, charge and credit.
         </p>
+        <p>
+          <strong>Jobs that are construction work.</strong> Some jobs (for example plumbing, electrical and building repairs) are construction
+          work under the Construction Contracts Act 2002. For those jobs the price is paid as this section says: in one payment when the tradie
+          marks the job done, or, where work takes a job over {money(DEPOSIT_ABOVE_CENTS)}, in two payments ({DEPOSIT_BPS / 100}% when you approve the work and
+          the rest when the tradie marks the job done). There are no other progress payments. Nothing in these terms limits any right you or the
+          tradie have under that Act, including the right to refer a dispute to adjudication.
+        </p>
       </Section>
 
       <Section n={8} title="If something is wrong with the work">
@@ -278,11 +303,28 @@ export default function Page() {
           job in the last {FLAG_DAYS} days is paid; for anyone else, our team looks at the photos and decides.
         </p>
         <p>
-          Raise it from the job page. If you do so within a day of the job, the tradie&rsquo;s payment is held. We decide from the photos, times and
-          locations the app recorded, the notes and both sides, within 5 working days: the work stands, a part refund, or a full refund to your card.
-          Owners who misuse &ldquo;Something&rsquo;s wrong&rdquo; (for example on work that was plainly done) can lose access to {brand.name}. If work fails within 30 days
-          because of the tradie&rsquo;s workmanship, the tradie comes back at no charge. Your rights under the Consumer Guarantees Act are not affected
-          by any of this.
+          Raise it from the job page. You can do this at any time. If you do so within a day of the job, the tradie&rsquo;s payment is held while it
+          is sorted out; after that the tradie may already have been paid, but your rights are the same. We look at the photos, times and
+          locations the app recorded, the notes and both sides, and give you an answer within 5 working days: the work stands, a part refund, or a
+          full refund to your card. We do this as the tradie&rsquo;s agent. It is a first answer, not a final one: if you do not agree, you can still
+          take it up with the tradie, the Disputes Tribunal or a court.
+        </p>
+        <p>
+          If work fails within 30 days because of the tradie&rsquo;s workmanship, the tradie comes back at no charge. That is the least you can
+          expect. It does not replace your rights under the Consumer Guarantees Act, which may give you more, including after 30 days where work
+          was not done with reasonable care and skill. We may stop an owner using {brand.name} if they repeatedly report work as faulty when it was
+          plainly done properly. We will tell you why first.
+        </p>
+        <p>
+          <strong>Building work.</strong> Where a job is building work on a home, the tradie gives you the warranties the Building Act 2004 puts
+          into every contract for residential building work, including that the work is done properly and competently, with reasonable care and
+          skill and suitable materials, and in line with the Building Code. Those warranties, and your right under that Act to have a defect put
+          right, apply as well as the 30-day callback, not instead of it.
+        </p>
+        <p>
+          <strong>The {jobLimit} limit.</strong> No job booked through {brand.name}, including extra work and parts approved on it, may come to{" "}
+          {jobLimit} or more including GST. Work of that size needs its own written contract and disclosure from the builder under the Building Act,
+          so you and the tradie arrange it between yourselves, outside {brand.name}. The app does not let a quote or parts take a job that far.
         </p>
       </Section>
 
@@ -298,8 +340,21 @@ export default function Page() {
           We are not an insurer and not an emergency service. If there is danger (fire, gas, sparks, anyone hurt), call 111 first. If a tradie
           damages something, the claim goes to the tradie&rsquo;s public liability insurer (every tradie has it before we approve them); we supply the
           job&rsquo;s photos and times. We arrange
-          repairs; we do not guarantee that a problem can be fixed on the first visit, or that parts are available the same day. We are not
-          responsible for loss of bookings or reviews caused by a fault at your property.
+          repairs; we do not guarantee that a problem can be fixed on the first visit, or that parts are available the same day.
+        </p>
+        <p>
+          <strong>What we are responsible for.</strong> We are responsible for running the booking service with reasonable care and skill. We are
+          not responsible for the tradie&rsquo;s work, for damage or injury a tradie causes, or for a tradie being late or not turning up, although
+          we will help you sort it out.
+        </p>
+        <p>
+          <strong>The limit.</strong> As far as the law allows, the most {brand.name} is liable for in connection with any one job is the total price
+          of that job, and we are not liable for loss of bookings, loss of income, a bad review or any other indirect loss.
+        </p>
+        <p>
+          <strong>What this does not limit.</strong> Nothing in these terms limits your rights under the Consumer Guarantees Act or the Fair
+          Trading Act where those rights cannot be limited, your rights against the tradie under the job contract, or liability for anything we do
+          dishonestly.
         </p>
       </Section>
 

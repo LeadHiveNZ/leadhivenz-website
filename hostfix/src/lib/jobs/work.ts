@@ -17,7 +17,7 @@ import { loadContext, offerUrl, ownerJobUrl } from "./context";
 import { arrivedOnTime, linesToDrop, surchargeVerdict } from "./arrival";
 import { receiptsAtJobDone } from "./parts";
 import { checkTap, chooseReference, jobFlags, minutesOnSite, photoIsStale, pointFrom, tooQuick } from "./checks";
-import { callOutPayout, DEPOSIT_ABOVE_CENTS, depositFor, hourlyLabour, noAccessLines, quoteAmounts, withFee } from "./pricing";
+import { callOutPayout, DEPOSIT_ABOVE_CENTS, depositFor, hourlyLabour, jobLimitWords, noAccessLines, overJobLimit, quoteAmounts, withFee } from "./pricing";
 import { HOURLY_LIMIT_CENTS, hourlyRate } from "./rates";
 import { noteQuoteRate } from "@/lib/tradies/quote-rate";
 import { formatMoney } from "@/lib/money";
@@ -335,6 +335,10 @@ export async function submitQuote(db: Db, jobId: string, tradieId: string, input
     const activeLines = lines.filter((line) => line.status === "active");
     const jobNowCents = activeLines.reduce((sum, line) => sum + line.ownerCents, 0)
       - (notDescribed ? activeLines.filter((line) => line.kind === "menu").reduce((sum, line) => sum + line.ownerCents, 0) - market.diagnosisFeeCents : 0);
+    // No job reaches NZ$30,000 through the app (pricing.ts, JOB_LIMIT_CENTS): work that size needs its own written contract.
+    if (overJobLimit(market.country, jobNowCents + amounts.ownerTotalCents)) {
+      return { ok: false, message: jobLimitWords(market.country, (cents) => formatMoney(cents, job.currency)) };
+    }
     const deposit = jobNowCents + amounts.ownerTotalCents > DEPOSIT_ABOVE_CENTS;
     const needsApproval = amounts.needsApproval || notDescribed !== null || deposit;
     const at = now();

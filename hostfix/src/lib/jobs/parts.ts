@@ -11,7 +11,7 @@ import type { PaymentsGateway, Provider } from "@/lib/payments/gateway";
 import { raiseException, resolveExceptionsFor } from "@/lib/ops/exceptions";
 import { loadContext, offerUrl, ownerJobUrl } from "./context";
 import { baseUrl } from "@/lib/env";
-import { partsApproval, pricedPartLine, taxPortion, type Line } from "./pricing";
+import { jobLimitWords, overJobLimit, partsApproval, pricedPartLine, taxPortion, type Line } from "./pricing";
 import { refundAcross } from "@/lib/billing/settle";
 import { getJobForStaff, insertLines, lockJob, recalcTotals, rowToQuote } from "./store";
 import type { Job, Quote } from "./types";
@@ -205,6 +205,10 @@ export async function addParts(db: Db, jobId: string, tradieId: string, input: P
     );
     const newPartsCents = lines.reduce((sum, entry) => sum + entry.line.ownerCents, 0);
     const newTradieCents = lines.reduce((sum, entry) => sum + entry.line.tradieCents, 0);
+    // No job reaches NZ$30,000 through the app (pricing.ts, JOB_LIMIT_CENTS).
+    if (overJobLimit(market.country, job.ownerTotalCents + newPartsCents)) {
+      return { ok: false, message: jobLimitWords(market.country, (cents) => formatMoney(cents, job.currency)) };
+    }
     const approval = partsApproval(market, {
       newPartsCents, partsSoFarCents: Number(sofar[0]?.parts ?? 0), extrasSoFarCents: Number(extras[0]?.total ?? 0), limitCents: property.spendLimitCents,
     });

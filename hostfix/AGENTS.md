@@ -260,6 +260,12 @@ it when you change one.
 - **Plain language on every screen.** No jargon. Error messages say what to do next.
 - **Never promise tradies money in the bank faster than Stripe pays it** (`payoutArrival` in
   `config/markets.ts`). A test fails if "48 hours" returns to the tradie page.
+- **HostFix is the middleman, and no job reaches NZ$30,000** (DECISIONS.md, 2026-12-01, second entry). Each job is a
+  contract between the owner and the tradie; HostFix is the tradie's agent for the booking, the payment, the invoice
+  and a problem raised. Never write "we are the business you deal with", "our tradies" doing "our work", or anything
+  that makes HostFix the supplier of a repair. A quote or parts that would take a job's total to NZ$30,000 or more
+  (GST included) is refused (`overJobLimit` in `src/lib/jobs/pricing.ts`). None of this has been checked by a lawyer:
+  `docs/legal/amendment-pack-2026-12-01/` is the pack to give one.
 - **The legal pages say only what the app does.** Terms, privacy, the tradie agreement and insurance are
   written in plain English from the code's behaviour (`docs/LEGAL-TODO.md`). Change the page when the
   behaviour changes, and never promise more than the code keeps. Community Law reads them before the

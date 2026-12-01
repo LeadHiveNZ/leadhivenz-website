@@ -178,6 +178,28 @@ export function tierRelief(lines: Pick<Line, "kind" | "label" | "ownerCents" | "
  * (150000 - 5000) / 2 = 72500. An odd cent goes in the deposit: 150001 gives 75001.
  */
 export const DEPOSIT_BPS = 5000;
+
+/**
+ * THE MOST A JOB MAY COME TO THROUGH THE APP (DECISIONS.md, 2026-12-01, second entry). In New Zealand, building
+ * work on a home of NZ$30,000 or more (GST included) needs its own written contract, a disclosure statement and a
+ * checklist from the builder (Building Act 2004, Part 4A, and its 2014 regulations). The app gives none of those, so
+ * no job reaches that price: a quote or parts that would take the job's total there is refused, and the owner and the
+ * tradie arrange work that size between themselves. The owner terms (section 8A) say the same. By country, because
+ * it is one country's law; null means no limit is set there yet.
+ */
+export const JOB_LIMIT_CENTS: Record<string, number | null> = { NZ: 3_000_000, AU: null };
+
+/** True when a job at this total (GST included) is too big to go through the app in that country. */
+export function overJobLimit(country: string, jobTotalCents: number): boolean {
+  const limit = JOB_LIMIT_CENTS[country] ?? null;
+  return limit !== null && whole(jobTotalCents, "Job total") >= limit;
+}
+
+/** The words for a tradie whose quote or parts would take a job over the limit. */
+export function jobLimitWords(country: string, format: (cents: number) => string): string {
+  const limit = JOB_LIMIT_CENTS[country] ?? 0;
+  return `That would take this job to ${format(limit)} or more. Work that size needs its own written contract between you and the owner, so it cannot go through HostFix. Finish the job as it stands, and arrange the bigger work with the owner directly.`;
+}
 /** A quote that takes the job's total over this asks for the deposit. */
 export const DEPOSIT_ABOVE_CENTS = 100_000;
 

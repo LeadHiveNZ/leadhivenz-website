@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { launchMarket } from "@config/markets";
 import TermsPage from "@/app/(site)/legal/terms/page";
+import { JOB_LIMIT_CENTS } from "@/lib/jobs/pricing";
 import TradieAgreementPage from "@/app/(site)/legal/tradie-agreement/page";
 import PrivacyPage from "@/app/(site)/legal/privacy/page";
 import { FEE_NOTICE_DAYS } from "@/lib/markets/admin";
@@ -33,6 +34,39 @@ const text = (page: () => React.ReactElement) =>
     .replace(/\s+/g, " ");
 
 describe("the owner terms", () => {
+  it("say HostFix is the middleman: the job is a contract between the owner and the tradie (DECISIONS.md, 2026-12-01, second entry)", () => {
+    const terms = text(TermsPage);
+    expect(terms).toContain("We are not the tradie and we do not do the work.");
+    expect(terms).toContain("Each job is a separate contract between you and the tradie who accepts it");
+    expect(terms).toContain("HostFix is not a party to the job contract.");
+    expect(terms).toContain("When you pay HostFix for a job, you have paid the tradie");
+    // The sentence that said the opposite is gone.
+    expect(terms).not.toContain("We are the business you deal with");
+  });
+
+  it("limit HostFix's own liability without touching rights the law does not let anyone limit", () => {
+    const terms = text(TermsPage);
+    expect(terms).toContain("the most HostFix is liable for in connection with any one job is the total price of that job");
+    expect(terms).toContain("Nothing in these terms limits your rights under the Consumer Guarantees Act or the Fair Trading Act where those rights cannot be limited");
+  });
+
+  it("say a problem can be raised at any time, that our answer is a first answer, and that 30 days is the least", () => {
+    const terms = text(TermsPage);
+    expect(terms).toContain("You can do this at any time.");
+    expect(terms).toContain("It is a first answer, not a final one");
+    expect(terms).toContain("It does not replace your rights under the Consumer Guarantees Act");
+  });
+
+  it("say the building-work rules with the app's own numbers: one payment or two over NZ$1,000, and no job of NZ$30,000 or more", () => {
+    expect(JOB_LIMIT_CENTS[launchMarket.country]).toBe(3_000_000);
+    const terms = text(TermsPage);
+    expect(terms).toContain("where work takes a job over NZ$1,000, in two payments (50% when you approve the work and the rest when the tradie marks the job done)");
+    expect(terms).toContain("including the right to refer a dispute to adjudication");
+    expect(terms).toContain("the tradie gives you the warranties the Building Act 2004 puts into every contract for residential building work");
+    expect(terms).toContain("may come to NZ$30,000 or more including GST");
+    expect(terms).toContain("The app does not let a quote or parts take a job that far.");
+  });
+
   it("say the same 3 hours and 2 hours as the market, written out by hand here", () => {
     // DECISIONS.md, 2026-11-18: 3 hours to the "nobody has taken it" text, 2 hours for the owner to answer a later time.
     expect(launchMarket.unacceptedAlertHours).toBe(3);
@@ -181,8 +215,8 @@ describe("the owner terms and privacy page (DECISIONS.md, 2026-11-20, second ent
     const terms = text(TermsPage);
     expect(terms).toContain("we check you have a usable saved card: one on file, not expired, and no earlier charge unpaid");
     expect(terms).toContain("The tradie is paid at the usual time either way, so a charge that still fails is an amount you owe us. You cannot send new jobs until it is paid.");
-    expect(terms).toContain("We decide from the photos, times and locations the app recorded");
-    expect(terms).toContain("Owners who misuse “Something's wrong” (for example on work that was plainly done) can lose access to HostFix.");
+    expect(terms).toContain("We look at the photos, times and locations the app recorded");
+    expect(terms).toContain("We may stop an owner using HostFix if they repeatedly report work as faulty when it was plainly done properly. We will tell you why first.");
     expect(terms).toContain("If the tradie can't get in, the call-out is charged");
     expect(terms).toContain("Changing a door or lockbox code after a job is your responsibility");
     expect(terms).toContain("Under the Health and Safety at Work Act you and the tradie share a duty to keep the work safe.");
@@ -297,7 +331,7 @@ describe("the tiered fee and big work's 50% deposit (DECISIONS.md, 2026-11-23, s
 
   it("the owner terms say an account and properties can be set up before an area opens: free, no card, an email the day bookings open (DECISIONS.md, 2026-11-27, second entry)", () => {
     const terms = text(TermsPage);
-    expect(terms).toContain("Last updated 27 November 2026");
+    expect(terms).toContain("Last updated 1 December 2026");
     expect(terms).toContain("You can make your account and add your properties before HostFix opens in your area. That costs nothing.");
     expect(terms).toContain("No card is taken and no job can be booked until bookings open there. Once you have added a property in an area, we email you the day bookings open there, and you add your card then.");
   });

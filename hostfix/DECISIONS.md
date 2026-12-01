@@ -9,6 +9,40 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-01 (second entry) — The owner terms say HostFix is the middleman; no job of NZ$30,000 or more
+
+A commercial lawyer (Downie Stewart, 1 Dec 2026) read the contracts for a fee estimate and listed what was missing.
+The founder decided not to pay for a review yet (NZ$450 an hour plus GST, open-ended) and to fix what can be fixed
+without one: "HostFix is the middleman … add the building work rules, it's fine … worst case I get a lawyer."
+`docs/legal/amendment-pack-2026-12-01/` is the pack a lawyer would be given. **None of this has been checked by a
+lawyer.** The owner terms are dated 1 December 2026.
+
+- **The owner terms contradicted themselves.** Section 1 said "We are the business you deal with: you pay us, we pay
+  the tradie"; section 7 said "the tradie does the work for you; we arrange it". Now section 1 says each job is a
+  separate contract between the owner and the tradie, HostFix is not a party to it, and HostFix acts as the tradie's
+  agent to take the booking, collect the payment, issue the invoice and deal with a problem. The tradie agreement
+  already said this (section 1).
+- **HostFix's own liability is limited** (section 10): the price of the job, no indirect loss, "as far as the law
+  allows", and never the rights the Consumer Guarantees Act or Fair Trading Act do not let anyone limit.
+- **Problems** (section 8): can be raised at any time (the one day only decides whether the tradie's payment is held);
+  our answer is a first answer as the tradie's agent, not a final one; 30 days is the least, not the limit.
+- **Building-work rules.** Section 7: how construction work is paid (one payment, or two over NZ$1,000) and that
+  nothing limits rights under the Construction Contracts Act 2002, adjudication included. Section 8: the Building
+  Act 2004's implied warranties apply as well as the 30-day callback.
+- **No job reaches NZ$30,000 through the app** (`JOB_LIMIT_CENTS`, `overJobLimit` in `src/lib/jobs/pricing.ts`;
+  `submitQuote`, `addParts`). At that price building work on a home needs its own written contract and disclosure,
+  which the app does not give. A quote or parts that would take the job's total there is refused, in words that say
+  to arrange the bigger work with the owner directly. By country: a limit is set for NZ only.
+- **Left out on purpose, until someone qualified has looked:** that the in-app invoice is a "payment claim", that
+  "Something's wrong" is a "payment schedule", and anything about retention money. The amendment pack asks those.
+- **STILL OWED, with the company.** The tradie agreement changes wait for HostFix Limited, so tradies agree once, not
+  twice: name the company (`brand.legalName`), say the job contract is between tradie and owner, mirror the payment
+  and building-work wording, and say that work of NZ$30,000 or more arranged directly with an owner is not "an app job
+  finished outside the app" (section 10). Bump `TRADIE_AGREEMENT_VERSION` and the website's copy together.
+- **STILL OWED: the 14 days' notice.** Section 11 promises owners an email 14 days before a change that matters. Five
+  owners had accounts on 1 Dec 2026, none with a job. The notice is drafted for the founder to approve before sending.
+- **Worth getting, not a contract matter:** public liability insurance for HostFix itself.
+
 ## 2026-12-01 — Tradies who sign up on the website come into the app with one tap
 
 The founder, 1 Dec 2026: "Why can't I see these on my end in the app?" Nine tradies had signed the agreement and

@@ -6,7 +6,7 @@ import { addHours, addMinutes, setTestNow } from "@/lib/clock";
 import { acceptOffer } from "@/lib/dispatch/cascade";
 import { cancelJob, createJob, releaseCardHolds } from "@/lib/jobs/create";
 import { addParts } from "@/lib/jobs/parts";
-import { payoutWaits } from "@/lib/jobs/pricing";
+import { JOB_LIMIT_CENTS, overJobLimit, payoutWaits } from "@/lib/jobs/pricing";
 import { getJobForStaff } from "@/lib/jobs/store";
 import { answerQuote, completeJob, decideQuote, markEnRoute, submitQuote } from "@/lib/jobs/work";
 import { saveBilling } from "@/lib/owners/service";
@@ -506,5 +506,35 @@ describe("own clients at 5% (DECISIONS.md, 2026-11-23)", () => {
     // A tradie HostFix never sent there can pair.
     const other = await makeTradie(t.db, { name: "Mike's Plumbing" });
     expect(await makePair(t.db, { tradieId: other.tradieId, property: property!, via: "tradie_invite", inviteId: null, actor: "test" })).toMatchObject({ ok: true });
+  });
+});
+
+describe("no job reaches NZ$30,000 through the app (DECISIONS.md, 2026-12-01, second entry)", () => {
+  it("the line, by hand: NZ$30,000 including GST in New Zealand, and no line where none is set", () => {
+    expect(JOB_LIMIT_CENTS.NZ).toBe(3_000_000);
+    expect(overJobLimit("NZ", 2_999_999)).toBe(false);
+    expect(overJobLimit("NZ", 3_000_000)).toBe(true);
+    expect(overJobLimit("AU", 9_000_000)).toBe(false);
+  });
+
+  it("refuses a quote, and parts, that would take the job there, and lets through one cent under", async () => {
+    const s = await setup();
+    const job = await onSite(s, { code: "PL-01" });
+    // PL-01 is 22500 on the job. NZ$20,000 of work takes it to 2022500: under the line, so it goes to the owner as before.
+    const first = await submitQuote(t.db, job.id, s.tradie.tradieId, { description: "Re-pipe the whole house", labourCents: 2_000_000, uploadIds: [] });
+    if (!first.ok) throw new Error(first.message);
+    const { gateways } = recording();
+    expect(await answerQuote(t.db, gateways, first.quote.id, true, `owner:${s.owner.ownerId}`, { method: "card" })).toMatchObject({ ok: true });
+    // 2022500 on the job now. Another 977500 would make exactly 3000000: refused, in words that say what to do.
+    const over = await submitQuote(t.db, job.id, s.tradie.tradieId, { description: "Replace the hot water system too", labourCents: 977_500, uploadIds: [] });
+    expect(over).toEqual({
+      ok: false,
+      message: "That would take this job to NZ$30,000 or more. Work that size needs its own written contract between you and the owner, so it cannot go through HostFix. Finish the job as it stands, and arrange the bigger work with the owner directly.",
+    });
+    // Parts are counted the same way.
+    const parts = await addParts(t.db, job.id, s.tradie.tradieId, { parts: [{ name: "Hot water cylinder, stainless", quantity: 1, unitCents: 977_500 }] });
+    expect(parts).toMatchObject({ ok: false, message: expect.stringContaining("NZ$30,000 or more") });
+    // One cent under the line is still a job the app takes.
+    expect(await submitQuote(t.db, job.id, s.tradie.tradieId, { description: "Replace the hot water system too", labourCents: 977_499, uploadIds: [] })).toMatchObject({ ok: true });
   });
 });
