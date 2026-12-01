@@ -20,12 +20,23 @@ import { geocoder } from "@/lib/maps/geocode";
 
 export const gatewayFor = (db: Db) => (country: "NZ" | "AU") => paymentsFor(db, country);
 
+/** The invites one person sends another (src/lib/clients/own-clients.ts). */
+const INVITE_TEMPLATES = new Set(["own_tradie_invite", "client_invite"]);
+
 /** A message that fails for good goes in front of the dispatcher. */
 const flushDeps: FlushDeps = {
   onGiveUp: async (inner, message) => {
+    // An invite that could not be sent is one a person can send themselves: the alert carries its words, which name
+    // who invited whom and hold the link (DECISIONS.md, 2026-12-01, fifth entry). Never for other messages: a
+    // sign-in code must not travel in an alert.
+    let words = "";
+    if (INVITE_TEMPLATES.has(message.template)) {
+      const rows = await inner.query<{ body: string | null }>("select body from public.notifications where id = $1::uuid", [message.id]);
+      if (rows[0]?.body) words = ` It said: "${rows[0].body}" Send that to them yourself.`;
+    }
     await raiseException(inner, {
       kind: "message_failed", jobId: message.jobId,
-      summary: `A ${message.channel === "sms" ? "text" : "email"} to ${message.recipient} did not send (${message.template.replace(/_/g, " ")}): ${message.error}`,
+      summary: `A ${message.channel === "sms" ? "text" : "email"} to ${message.recipient} did not send (${message.template.replace(/_/g, " ")}): ${message.error}${words}`,
       dedupeKey: `message_failed:${message.id}`,
     });
   },
