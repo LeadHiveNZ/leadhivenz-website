@@ -182,7 +182,8 @@ New landing-page ad sets (pixel 1592643136002904, event LEAD; same targeting, co
 
 HostFix Instant Form ad sets 120252060270760026 and 120252060271090026 are **paused** (kept for
 comparison; turn back on only if the landing pages underperform). The old ad sets on pixel
-2212898842912576 (120252059971160026, 120252059972470026) stay paused: this account can't use that pixel.
+2212898842912576 (120252059971160026, 120252059972470026) showed "With issues" (unassociated pixel, $0
+ever spent) and were **deleted 1 Dec 2026**; the same videos run in the landing-page ad sets.
 
 **Decision (30 Nov 2026): one ad account for everything.** Joe wants all ads (LeadHive, HostFix,
 The Tipsy Tui) in **Joe Ingram 980467938118272**, with Windsor connected to that account only.
