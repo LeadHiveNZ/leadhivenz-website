@@ -24,7 +24,8 @@ import { formatMoney } from "@/lib/money";
 import { surchargeShare } from "@/lib/jobs/pricing";
 import { AgreementCard } from "@/components/jobs/AgreementCard";
 import { TradieOwnClients } from "@/components/jobs/OwnClients";
-import { invitesFromTradie, pairsForTradie } from "@/lib/clients/own-clients";
+import { inviteUrl, invitesFromTradie, pairsForTradie } from "@/lib/clients/own-clients";
+import { smsSettings } from "@/lib/notify/sms";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -43,6 +44,8 @@ export default async function TradieProfilePage({ searchParams }: { searchParams
   const today = dateKey(now(), market.timezone);
   const licensed = tradie.trades.filter((key) => findTrade(key)?.licenceRequired);
 
+  // The clients this tradie has invited, each with its link to copy.
+  const clientInvites = await invitesFromTradie(db, tradie.id);
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <PageTitle title="Profile" intro={`${tradie.name} · ${tradie.phone ? displayPhone(tradie.phone) : "no mobile"} · ${market.name}`} />
@@ -213,7 +216,14 @@ export default async function TradieProfilePage({ searchParams }: { searchParams
 
       {/* Own clients at 5% (DECISIONS.md, 2026-11-23). */}
       {query.own === "1" && <Notice tone="good" title="Done">You are now this owner&apos;s first choice there. Their jobs with you are 5%.</Notice>}
-      <TradieOwnClients pairs={await pairsForTradie(db, tradie.id)} invites={await invitesFromTradie(db, tradie.id)} timeZone={market.timezone} marketFeePct={`${market.platformFeeBps / 100}%`} />
+      <TradieOwnClients
+        pairs={await pairsForTradie(db, tradie.id)}
+        invites={clientInvites}
+        links={Object.fromEntries(clientInvites.map((invite) => [invite.id, inviteUrl(invite.token)]))}
+        textsOn={"settings" in smsSettings()}
+        timeZone={market.timezone}
+        marketFeePct={`${market.platformFeeBps / 100}%`}
+      />
 
       <div className="md:hidden">
         <SignOut full />

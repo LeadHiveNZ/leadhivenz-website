@@ -9,6 +9,23 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-01 (fifth entry) — An invite is never called "Sent" when the text could not go
+
+1 Dec 2026: an owner used "Bring your own tradie", the screen said "Sent", and the text failed because no text
+service is connected (`CLICKSEND_USERNAME`, `CLICKSEND_API_KEY`). The founder only knew from the failed-message
+alert. The new owner ad tells owners to invite their tradie, so this would have kept happening.
+
+- While texts are not set up, the owner (and a tradie inviting a client by mobile only) is told "Saved, but not sent:
+  texts are not switched on yet. Copy their link below and send it to them yourself" (`src/app/actions/clients.ts`).
+- Every invite not yet used shows **Copy their link**, texts or no texts (`src/components/jobs/OwnClients.tsx`).
+- The invite page sends a new tradie to the website's sign-up form (`hostfix.co.nz/tradies/join`), the one every
+  tradie uses, not the app's older "put your name down" page.
+- STILL OWED: a text service. `SETUP.md` (step 5) says ClickSend will not text a New Zealand number until its New
+  Zealand registration is approved, 4 to 6 weeks; not re-checked since it was written. Until then offers go by app
+  notification and email, and anything to a person with no account and no email cannot be sent by the app.
+- STILL OWED: when an invited tradie signs up on the website and is brought into the app, nothing links them to the
+  owner's invite: they open their link again and press the button.
+
 ## 2026-12-01 (fourth entry) — One link for "how do I get the app?"
 
 The founder wanted a link people can use to "download the app". HostFix is not in the App Store or Google Play: it

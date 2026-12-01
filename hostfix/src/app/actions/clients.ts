@@ -1,5 +1,6 @@
 "use server";
 
+import { smsSettings } from "@/lib/notify/sms";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { sendQueued } from "@/lib/after";
@@ -37,6 +38,10 @@ export async function inviteMyClient(_previous: FormState, formData: FormData): 
   await sendQueued(db);
   if (!result.ok) return problem(formData, result.message);
   revalidatePath("/tradie/profile");
+  // Texts not set up, and no email given: say so, never "Sent" (DECISIONS.md, 2026-12-01, fifth entry).
+  if (phone && !email && !("settings" in smsSettings())) {
+    return { done: "Saved, but not sent: texts are not switched on yet. Copy their link below and send it to them yourself. Once they join and pick their property, jobs between you there are 5%." };
+  }
   return { done: "Sent. Once they join and pick their property, jobs between you there are 5%." };
 }
 
@@ -53,6 +58,10 @@ export async function inviteMyTradie(_previous: FormState, formData: FormData): 
   await sendQueued(db);
   if (!result.ok) return problem(formData, result.message);
   revalidatePath(`/app/properties/${property.id}`);
+  // Texts not set up: say so, never "Sent" (DECISIONS.md, 2026-12-01, fifth entry). Their link is on this page to copy.
+  if (!("settings" in smsSettings())) {
+    return { done: "Saved, but not sent: texts are not switched on yet. Copy their link below and send it to them yourself. Once they sign up and are approved, they are your first choice here." };
+  }
   return { done: "Sent. Once they sign up and are approved, they are your first choice here, and their jobs are booked and paid through HostFix." };
 }
 

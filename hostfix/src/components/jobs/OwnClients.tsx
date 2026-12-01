@@ -2,6 +2,7 @@ import { inviteMyClient, inviteMyTradie } from "@/app/actions/clients";
 import { ActionForm, Field, Select } from "@/components/forms/ActionForm";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Card, Chip, SectionTitle } from "@/components/ui/Bits";
+import { CopyButton } from "@/components/ui/Buttons";
 import { Reveal } from "@/components/ui/Reveal";
 import { trades } from "@config/trades";
 import type { Invite, Pair } from "@/lib/clients/own-clients";
@@ -16,7 +17,7 @@ import { formatDate } from "@/lib/time";
 const fee = `${OWN_CLIENT_FEE_BPS / 100}%`;
 
 /** On the tradie's profile: invite a client, and the properties already paired with them. */
-export function TradieOwnClients({ pairs, invites, timeZone, marketFeePct }: { pairs: (Pair & { propertyName: string; suburb: string; ownerName: string })[]; invites: Invite[]; timeZone: string; marketFeePct: string }) {
+export function TradieOwnClients({ pairs, invites, timeZone, marketFeePct, links = {}, textsOn = true }: { pairs: (Pair & { propertyName: string; suburb: string; ownerName: string })[]; invites: Invite[]; timeZone: string; marketFeePct: string; links?: Record<string, string>; textsOn?: boolean }) {
   return (
     <Card className="sm:p-6" as="section">
       <SectionTitle>Your own clients</SectionTitle>
@@ -41,7 +42,7 @@ export function TradieOwnClients({ pairs, invites, timeZone, marketFeePct }: { p
         <Reveal label="Invite a client">
           <ActionForm action={inviteMyClient} className="space-y-3">
             <Field label="Their name" name="clientName" required maxLength={80} />
-            <Field label="Their mobile" name="clientPhone" type="tel" inputMode="tel" maxLength={30} hint="We text them the link. Or give an email address instead." />
+            <Field label="Their mobile" name="clientPhone" type="tel" inputMode="tel" maxLength={30} hint={textsOn ? "We text them the link. Or give an email address instead." : "Texts are not switched on yet. Give their email, or copy the link below after you press Send and send it to them yourself."} />
             <Field label="Or their email" name="clientEmail" type="email" inputMode="email" maxLength={254} />
             <SubmitButton variant="secondary" pendingLabel="Sending...">
               Send the invite
@@ -54,6 +55,11 @@ export function TradieOwnClients({ pairs, invites, timeZone, marketFeePct }: { p
           {invites.map((invite) => (
             <li key={invite.id}>
               {invite.name}, sent {formatDate(invite.createdAt, timeZone)}: {invite.status === "used" ? "joined" : invite.status === "cancelled" ? "cancelled" : "not used yet"}
+              {invite.status === "open" && links[invite.id] && (
+                <span className="ml-2 inline-block align-middle">
+                  <CopyButton text={links[invite.id]!} label="Copy their link" small />
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -63,7 +69,7 @@ export function TradieOwnClients({ pairs, invites, timeZone, marketFeePct }: { p
 }
 
 /** On an owner's property page: "Bring your own tradie", and the tradies already paired with it. */
-export function BringYourOwnTradie({ propertyId, pairs, invites, timeZone }: { propertyId: string; pairs: (Pair & { businessName: string; trades: string[] })[]; invites: Invite[]; timeZone: string }) {
+export function BringYourOwnTradie({ propertyId, pairs, invites, timeZone, links = {}, textsOn = true }: { propertyId: string; pairs: (Pair & { businessName: string; trades: string[] })[]; invites: Invite[]; timeZone: string; links?: Record<string, string>; textsOn?: boolean }) {
   const tradeOptions = trades.filter((trade) => trade.key !== "other").map((trade) => ({ key: trade.key, label: trade.label }));
   return (
     <Card>
@@ -86,7 +92,7 @@ export function BringYourOwnTradie({ propertyId, pairs, invites, timeZone }: { p
           <ActionForm action={inviteMyTradie} className="space-y-3">
             <input type="hidden" name="propertyId" value={propertyId} />
             <Field label="Their name or business" name="tradieName" required maxLength={80} />
-            <Field label="Their mobile" name="tradiePhone" type="tel" inputMode="tel" required maxLength={30} hint="We text them a link to sign up." />
+            <Field label="Their mobile" name="tradiePhone" type="tel" inputMode="tel" required maxLength={30} hint={textsOn ? "We text them a link to sign up." : "Texts are not switched on yet. After you press Send, copy their link below and send it to them yourself."} />
             <Select label="Their trade" name="trade" options={tradeOptions} placeholder="Choose one" />
             <SubmitButton variant="secondary" pendingLabel="Sending...">
               Send the invite
@@ -97,7 +103,13 @@ export function BringYourOwnTradie({ propertyId, pairs, invites, timeZone }: { p
       {invites.filter((invite) => invite.status === "open").length > 0 && (
         <ul className="mt-3 space-y-1 text-sm text-muted">
           {invites.filter((invite) => invite.status === "open").map((invite) => (
-            <li key={invite.id}>{invite.name}: invited {formatDate(invite.createdAt, timeZone)}, not signed up yet</li>
+            <li key={invite.id} className="flex flex-wrap items-center gap-2">
+              <span>
+                {invite.name}: invited {formatDate(invite.createdAt, timeZone)}, not signed up yet
+              </span>
+              {/* Their own sign-up link, to send by any app (DECISIONS.md, 2026-12-01, fifth entry): a text can fail or not be set up. */}
+              {links[invite.id] && <CopyButton text={links[invite.id]!} label="Copy their link" small />}
+            </li>
           ))}
         </ul>
       )}

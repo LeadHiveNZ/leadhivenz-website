@@ -116,11 +116,12 @@ async function Invite({ params }: { params: Params }) {
       ) : !viewer?.tradieId ? (
         <Card className="space-y-3 sm:p-6">
           <p className="text-muted">
-            New to {brand.name}? Put your name down: we check your insurance and licence, and you agree to the tradie agreement, as every tradie does. Then open this link again
-            and press the button.
+            New to {brand.name}? Sign up first (about 5 minutes: your details, your insurance certificate, and the tradie agreement, as every tradie does). Once we have
+            checked you and you can sign in, open this link again and press the button.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/tradies" className="font-semibold text-brand underline underline-offset-2">Join as a tradie</Link>
+            {/* The website's sign-up form (agreement, insurance, licence): the one every tradie uses. */}
+            <a href="https://hostfix.co.nz/tradies/join" className="font-semibold text-brand underline underline-offset-2">Sign up as a tradie</a>
             <Link href={`/sign-in?next=${next}`} className="font-semibold text-brand underline underline-offset-2">I already have an account</Link>
           </div>
         </Card>

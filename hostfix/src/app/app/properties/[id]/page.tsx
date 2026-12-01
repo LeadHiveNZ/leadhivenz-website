@@ -37,7 +37,8 @@ import { AreaPicker } from "@/components/properties/AreaPicker";
 import { listGroups, listTeam } from "@/lib/team/service";
 import { formatDate } from "@/lib/time";
 import { BringYourOwnTradie } from "@/components/jobs/OwnClients";
-import { invitesForProperty, pairsForProperty } from "@/lib/clients/own-clients";
+import { invitesForProperty, inviteUrl, pairsForProperty } from "@/lib/clients/own-clients";
+import { smsSettings } from "@/lib/notify/sms";
 
 export const metadata: Metadata = { title: "Property" };
 
@@ -84,6 +85,8 @@ export default async function PropertyPage({ params, searchParams }: { params: P
   const cardLine = billing?.cardLast4 ? `${(billing.cardBrand ?? "Card").replace(/^./, (letter) => letter.toUpperCase())} ending ${billing.cardLast4}` : null;
   const notReady = paymentsProblem(market.country);
 
+  // An owner's invites to their own tradies here, each with its link to copy.
+  const ownInvites = await invitesForProperty(db, viewer.ownerId, property.id);
   return (
     <div className="space-y-5">
       <PageTitle title={property.name} back={{ href: "/app/properties", label: "Properties" }} intro={addressLine(property)} action={<Chip tone={membership.tone}>{membership.label}</Chip>} />
@@ -259,7 +262,14 @@ export default async function PropertyPage({ params, searchParams }: { params: P
           </Card>
 
           {query.own === "1" && <Notice tone="good" title="Done">Your tradie is now your first choice here, booked and paid through {brand.name}.</Notice>}
-          <BringYourOwnTradie propertyId={property.id} pairs={await pairsForProperty(db, property.id)} invites={await invitesForProperty(db, viewer.ownerId, property.id)} timeZone={market?.timezone ?? "Pacific/Auckland"} />
+          <BringYourOwnTradie
+            propertyId={property.id}
+            pairs={await pairsForProperty(db, property.id)}
+            invites={ownInvites}
+            links={Object.fromEntries(ownInvites.map((invite) => [invite.id, inviteUrl(invite.token)]))}
+            textsOn={"settings" in smsSettings()}
+            timeZone={market?.timezone ?? "Pacific/Auckland"}
+          />
 
           <Card>
             <SectionTitle>For your cleaner or co-host</SectionTitle>
