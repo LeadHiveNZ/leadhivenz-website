@@ -94,3 +94,12 @@ Audit 27/11/2026 (Windsor read-back):
   numbers are 06 882 0163 for direct visitors and 06 882 0162 for ad clicks (gclid).
 - Quote Intent and CCTV ads still show the old "destination not working" disapproval until
   Google re-checks; Resubmit in the Google Ads UI to speed it up.
+
+**24/7 from 1 Dec 2026** (Duncan, 1 Dec: "as my business hours on google are 24/7 I'm happy to have the
+ads running longer"):
+- Google Ads: ad schedule cleared on campaign 24550549106 (was Mon–Fri 07:00–18:00, 5 windows), so ads
+  serve at all hours, 7 days. Daily budget unchanged at $25.
+- Site (Lovable commit cdc69b3, 1.3 credits, published): `hours` = open 0, close 24, days 0–6, so the
+  status line always reads "Taking calls now". Form lede/success now "call you back as soon as we can, 7 days".
+- Ads: all 4 RSAs APPROVED as of 1 Dec (the two "destination not working" disapprovals cleared).
+- First 4 days live (27–30 Nov, weekday hours only): 52 impressions, 6 clicks, $52.88, 0 leads.
