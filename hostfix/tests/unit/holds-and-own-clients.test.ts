@@ -3,7 +3,9 @@ import { cancelDueHolds, HOLD_VALID_HOURS, keepHoldsAlive } from "@/lib/billing/
 import { chargeJob, markMissedWindows, releaseDuePayouts, releaseDueRests } from "@/lib/billing/settle";
 import { acceptClientInvite, acceptOwnTradieInvite, addressKey, inviteClient, inviteFromLink, inviteOwnTradie, makePair } from "@/lib/clients/own-clients";
 import { addHours, addMinutes, setTestNow } from "@/lib/clock";
-import { acceptOffer } from "@/lib/dispatch/cascade";
+import { acceptOffer, alertNotTakenYet, expireDueOffers, HELD_OFFER_DAYS, passOffer, suggestLaterTime, tryNextTradie, waitingLaterTime } from "@/lib/dispatch/cascade";
+import { laterWindows } from "@/lib/jobs/arrival";
+import { getMarket } from "@/lib/markets/store";
 import { cancelJob, createJob, releaseCardHolds } from "@/lib/jobs/create";
 import { addParts } from "@/lib/jobs/parts";
 import { JOB_LIMIT_CENTS, overJobLimit, payoutWaits } from "@/lib/jobs/pricing";
@@ -506,6 +508,107 @@ describe("own clients at 5% (DECISIONS.md, 2026-11-23)", () => {
     // A tradie HostFix never sent there can pair.
     const other = await makeTradie(t.db, { name: "Mike's Plumbing" });
     expect(await makePair(t.db, { tradieId: other.tradieId, property: property!, via: "tradie_invite", inviteId: null, actor: "test" })).toMatchObject({ ok: true });
+  });
+});
+
+describe("the owner's own tradie has no 15 minutes (DECISIONS.md, 2026-12-03)", () => {
+  /** Mike's Plumbing is the owner's own tradie at this property; Wakatipu Plumbing is the market's first choice. */
+  async function paired() {
+    const s = await setup();
+    const own = await makeTradie(t.db, { name: "Mike's Plumbing" });
+    const property = await getPropertyForStaff(t.db, s.property.id);
+    expect(await makePair(t.db, { tradieId: own.tradieId, property: property!, via: "owner_invite", inviteId: null, actor: "test" })).toMatchObject({ ok: true });
+    return { ...s, own };
+  }
+  const held = async (jobId: string) =>
+    t.db.query<{ tradie_id: string; stage: number; status: string; held: boolean }>("select tradie_id, stage, status, held from public.offers where job_id = $1::uuid order by sent_at, number", [jobId]);
+
+  it("waits for them: 15 minutes, an hour, a day go by and the job is still theirs alone", async () => {
+    const s = await paired();
+    const job = await logJob(t.db, s.property, { code: "PL-03" });
+    expect(await held(job.id)).toEqual([{ tradie_id: s.own.tradieId, stage: 1, status: "pending", held: true }]);
+    expect((await textsTo(t.db, s.own.phone, "offer"))[0]!.body).toContain("Held: ");
+    for (const later of [16, 60, 24 * 60]) {
+      setTestNow(addMinutes(MONDAY_10AM, later));
+      await expireDueOffers(t.db);
+      expect(await held(job.id)).toEqual([{ tradie_id: s.own.tradieId, stage: 1, status: "pending", held: true }]);
+    }
+    // Still theirs to take, a day later.
+    const offer = (await offersFor(t.db, job.id))[0]!;
+    expect(await t.db.tx((tx) => acceptOffer(tx, offer.id, "link"))).toMatchObject({ result: "accepted", job: { tradieId: s.own.tradieId } });
+  });
+
+  it("moves on only when they pass: then the market's first choice, with the usual 15 minutes", async () => {
+    const s = await paired();
+    const job = await logJob(t.db, s.property, { code: "PL-03" });
+    setTestNow(addMinutes(MONDAY_10AM, 90));
+    expect(await t.db.tx(async (tx) => passOffer(tx, (await offersFor(tx, job.id))[0]!.id, "link"))).toBe("passed");
+    const offers = await offersFor(t.db, job.id);
+    expect(offers.map((offer) => [offer.tradie_id, offer.stage, offer.status])).toEqual([[s.own.tradieId, 1, "passed"], [s.tradie.tradieId, 2, "pending"]]);
+    expect(new Date(offers[1]!.expires_at).getTime()).toBe(addMinutes(MONDAY_10AM, 90 + 15).getTime());
+    expect((await held(job.id))[1]!.held).toBe(false);
+  });
+
+  it("they can suggest a later time first, as before; the job waits for the owner's answer", async () => {
+    const s = await paired();
+    const job = await logJob(t.db, s.property, { code: "PL-03" });
+    const market = (await getMarket(t.db, "queenstown"))!;
+    const window = laterWindows(market, (await getJobForStaff(t.db, job.id))!.respondBy!, MONDAY_10AM)[0]!;
+    const suggested = await t.db.tx(async (tx) => suggestLaterTime(tx, (await offersFor(tx, job.id))[0]!.id, window.end.toISOString(), "link"));
+    expect(suggested).toMatchObject({ ok: true });
+    expect(await waitingLaterTime(t.db, job.id)).toMatchObject({ tradieId: s.own.tradieId });
+  });
+
+  it("the owner can try the next tradie at any time: their tradie is told, with no mark against them", async () => {
+    const s = await paired();
+    const job = await logJob(t.db, s.property, { code: "PL-03" });
+    setTestNow(addMinutes(MONDAY_10AM, 40));
+    const moved = await t.db.tx((tx) => tryNextTradie(tx, job.id, `owner:${s.owner.ownerId}`));
+    expect(moved).toEqual({ ok: true, outcome: "offered" });
+    const offers = await offersFor(t.db, job.id);
+    expect(offers.map((offer) => [offer.tradie_id, offer.stage, offer.status])).toEqual([[s.own.tradieId, 1, "expired"], [s.tradie.tradieId, 2, "pending"]]);
+    expect((await textsTo(t.db, s.own.phone, "priority_sent_on"))[0]!.body).toContain("never counts against you");
+    expect(await auditActions(t.db, job.id)).toContain("job.priority_skipped");
+    // A second press does nothing more.
+    expect(await t.db.tx((tx) => tryNextTradie(tx, job.id, `owner:${s.owner.ownerId}`))).toMatchObject({ ok: false });
+  });
+
+  it("after 3 hours with no answer the owner is asked whether to keep waiting, and the team is told to ring them", async () => {
+    const s = await paired();
+    const job = await logJob(t.db, s.property, { code: "PL-03" });
+    setTestNow(addHours(MONDAY_10AM, 3));
+    expect(await alertNotTakenYet(t.db)).toBe(1);
+    expect(await textsTo(t.db, s.owner.user.phone!, "not_taken_yet")).toHaveLength(0);
+    expect((await textsTo(t.db, s.owner.user.phone!, "priority_not_answered"))[0]!.body).toContain("Mike's Plumbing hasn't replied");
+    const summary = await t.db.query<{ summary: string }>("select summary from public.exceptions where job_id = $1::uuid and kind = 'not_taken_yet'", [job.id]);
+    expect(summary[0]!.summary).toContain("still waiting for the owner's own tradie, Mike's Plumbing");
+    // Still held: nothing moved.
+    expect((await held(job.id)).map((offer) => offer.status)).toEqual(["pending"]);
+  });
+
+  it("a last safety net: after 7 days with no answer at all, it moves on", async () => {
+    const s = await paired();
+    const job = await logJob(t.db, s.property, { code: "PL-03" });
+    setTestNow(addHours(MONDAY_10AM, HELD_OFFER_DAYS * 24));
+    await expireDueOffers(t.db);
+    expect((await offersFor(t.db, job.id)).map((offer) => [offer.tradie_id, offer.status])).toEqual([[s.own.tradieId, "expired"], [s.tradie.tradieId, "pending"]]);
+  });
+
+  it("an emergency is never held: it goes to everyone at once, their own tradie included", async () => {
+    const s = await paired();
+    const job = await logJob(t.db, s.property, { code: "PL-01", emergency: true });
+    const offers = await held(job.id);
+    expect(offers.map((offer) => offer.held)).toEqual([false, false]);
+    expect(new Set(offers.map((offer) => offer.tradie_id))).toEqual(new Set([s.own.tradieId, s.tradie.tradieId]));
+  });
+
+  it("the market's first choice, with no own tradie at the property, still has the usual 15 minutes", async () => {
+    const s = await setup();
+    const job = await logJob(t.db, s.property, { code: "PL-03" });
+    expect(await held(job.id)).toEqual([{ tradie_id: s.tradie.tradieId, stage: 1, status: "pending", held: false }]);
+    setTestNow(addMinutes(MONDAY_10AM, 16));
+    await expireDueOffers(t.db);
+    expect((await held(job.id))[0]!.status).toBe("expired");
   });
 });
 

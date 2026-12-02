@@ -122,7 +122,13 @@ export default async function TradieHome({ searchParams }: { searchParams: Searc
                 <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-brand">
                   {offer.urgency !== "standard" && <Chip tone="alert">{urgencyName(offer.urgency)}</Chip>}
                   <span>
-                    Held for you for <Countdown until={offer.expiresAt.toISOString()} fallback="a few minutes" done="a moment longer" />
+                    {offer.held ? (
+                      "Your client: held for you until you answer"
+                    ) : (
+                      <>
+                        Held for you for <Countdown until={offer.expiresAt.toISOString()} fallback="a few minutes" done="a moment longer" />
+                      </>
+                    )}
                   </span>
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2">

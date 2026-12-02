@@ -58,6 +58,13 @@ import { urgentIsIncluded } from "@/lib/jobs/included";
  * as soon as someone's hours begin (offerWaitingJobs). Urgent and emergency
  * jobs never wait: nobody in their hours sends them to the dispatcher.
  *
+ * The owner's own tradie (an own-client pair: first choice at that property)
+ * has no 15 minutes (DECISIONS.md, 2026-12-03). Their offer is held: it moves
+ * on only when they pass (after suggesting a later time, if they like), or the
+ * owner taps "Try the next tradie" (tryNextTradie). They know the house and the
+ * owner. A held offer still runs out after HELD_OFFER_DAYS, a last safety net.
+ * An emergency is never held: it goes to everyone at once, as before.
+ *
  * A stage with nobody in it is skipped straight away. A pass moves on at once.
  * No reply moves on when the 15 minutes run out. Licensed work is only ever
  * offered to a tradie with a licence on file that has not expired.
@@ -69,9 +76,11 @@ import { urgentIsIncluded } from "@/lib/jobs/included";
 
 export type CascadeOutcome = "not_offering" | "waiting" | "offered" | "unfilled";
 
+/** The last safety net on a held offer (the owner's own tradie): after this many days it moves on even with no answer. */
+export const HELD_OFFER_DAYS = 7;
+
 async function offerTo(db: Db, context: JobContext, candidates: Candidate[], stage: number, at: Date, paired: Set<string> = new Set()): Promise<Offer[]> {
   const { job, market, property } = context;
-  const expiresAt = addMinutes(at, market.offerMinutes);
   const created: Offer[] = [];
   const active = (await listLines(db, job.id)).filter((line) => line.status === "active");
   // An urgent (or emergency) job's share of that surcharge is only paid if the tradie is on site by the deadline. The offer says so.
@@ -83,11 +92,14 @@ async function offerTo(db: Db, context: JobContext, candidates: Candidate[], sta
   const ownUrgent = isRush(job.urgency) ? ownLines.find((line) => line.kind === rushKind) : undefined;
   for (const candidate of candidates) {
     const own = paired.has(candidate.tradieId);
+    // The owner's own tradie, as first choice, has no 15 minutes (DECISIONS.md, 2026-12-03). Never on an emergency (stage 3).
+    const held = own && stage === 1 && job.urgency !== "emergency";
+    const expiresAt = held ? addHours(at, HELD_OFFER_DAYS * 24) : addMinutes(at, market.offerMinutes);
     const rows = await db.query<OfferRow>(
-      `insert into public.offers (job_id, tradie_id, stage, round, sent_at, expires_at, payout_cents, own_client)
-       values ($1::uuid, $2::uuid, $3, $4, $5::timestamptz, $6::timestamptz, $7, $8)
+      `insert into public.offers (job_id, tradie_id, stage, round, sent_at, expires_at, payout_cents, own_client, held)
+       values ($1::uuid, $2::uuid, $3, $4, $5::timestamptz, $6::timestamptz, $7, $8, $9)
        returning *`,
-      [job.id, candidate.tradieId, stage, job.offerRound, at.toISOString(), expiresAt.toISOString(), own ? ownPayout : job.tradieTotalCents, own],
+      [job.id, candidate.tradieId, stage, job.offerRound, at.toISOString(), expiresAt.toISOString(), own ? ownPayout : job.tradieTotalCents, own, held],
     );
     const offer = rowToOffer(rows[0]!);
     created.push(offer);
@@ -98,7 +110,7 @@ async function offerTo(db: Db, context: JobContext, candidates: Candidate[], sta
         title: job.title, suburb: property.suburb, payoutCents: own ? ownPayout : job.tradieTotalCents, currency: job.currency,
         deadline: job.respondBy ? formatDeadline(job.respondBy, at, market.timezone) : "as soon as you can",
         minutes: market.offerMinutes, urgent: job.urgency === "urgent", emergency: job.urgency === "emergency",
-        urgentShareCents: (own ? ownUrgent : rushLine)?.tradieCents ?? null, link: offerUrl(offer),
+        urgentShareCents: (own ? ownUrgent : rushLine)?.tradieCents ?? null, link: offerUrl(offer), held,
       }),
       dedupeKey: `offer:${offer.id}`,
       // With app notifications on, the offer goes by notification first; the text follows only if it is still unopened.
@@ -370,6 +382,49 @@ export async function passOffer(db: Db, offerId: string, via: "link" | "text" | 
   await audit(db, { actor: `tradie:${offer.tradieId}`, action: "job.passed", entity: "job", entityId: job.id, detail: { via, stage: offer.stage, tradie: tradie?.businessName ?? null } });
   await advanceCascade(db, job.id);
   return "passed";
+}
+
+// ---------------------------------------------------------------------------
+// THE OWNER'S OWN TRADIE: NO 15 MINUTES (DECISIONS.md, 2026-12-03)
+// ---------------------------------------------------------------------------
+
+export type HeldOffer = { offerId: string; tradieId: string; tradieName: string; sentAt: Date };
+
+/** The held offer to the owner's own tradie still waiting for their answer on this job, if there is one. */
+export async function heldOffer(db: Db, jobId: string): Promise<HeldOffer | null> {
+  const rows = await db.query<{ id: string; tradie_id: string; business_name: string; sent_at: Date }>(
+    `select o.id, o.tradie_id, t.business_name, o.sent_at from public.offers o join public.tradies t on t.id = o.tradie_id
+      where o.job_id = $1::uuid and o.held and o.status = 'pending' order by o.sent_at desc limit 1`,
+    [jobId],
+  );
+  const row = rows[0];
+  return row ? { offerId: row.id, tradieId: row.tradie_id, tradieName: row.business_name, sentAt: new Date(row.sent_at) } : null;
+}
+
+export type TryNextResult = { ok: true; outcome: CascadeOutcome } | { ok: false; message: string };
+
+/**
+ * The owner taps "Try the next tradie": their own tradie has not answered, and they would rather not wait. The job
+ * goes on to the next tradies at once, exactly as a pass does. Their tradie is told, with no mark against them, and
+ * can still take it if nobody else has (as anyone whose time ran out can).
+ */
+export async function tryNextTradie(db: Db, jobId: string, actor: string): Promise<TryNextResult> {
+  const job = await lockJob(db, jobId);
+  if (!job) return { ok: false, message: "We could not find that job." };
+  if (job.status !== "offering") return { ok: false, message: "This job is not waiting for a tradie any more." };
+  const held = await heldOffer(db, jobId);
+  if (!held) return { ok: false, message: "This job has already gone on to other tradies." };
+  const at = now();
+  await db.query("update public.offers set status = 'expired' where id = $1::uuid and status = 'pending'", [held.offerId]);
+  await audit(db, { actor, action: "job.priority_skipped", entity: "job", entityId: jobId, detail: { tradie: held.tradieName, minutes_waited: Math.round((at.getTime() - held.sentAt.getTime()) / 60_000) } });
+  const tradie = await getTradie(db, held.tradieId);
+  if (tradie?.phone) {
+    await enqueue(db, {
+      channel: "sms", to: tradie.phone, template: "priority_sent_on", audience: "tradie", jobId, userId: tradie.userId,
+      body: texts.laterTimeSentOn({ number: job.number }), dedupeKey: `priority_sent_on:${held.offerId}`,
+    });
+  }
+  return { ok: true, outcome: await advanceCascade(db, jobId) };
 }
 
 /**
@@ -649,18 +704,25 @@ export async function alertNotTakenYet(db: Db): Promise<number> {
       if (claimed.length === 0) return;
       const job = (await lockJob(tx, row.id))!;
       const { market, owner, property } = await loadContext(tx, job);
-      await audit(tx, { actor: "system", action: "job.not_taken_yet", entity: "job", entityId: job.id, detail: { hours: market.unacceptedAlertHours } });
+      // Still waiting for the owner's own tradie (DECISIONS.md, 2026-12-03): the owner is asked whether to keep waiting.
+      const held = await heldOffer(tx, job.id);
+      await audit(tx, { actor: "system", action: "job.not_taken_yet", entity: "job", entityId: job.id, detail: { hours: market.unacceptedAlertHours, ...(held ? { held_for: held.tradieName } : {}) } });
       if (owner.phone) {
         await enqueue(tx, {
-          channel: "sms", to: owner.phone, template: "not_taken_yet", audience: "owner", jobId: job.id, userId: owner.userId,
-          body: texts.notTakenYet({ property: property.name, link: ownerJobUrl(job) }), dedupeKey: `not_taken_yet:${job.id}`,
+          channel: "sms", to: owner.phone, template: held ? "priority_not_answered" : "not_taken_yet", audience: "owner", jobId: job.id, userId: owner.userId,
+          body: held
+            ? texts.priorityNotAnswered({ tradie: held.tradieName, property: property.name, link: ownerJobUrl(job) })
+            : texts.notTakenYet({ property: property.name, link: ownerJobUrl(job) }),
+          dedupeKey: `not_taken_yet:${job.id}`,
           // Never between 9pm and 7am. The queue item below appears straight away.
           sendAfter: nextTextingTime(at, market.timezone),
         });
       }
       await raiseException(tx, {
         kind: "not_taken_yet", market: job.market, jobId: job.id,
-        summary: `Job ${job.number}: nobody has taken "${job.title}" at ${property.name} in ${market.unacceptedAlertHours} hours (counting 7am to 9pm). Ring round${job.respondBy ? `: promised on site by ${formatDeadline(job.respondBy, at, market.timezone)}` : ""}. ${isQuietHours(at, market.timezone) ? "The owner will be texted at 7am." : "The owner has been told."}`,
+        summary: held
+          ? `Job ${job.number}: "${job.title}" at ${property.name} is still waiting for the owner's own tradie, ${held.tradieName}, after ${market.unacceptedAlertHours} hours (counting 7am to 9pm). Give them a ring. ${isQuietHours(at, market.timezone) ? "The owner will be asked at 7am" : "The owner has been asked"} whether to try the next tradie.`
+          : `Job ${job.number}: nobody has taken "${job.title}" at ${property.name} in ${market.unacceptedAlertHours} hours (counting 7am to 9pm). Ring round${job.respondBy ? `: promised on site by ${formatDeadline(job.respondBy, at, market.timezone)}` : ""}. ${isQuietHours(at, market.timezone) ? "The owner will be texted at 7am." : "The owner has been told."}`,
         dedupeKey: `not_taken_yet:${job.id}`,
       });
       alerted += 1;

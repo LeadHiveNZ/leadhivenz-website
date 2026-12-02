@@ -49,6 +49,8 @@ const samples: Record<string, string> = {
   jobBooked: texts.jobBooked({ tradie: business, property: longProperty, when, link: jobLink }),
   tradieArrived: texts.tradieArrived({ tradie: business, property: longProperty, link: jobLink }),
   notTakenYet: texts.notTakenYet({ property: longProperty, link: jobLink }),
+  priorityNotAnswered: texts.priorityNotAnswered({ tradie: business, property: longProperty, link: jobLink }),
+  offerWaiting: texts.offer({ title: longTitle, suburb: "Arthurs Point", payoutCents: 123250, currency: "NZD", deadline: "12:15pm tomorrow", minutes: 15, urgent: false, held: true, link }),
   laterTimeOffered: texts.laterTimeOffered({ tradie: business, hours: 24, when, link: jobLink }),
   laterTimeAccepted: texts.laterTimeAccepted({ number: 104237, when, link }),
   laterTimeSentOn: texts.laterTimeSentOn({ number: 104237 }),
@@ -95,7 +97,7 @@ const samples: Record<string, string> = {
 
 describe("every text the product sends", () => {
   it("has a sample here, so a new text cannot skip these checks", () => {
-    const names = new Set(Object.keys(samples).map((name) => name.replace(/(Urgent|Emergency|One|Paid)$/, "")));
+    const names = new Set(Object.keys(samples).map((name) => name.replace(/(Urgent|Emergency|One|Paid|Waiting)$/, "")));
     expect([...names].sort()).toEqual(Object.keys(texts).sort());
   });
 
