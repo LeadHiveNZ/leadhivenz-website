@@ -19,7 +19,7 @@ Client: **South Maintenance (Ian Sands)**, ian@southmaintenance.co.nz. Main camp
   `whyUsHeading`, `formFootnote`, `ctaFeeText` (+ FinalCTA banner text props). Form enquiries from the page
   are prefixed "[West Coast / Greymouth page]" so they can be told apart.
 - Calls use the site's Nimbata number (03 669 8802), which rings Ian.
-- Lovable commits fbb7c1e, c5073bb (+ banner follow-up). Credits: 1.9 + 1.6 + banner edit.
+- Lovable commits fbb7c1e, c5073bb, 87f7b10 (closing banner). Credits: 1.9 + 1.6 + 0.8 = 4.3. Published and checked live 2 Dec.
 
 ## Google Ads: campaign 24590703010 "Christchurch Handyman - West Coast (Greymouth)" (PAUSED)
 - $10/day, manual CPC, Google Search only (partners and display off), location PRESENCE,
