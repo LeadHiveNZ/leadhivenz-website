@@ -110,7 +110,9 @@ it when you change one.
   pair (one tradie, one property, made by an invite link from either side) takes 5% (`OWN_CLIENT_FEE_BPS`) below the
   line (3% above it, as every job) on
   everything the 15% applies to (menu share, surcharges, call-out, quotes, hourly), set on the job
-  (`jobs.platform_fee_bps`) when that tradie accepts; that tradie is first choice there in their trade. No pair
+  (`jobs.platform_fee_bps`) when that tradie accepts; that tradie is first choice there in their trade, with no 15
+  minutes: their offer is held until they pass or the owner taps "Try the next tradie" (DECISIONS.md, 2026-12-03;
+  `offers.held`, `tryNextTradie`), never on an emergency, with a 7-day safety net. No pair
   where HostFix already offered that tradie a job at that place, matched by normalised address or pin, never by
   account (`hostFixIntroduced`). Owners HostFix introduced stay at 15% through the app, with no time limit: the
   12-month rule and the NZ$250 buyout are gone. One rule replaces them: an app job is finished and paid in the

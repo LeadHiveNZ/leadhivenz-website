@@ -16,7 +16,7 @@ import { now } from "@/lib/clock";
 import { approveGuestReport, cancelJob, createJob } from "@/lib/jobs/create";
 import { getJobForOwner, getQuote } from "@/lib/jobs/store";
 import type { Job } from "@/lib/jobs/types";
-import { answerLaterTime, switchToUrgent } from "@/lib/dispatch/cascade";
+import { answerLaterTime, switchToUrgent, tryNextTradie } from "@/lib/dispatch/cascade";
 import { ownerObjects } from "@/lib/jobs/not-described";
 import { answerQuote as answerQuoteWithCharge, reportTradieAbsent } from "@/lib/jobs/work";
 import { confirmFixed } from "@/lib/jobs/confirm";
@@ -418,6 +418,20 @@ export async function answerLater(_previous: FormState, formData: FormData): Pro
   await sendQueued(db);
   if (!result.ok) return { message: result.message };
   redirect(`${found.back}?${result.waited ? "waiting" : "sent"}=1`);
+}
+
+/**
+ * "Try the next tradie": the owner's own tradie has no time limit (DECISIONS.md, 2026-12-03), so only the owner (or
+ * the tradie passing) moves the job on. A button on the job page, never a link.
+ */
+export async function tryNextTradieAction(_previous: FormState, formData: FormData): Promise<FormState> {
+  const db = await getDb();
+  const found = await ownersJob(db, formData);
+  if (!found) return { message: NOT_FOUND };
+  const result = await db.tx((tx) => tryNextTradie(tx, found.job.id, found.actor));
+  await sendQueued(db);
+  if (!result.ok) return { message: result.message };
+  redirect(`${found.back}?next=1`);
 }
 
 /**

@@ -91,7 +91,7 @@ export default async function TradiesPage({ searchParams }: { searchParams: Sear
       <section>
         <SectionTitle>First choice and backup, by trade</SectionTitle>
         <p className="mb-3 text-muted">
-          A new job is offered to the first choice for {market.offerMinutes} minutes, then the backup, then every other approved tradie in that trade at once. &ldquo;Ready&rdquo; counts tradies who could be offered a job today: approved,
+          A new job is offered to the first choice for {market.offerMinutes} minutes (an ownerA new job is offered to the first choice for {market.offerMinutes} minutes, then the backuprsquo;s own tradie has no time limit), then the backup, then every other approved tradie in that trade at once. &ldquo;Ready&rdquo; counts tradies who could be offered a job today: approved,
           with bank details and, where needed, a current licence (or, for building work, an LBP number).
         </p>
         <div className="grid gap-3 lg:grid-cols-2">

@@ -154,6 +154,11 @@ export type Offer = {
   respondedAt: Date | null;
   respondedVia: "link" | "text" | "app" | "staff" | null;
   payoutCents: number;
+  /**
+   * The owner's own tradie (an own-client pair, first choice at that property): no 15-minute timer. It waits for
+   * them to take it, suggest a later time or pass, or for the owner to try the next tradie (DECISIONS.md, 2026-12-03).
+   */
+  held: boolean;
 };
 
 export type QuoteStatus = "pending" | "approved" | "auto_approved" | "declined" | "withdrawn";

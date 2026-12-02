@@ -214,14 +214,14 @@ export async function recalcTotals(db: Db, jobId: string, taxRate: number, taxRe
 
 export type OfferRow = {
   id: string; number: number; job_id: string; tradie_id: string; stage: number; round: number; status: OfferStatus;
-  sent_at: Date; expires_at: Date; responded_at: Date | null; responded_via: Offer["respondedVia"]; payout_cents: number;
+  sent_at: Date; expires_at: Date; responded_at: Date | null; responded_via: Offer["respondedVia"]; payout_cents: number; held?: boolean | null;
 };
 
 export function rowToOffer(row: OfferRow): Offer {
   return {
     id: row.id, number: Number(row.number), jobId: row.job_id, tradieId: row.tradie_id, stage: row.stage, round: row.round, status: row.status,
     sentAt: new Date(row.sent_at), expiresAt: new Date(row.expires_at), respondedAt: d(row.responded_at), respondedVia: row.responded_via,
-    payoutCents: row.payout_cents,
+    payoutCents: row.payout_cents, held: Boolean(row.held),
   };
 }
 
