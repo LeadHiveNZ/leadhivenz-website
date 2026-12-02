@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { brand } from "@config/brand";
 import { launchMarket } from "@config/markets";
-import { LegalPage, Section } from "@/components/LegalPage";
+import { FINAL_VERSION_NOTICE, LegalPage, Section } from "@/components/LegalPage";
 import { FAR_METRES, PROPOSAL_DAYS, WINDOW_HOURS } from "@/lib/jobs/arrival";
 import { partsWords } from "@/lib/markets/display";
 import { formatMoney } from "@/lib/money";
@@ -43,6 +43,7 @@ export default function Page() {
     <LegalPage
       title="Terms of service"
       updated={UPDATED}
+      notice={FINAL_VERSION_NOTICE}
       intro={`These are the terms for owners and managers who use ${n} to look after their properties. Joining is free. You pay the fixed price when a job is done. Here is exactly how that works.`}
     >
       <Section n={1} title="What we do">

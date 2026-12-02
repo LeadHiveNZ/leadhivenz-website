@@ -180,7 +180,7 @@ export const Route = createFileRoute("/api/public/leads")({
             `<div style="max-width:560px;margin:0;padding:24px 20px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#24122a">` +
             `<p style="margin:0 0 22px;font-size:20px;font-weight:800;letter-spacing:-0.01em;color:#3b1e3f">HostFix</p>` +
             p(`Hi ${escapeHtml(firstName)},`) +
-            p(`Thanks for your interest in HostFix: fixed-price repairs for holiday homes, with a checked local tradie on site within 24 hours.`) +
+            p(`Thanks for your interest in HostFix: fixed-price repairs for holiday homes, done by a checked local tradie. Our target is a tradie on site within 24 hours.`) +
             p(`If your place is in Queenstown, Arrowtown or Wānaka, you can set up your account now. It takes about 2 minutes.`) +
             `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 22px"><tr>` +
             `<td align="center" bgcolor="#3b1e3f" style="border-radius:999px;background:#3b1e3f">` +
@@ -193,7 +193,7 @@ export const Route = createFileRoute("/api/public/leads")({
             `</div></body></html>`;
           const welcomeText = [
             `Hi ${firstName},`,
-            `Thanks for your interest in HostFix: fixed-price repairs for holiday homes, with a checked local tradie on site within 24 hours.`,
+            `Thanks for your interest in HostFix: fixed-price repairs for holiday homes, done by a checked local tradie. Our target is a tradie on site within 24 hours.`,
             `If your place is in Queenstown, Arrowtown or Wānaka, you can set up your account now. It takes about 2 minutes.`,
             `Set up my account: app.hostfix.co.nz/sign-up`,
             `Add your properties and you're ready the day bookings open. It's free, and no card is needed yet: we'll email you the day we go live, and you add one then. It's only charged when a job is done.`,

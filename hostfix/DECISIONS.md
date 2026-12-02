@@ -9,6 +9,34 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-03 — One final agreement, a NZ$1,000 guarantee, and "target" for 24 hours
+
+Joe's decisions on 3 December 2026, after both of us read the Consumer Guarantees Act 1993 and the Fair Trading Act
+1986 on legislation.govt.nz. No lawyer has reviewed them.
+
+- **The agreements change once.** When HostFix Limited is registered and the tradie line-up is in place, every owner
+  and tradie is sent one final version in the company's name. Until then the owner terms and tradie agreement stay
+  as they are: do not edit their wording. Both pages carry a notice saying a final version is coming
+  (`FINAL_VERSION_NOTICE` in `src/components/LegalPage.tsx`); the notice is not part of the agreement.
+- **The final wording is drafted** in `docs/legal/final-agreements/FINAL-WORDING-DRAFT.md`. It is not live.
+- **HostFix is the middleman and pays up to NZ$1,000 on any one job** (the HostFix Guarantee). Anything above that is
+  claimed from the tradie's business and its public liability insurer directly.
+- **What the Act allows.** An agent in trade is a "supplier" under the Consumer Guarantees Act (s 2), so "we are not
+  liable" cannot be written for a consumer (s 43(1), (4)). It can be agreed in writing where both sides are in trade
+  and it is fair and reasonable (s 43(2)). The final terms therefore make HostFix a service for properties let or
+  managed as a business, and keep the full rights of anyone whose property is not.
+- **The owner holds the tradie's details.** From the moment a job is taken, the owner's job page shows the tradie's
+  insurer, policy number and current licence numbers (`TradieCover` in `src/lib/jobs/view.ts`,
+  `tests/unit/tradie-cover.test.ts`). Built today: before this the owner saw name, business and phone only.
+- **"On site within 24 hours" is a target.** The website and the owner welcome email now say "Our target is"
+  (Fair Trading Act s 12A: no claim without reasonable grounds when it is made). The owner terms still say
+  "Standard: on site within 24 hours" in section 3; that changes with the final version.
+- **Counts are properties, not people.** "Over 100 properties signed up" and "over 200 on the launch list" are the
+  true forms. Never "100 sign-ups".
+- STILL OWED with the final version: a tick at sign-up that the property is let or managed as a business; owners
+  accept the final terms before a first booking; the NZ$1,000 figure replaces "the price of that job"; the tradie
+  repays a guarantee payment. Insurance for HostFix Limited itself is not started.
+
 ## 2026-12-01 (fifth entry) — An invite is never called "Sent" when the text could not go
 
 1 Dec 2026: an owner used "Bring your own tradie", the screen said "Sent", and the text failed because no text

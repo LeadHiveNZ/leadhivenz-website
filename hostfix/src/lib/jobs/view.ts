@@ -45,12 +45,27 @@ export type JobMoney = {
   payoutWaitsCents: number;
 };
 
+/**
+ * What an owner is shown about the business that took their job, the moment it is taken: who insures it and under
+ * which policy, and the licence numbers on file (DECISIONS.md, 2026-12-03). The owner is letting this business into
+ * their house, and a claim above the HostFix Guarantee goes to the business and its insurer directly, so the owner
+ * holds what they need to make it. The certificate file itself stays between the tradie and our team.
+ */
+export type TradieCover = {
+  insurer: string | null;
+  policyNumber: string | null;
+  /** "2030-12-31": the day the cover on file runs out. */
+  insuredTo: string | null;
+  lbpNumber: string | null;
+  licences: { trade: string; number: string }[];
+};
+
 export type JobView = {
   job: Job;
   market: Market;
   property: Property;
   owner: { name: string; phone: string | null };
-  tradie: { id: string; name: string; businessName: string; phone: string | null } | null;
+  tradie: { id: string; name: string; businessName: string; phone: string | null; cover: TradieCover | null } | null;
   lines: JobLine[];
   quotes: Quote[];
   offers: OfferWithTradie[];
@@ -255,6 +270,27 @@ export async function loadJobView(db: Db, job: Job, audience: Audience): Promise
     [job.id],
   );
   const credits = await db.query<{ amount_cents: number; status: string }>("select amount_cents, status from public.credits where job_id = $1::uuid and reason = 'missed_window'", [job.id]);
+  // The tradie's own job page has no use for their own policy number; the owner and our team see it.
+  let cover: TradieCover | null = null;
+  if (context.tradie && audience !== "tradie") {
+    const insured = await db.query<{ insurer: string | null; insurance_policy_number: string | null; insurance_expires_on: string | Date | null; lbp_number: string | null }>(
+      "select insurer, insurance_policy_number, insurance_expires_on, lbp_number from public.tradies where id = $1::uuid",
+      [context.tradie.id],
+    );
+    const licences = await db.query<{ trade: string; licence_number: string }>(
+      "select trade, licence_number from public.tradie_licences where tradie_id = $1::uuid and expires_on >= current_date order by trade",
+      [context.tradie.id],
+    );
+    const row = insured[0];
+    const until = row?.insurance_expires_on ?? null;
+    cover = {
+      insurer: row?.insurer?.trim() || null,
+      policyNumber: row?.insurance_policy_number?.trim() || null,
+      insuredTo: until === null ? null : until instanceof Date ? until.toISOString().slice(0, 10) : String(until).slice(0, 10),
+      lbpNumber: row?.lbp_number?.trim() || null,
+      licences: licences.map((licence) => ({ trade: licence.trade, number: licence.licence_number })),
+    };
+  }
   const p = payments[0];
   const o = payouts[0];
   const dsp = disputes[0];
@@ -265,7 +301,7 @@ export async function loadJobView(db: Db, job: Job, audience: Audience): Promise
     market: context.market,
     property: context.property,
     owner: { name: context.owner.name, phone: context.owner.phone },
-    tradie: context.tradie ? { id: context.tradie.id, name: context.tradie.name, businessName: context.tradie.businessName, phone: context.tradie.phone } : null,
+    tradie: context.tradie ? { id: context.tradie.id, name: context.tradie.name, businessName: context.tradie.businessName, phone: context.tradie.phone, cover } : null,
     lines,
     quotes,
     offers,

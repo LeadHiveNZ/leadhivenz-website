@@ -260,6 +260,11 @@ it when you change one.
 - **Plain language on every screen.** No jargon. Error messages say what to do next.
 - **Never promise tradies money in the bank faster than Stripe pays it** (`payoutArrival` in
   `config/markets.ts`). A test fails if "48 hours" returns to the tradie page.
+- **The agreements change once** (DECISIONS.md, 2026-12-03). Do not edit the wording of the owner terms or the tradie
+  agreement until HostFix Limited is registered and the tradie line-up is in place; the final wording is drafted in
+  `docs/legal/final-agreements/FINAL-WORDING-DRAFT.md`. "On site within 24 hours" is always written as a target. Counts
+  in marketing are properties, never "sign-ups". An owner is always shown the insurer, policy number and licence
+  numbers of the tradie who took their job.
 - **HostFix is the middleman, and no job reaches NZ$30,000** (DECISIONS.md, 2026-12-01, second entry). Each job is a
   contract between the owner and the tradie; HostFix is the tradie's agent for the booking, the payment, the invoice
   and a problem raised. Never write "we are the business you deal with", "our tradies" doing "our work", or anything

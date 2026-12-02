@@ -10,7 +10,11 @@ import { brand } from "@config/brand";
  * a free Community Law review before the first job, and a paid lawyer's
  * review at around 100 properties.
  */
-export function LegalPage({ title, updated, intro, children }: { title: string; updated: string; intro: string; children: ReactNode }) {
+/**
+ * `notice` is a boxed line above the page's own words. Used before launch to say that one final version is coming
+ * (DECISIONS.md, 2026-12-03); it is not part of the agreement and does not change its version.
+ */
+export function LegalPage({ title, updated, intro, notice, children }: { title: string; updated: string; intro: string; notice?: string; children: ReactNode }) {
   const contact = brand.contact.email.includes("[EDIT") ? null : brand.contact.email;
   return (
     <main className="flex-1 bg-sand">
@@ -18,6 +22,7 @@ export function LegalPage({ title, updated, intro, children }: { title: string; 
         <p className="text-sm font-semibold tracking-wide text-muted uppercase">{brand.name}</p>
         <h1 className="display mt-2 text-3xl text-ink sm:text-4xl">{title}</h1>
         <p className="mt-2 text-sm text-muted">Last updated {updated}</p>
+        {notice ? <p className="mt-5 rounded-xl border border-line bg-white px-4 py-3 text-base font-semibold leading-relaxed text-ink">{notice}</p> : null}
         <p className="mt-5 text-lg leading-relaxed text-ink">{intro}</p>
         <div className="legal mt-8 space-y-8 text-base leading-relaxed text-ink [&_h2]:display [&_h2]:text-xl [&_h2]:text-ink [&_h2]:mt-2 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_strong]:font-semibold">
           {children}
@@ -45,6 +50,14 @@ export function LegalPage({ title, updated, intro, children }: { title: string; 
     </main>
   );
 }
+
+/**
+ * Shown on the owner terms and the tradie agreement until the final versions go out (DECISIONS.md, 2026-12-03):
+ * the agreements change once, when the company is registered and the tradies are in place, and everyone is sent
+ * that one final version before any job is booked.
+ */
+export const FINAL_VERSION_NOTICE =
+  "This is the pre-launch version. Bookings are not open yet. Once HostFix Limited is registered and our tradies are in place, we will send you one final version of this agreement to read and accept before any job is booked.";
 
 export function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
