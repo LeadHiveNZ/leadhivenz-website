@@ -602,6 +602,22 @@ describe("the owner's own tradie has no 15 minutes (DECISIONS.md, 2026-12-03)", 
     expect(new Set(offers.map((offer) => offer.tradie_id))).toEqual(new Set([s.own.tradieId, s.tradie.tradieId]));
   });
 
+  it("outside their own tradie's hours the job does not wait for them: the usual 15 minutes, working tradies first", async () => {
+    const s = await setup();
+    // Their own tradie works 7am to 4:30pm; the job comes in at 6pm.
+    const own = await makeTradie(t.db, { name: "Mike's Plumbing", afterHours: false });
+    const property = await getPropertyForStaff(t.db, s.property.id);
+    expect(await makePair(t.db, { tradieId: own.tradieId, property: property!, via: "owner_invite", inviteId: null, actor: "test" })).toMatchObject({ ok: true });
+    const sixPm = addHours(MONDAY_10AM, 8);
+    setTestNow(sixPm);
+    const job = await logJob(t.db, s.property, { code: "PL-03" });
+    expect(await held(job.id)).toEqual([{ tradie_id: s.tradie.tradieId, stage: 1, status: "pending", held: false }]);
+    expect((await offersFor(t.db, job.id))[0]!.expires_at.getTime()).toBe(addMinutes(sixPm, 15).getTime());
+    setTestNow(addMinutes(sixPm, 16));
+    await expireDueOffers(t.db);
+    expect((await held(job.id))[0]!.status).toBe("expired");
+  });
+
   it("the market's first choice, with no own tradie at the property, still has the usual 15 minutes", async () => {
     const s = await setup();
     const job = await logJob(t.db, s.property, { code: "PL-03" });

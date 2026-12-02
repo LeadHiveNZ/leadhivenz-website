@@ -63,7 +63,9 @@ import { urgentIsIncluded } from "@/lib/jobs/included";
  * on only when they pass (after suggesting a later time, if they like), or the
  * owner taps "Try the next tradie" (tryNextTradie). They know the house and the
  * owner. A held offer still runs out after HELD_OFFER_DAYS, a last safety net.
- * An emergency is never held: it goes to everyone at once, as before.
+ * An emergency is never held: it goes to everyone at once, as before. Nor is a
+ * job that comes in outside their own hours: it goes to the tradies working now,
+ * 15 minutes each ("that's when the 15 minute rule applies").
  *
  * A stage with nobody in it is skipped straight away. A pass moves on at once.
  * No reply moves on when the 15 minutes run out. Licensed work is only ever

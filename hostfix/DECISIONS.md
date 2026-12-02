@@ -29,8 +29,9 @@ the next tradie."
 - **Safety net:** a held offer still runs out after 7 days (`HELD_OFFER_DAYS`), so no job can wait for ever.
 - **Not held:** an emergency (within the hour). It goes to everyone at once, their own tradie included, as before.
 - The tradie's offer says "Held" instead of "15 min", and their offer page says there is no time limit.
-- STILL OWED: a standard job logged when their own tradie is outside their hours goes to whoever is inside theirs, as
-  before. Holding it for them until their hours begin is a separate choice for the founder.
+- **Outside their own tradie's hours, the 15 minutes apply** (the founder, 3 Dec 2026: "that's when the 15 minute
+  rule applies"). A job that comes in while their own tradie is outside their working hours does not wait for them:
+  it goes to the tradies working now, first choice first, with the usual 15 minutes each.
 - STILL OWED: texts are not switched on (2026-12-01, fifth entry), so the owner's nudge and the tradie's "gone to
   another tradie" text are queued but not sent until a text service is connected. The job page shows the button
   either way.
