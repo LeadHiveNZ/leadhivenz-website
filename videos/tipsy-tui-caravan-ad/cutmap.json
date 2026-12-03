@@ -1,0 +1,173 @@
+{
+ "shots": [
+  {
+   "name": "H1",
+   "src_in": 171.77,
+   "src_out": 173.57,
+   "frames": 54,
+   "out_frame": 0
+  },
+  {
+   "name": "H2",
+   "src_in": 99.0,
+   "src_out": 100.7,
+   "frames": 51,
+   "out_frame": 54
+  },
+  {
+   "name": "H3",
+   "src_in": 144.1,
+   "src_out": 146.6,
+   "frames": 75,
+   "out_frame": 105
+  },
+  {
+   "name": "B1",
+   "src_in": 2.83,
+   "src_out": 4.33,
+   "frames": 45,
+   "out_frame": 180
+  },
+  {
+   "name": "B2",
+   "src_in": 4.4,
+   "src_out": 6.77,
+   "frames": 71,
+   "out_frame": 225
+  },
+  {
+   "name": "B3",
+   "src_in": 10.4,
+   "src_out": 12.7,
+   "frames": 69,
+   "out_frame": 296
+  },
+  {
+   "name": "B4",
+   "src_in": 208.03,
+   "src_out": 209.87,
+   "frames": 55,
+   "out_frame": 365
+  },
+  {
+   "name": "B5",
+   "src_in": 25.6,
+   "src_out": 26.5,
+   "frames": 27,
+   "out_frame": 420
+  },
+  {
+   "name": "B6",
+   "src_in": 29.07,
+   "src_out": 29.97,
+   "frames": 27,
+   "out_frame": 447
+  },
+  {
+   "name": "B7",
+   "src_in": 181.47,
+   "src_out": 183.47,
+   "frames": 60,
+   "out_frame": 474
+  },
+  {
+   "name": "B8",
+   "src_in": 31.83,
+   "src_out": 33.73,
+   "frames": 57,
+   "out_frame": 534
+  },
+  {
+   "name": "F1",
+   "src_in": 67.2,
+   "src_out": 67.8,
+   "frames": 18,
+   "out_frame": 591
+  },
+  {
+   "name": "F2",
+   "src_in": 68.63,
+   "src_out": 69.13,
+   "frames": 15,
+   "out_frame": 609
+  },
+  {
+   "name": "F3",
+   "src_in": 74.23,
+   "src_out": 74.83,
+   "frames": 18,
+   "out_frame": 624
+  },
+  {
+   "name": "F4",
+   "src_in": 79.97,
+   "src_out": 80.8,
+   "frames": 25,
+   "out_frame": 642
+  },
+  {
+   "name": "F5",
+   "src_in": 85.0,
+   "src_out": 85.8,
+   "frames": 24,
+   "out_frame": 667
+  },
+  {
+   "name": "F6",
+   "src_in": 87.13,
+   "src_out": 87.67,
+   "frames": 16,
+   "out_frame": 691
+  },
+  {
+   "name": "F7",
+   "src_in": 175.0,
+   "src_out": 176.9,
+   "frames": 57,
+   "out_frame": 707
+  },
+  {
+   "name": "F8",
+   "src_in": 91.3,
+   "src_out": 92.03,
+   "frames": 22,
+   "out_frame": 764
+  },
+  {
+   "name": "N1",
+   "src_in": 92.1,
+   "src_out": 93.07,
+   "frames": 29,
+   "out_frame": 786
+  },
+  {
+   "name": "N2",
+   "src_in": 93.1,
+   "src_out": 93.7,
+   "frames": 18,
+   "out_frame": 815
+  },
+  {
+   "name": "O1",
+   "src_in": 43.0,
+   "src_out": 45.3,
+   "frames": 69,
+   "out_frame": 833
+  },
+  {
+   "name": "O2",
+   "src_in": 114.27,
+   "src_out": 118.57,
+   "frames": 129,
+   "out_frame": 902
+  },
+  {
+   "name": "O4",
+   "src_in": 157.3,
+   "src_out": 160.3,
+   "frames": 90,
+   "out_frame": 1031
+  }
+ ],
+ "total_frames": 1121
+}
