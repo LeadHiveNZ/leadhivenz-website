@@ -33,6 +33,11 @@ Joe's decisions on 3 December 2026, after both of us read the Consumer Guarantee
   "Standard: on site within 24 hours" in section 3; that changes with the final version.
 - **Counts are properties, not people.** "Over 100 properties signed up" and "over 200 on the launch list" are the
   true forms. Never "100 sign-ups".
+- **How a come-back runs** (agreed 3 December 2026). The first tradie gets one chance with a deadline. If they do
+  not go back, a partner tradie is sent so the owner is fixed fast, and the cost comes off the first tradie's
+  payments (or they are invoiced), up to NZ$1,000. HostFix carries it only when it cannot be recovered, and that
+  tradie is off the network. Done by hand for now: there is no "send this come-back to another tradie and bill the
+  first" button, and it is not worth building until come-backs are actually happening.
 - STILL OWED with the final version: a tick at sign-up that the property is let or managed as a business; owners
   accept the final terms before a first booking; the NZ$1,000 figure replaces "the price of that job"; the tradie
   repays a guarantee payment. Insurance for HostFix Limited itself is not started.
