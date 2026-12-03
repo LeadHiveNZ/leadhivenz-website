@@ -250,3 +250,6 @@ Clash: the handyman ad set targets the West Coast region while Ian Sands' West C
 
 The "Sign-up is open" owner ad links to app.hostfix.co.nz/sign-up, which is not in Lovable; owner sign-ups
 there were not checked.
+
+**3 Dec 2026:** HostFix Owners + PMs campaign 120252060087470026 **paused** on Joe's instruction (not
+deleted; `enable_campaign` brings it back). Fix the shared `Lead` event before it runs again.
