@@ -39,14 +39,14 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:transparen
 </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="42.767">
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="41.000">
       <div class="title" id="ttl"><div class="big">THE TIPSY TUI</div><div class="pill">Christchurch's mobile caravan bar</div></div>
       <div class="hl " id="hk"><div class="hbox">Bringing the pub <em>to you</em> 🍻</div></div>
       <div class="hl " id="st1"><div class="hbox">It didn't start like <em>this…</em></div></div>
       <div class="hl " id="st2"><div class="hbox">Stripped back &amp; <em>re-framed</em></div></div>
       <div class="hl " id="st3"><div class="hbox">Re-clad &amp; <em>re-painted</em></div></div>
       <div class="hl " id="st4"><div class="hbox"><em>Built from scratch</em> 🔨</div></div>
-      <div class="fit" id="fit"><div class="fhead">THE FIT-OUT</div><div class="fi" id="fi0"><b>✓</b> Timber bar top</div><div class="fi" id="fi1"><b>✓</b> Beer on tap</div><div class="fi" id="fi2"><b>✓</b> Kegs &amp; gas</div><div class="fi" id="fi3"><b>✓</b> Chilled fridges</div><div class="fi" id="fi4"><b>✓</b> Slatted timber walls</div></div>
+      <div class="fit" id="fit"><div class="fhead">THE FIT-OUT</div><div class="fi" id="fi0"><b>✓</b> Timber bar top</div><div class="fi" id="fi1"><b>✓</b> Beer on tap</div><div class="fi" id="fi2"><b>✓</b> Chilled fridges</div><div class="fi" id="fi3"><b>✓</b> …and the lot!</div></div>
       <div class="hl " id="op1"><div class="hbox">Tap beer · wine · <em>cocktails</em></div></div>
       <div class="hl crew" id="crew"><div class="hbox">We're <em>Kieran &amp; Joe</em> 👋</div><div class="sub">The crew behind The Tipsy Tui</div></div>
       <div class="ev" id="ev"><div class="ehead">BOOK US FOR</div><div class="ei" id="ei0">💍 Weddings</div><div class="ei" id="ei1">🏢 Corporate events</div><div class="ei" id="ei2">🍻 Stag &amp; hen dos</div><div class="ei" id="ei3">🎉 Birthdays &amp; parties</div></div>
@@ -62,75 +62,73 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:transparen
       const tl = gsap.timeline({ paused: true });
       tl.set("#ttl", { opacity: 0, y: 24 }, 0);
       tl.to("#ttl", { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.150);
-      tl.to("#ttl", { opacity: 0, duration: 0.3, ease: "power1.in" }, 3.250);
-      tl.set("#ttl", { visibility: "hidden" }, 3.550);
+      tl.to("#ttl", { opacity: 0, duration: 0.3, ease: "power1.in" }, 4.150);
+      tl.set("#ttl", { visibility: "hidden" }, 4.450);
       tl.set("#hk", { opacity: 0, y: 18 }, 0);
-      tl.to("#hk", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 3.600);
-      tl.to("#hk", { opacity: 0, duration: 0.3, ease: "power1.in" }, 5.550);
-      tl.set("#hk", { visibility: "hidden" }, 5.850);
+      tl.to("#hk", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 4.500);
+      tl.to("#hk", { opacity: 0, duration: 0.3, ease: "power1.in" }, 6.050);
+      tl.set("#hk", { visibility: "hidden" }, 6.350);
       tl.set("#st1", { opacity: 0, y: 18 }, 0);
-      tl.to("#st1", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 6.000);
-      tl.to("#st1", { opacity: 0, duration: 0.3, ease: "power1.in" }, 9.717);
-      tl.set("#st1", { visibility: "hidden" }, 10.017);
+      tl.to("#st1", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 6.700);
+      tl.to("#st1", { opacity: 0, duration: 0.3, ease: "power1.in" }, 9.300);
+      tl.set("#st1", { visibility: "hidden" }, 9.600);
       tl.set("#st2", { opacity: 0, y: 18 }, 0);
-      tl.to("#st2", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 10.167);
-      tl.to("#st2", { opacity: 0, duration: 0.3, ease: "power1.in" }, 13.850);
-      tl.set("#st2", { visibility: "hidden" }, 14.150);
+      tl.to("#st2", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 9.750);
+      tl.to("#st2", { opacity: 0, duration: 0.3, ease: "power1.in" }, 11.800);
+      tl.set("#st2", { visibility: "hidden" }, 12.100);
       tl.set("#st3", { opacity: 0, y: 18 }, 0);
-      tl.to("#st3", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 14.300);
-      tl.to("#st3", { opacity: 0, duration: 0.3, ease: "power1.in" }, 18.350);
-      tl.set("#st3", { visibility: "hidden" }, 18.650);
+      tl.to("#st3", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 12.150);
+      tl.to("#st3", { opacity: 0, duration: 0.3, ease: "power1.in" }, 14.050);
+      tl.set("#st3", { visibility: "hidden" }, 14.350);
       tl.set("#st4", { opacity: 0, y: 18 }, 0);
-      tl.to("#st4", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 18.800);
-      tl.to("#st4", { opacity: 0, duration: 0.3, ease: "power1.in" }, 20.250);
-      tl.set("#st4", { visibility: "hidden" }, 20.550);
+      tl.to("#st4", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 14.400);
+      tl.to("#st4", { opacity: 0, duration: 0.3, ease: "power1.in" }, 15.750);
+      tl.set("#st4", { visibility: "hidden" }, 16.050);
       tl.set("#fit", { opacity: 0, y: 14 }, 0);
-      tl.to("#fit", { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 20.650);
+      tl.to("#fit", { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 16.100);
       tl.set("#fi0", { opacity: 0, y: 10 }, 0);
-      tl.to("#fi0", { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 20.780);
+      tl.to("#fi0", { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 17.600);
       tl.set("#fi1", { opacity: 0, y: 10 }, 0);
-      tl.to("#fi1", { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 21.320);
+      tl.to("#fi1", { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 18.900);
       tl.set("#fi2", { opacity: 0, y: 10 }, 0);
-      tl.to("#fi2", { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 23.253);
+      tl.to("#fi2", { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 20.000);
       tl.set("#fi3", { opacity: 0, y: 10 }, 0);
-      tl.to("#fi3", { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 24.053);
-      tl.set("#fi4", { opacity: 0, y: 10 }, 0);
-      tl.to("#fi4", { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 24.587);
-      tl.to("#fit", { opacity: 0, duration: 0.3, ease: "power1.in" }, 26.780);
-      tl.set("#fit", { visibility: "hidden" }, 27.080);
+      tl.to("#fi3", { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 21.000);
+      tl.to("#fit", { opacity: 0, duration: 0.3, ease: "power1.in" }, 21.380);
+      tl.set("#fit", { visibility: "hidden" }, 21.680);
       tl.set("#op1", { opacity: 0, y: 18 }, 0);
-      tl.to("#op1", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 28.767);
-      tl.to("#op1", { opacity: 0, duration: 0.3, ease: "power1.in" }, 30.617);
-      tl.set("#op1", { visibility: "hidden" }, 30.917);
+      tl.to("#op1", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 23.100);
+      tl.to("#op1", { opacity: 0, duration: 0.3, ease: "power1.in" }, 25.550);
+      tl.set("#op1", { visibility: "hidden" }, 25.850);
       tl.set("#crew", { opacity: 0, y: 18 }, 0);
-      tl.to("#crew", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 31.117);
-      tl.to("#crew", { opacity: 0, duration: 0.3, ease: "power1.in" }, 34.917);
-      tl.set("#crew", { visibility: "hidden" }, 35.217);
+      tl.to("#crew", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 26.250);
+      tl.to("#crew", { opacity: 0, duration: 0.3, ease: "power1.in" }, 27.950);
+      tl.set("#crew", { visibility: "hidden" }, 28.250);
       tl.set("#ev", { opacity: 0, y: 14 }, 0);
-      tl.to("#ev", { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 35.367);
+      tl.to("#ev", { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 28.500);
       tl.set("#ei0", { opacity: 0, y: 12 }, 0);
-      tl.to("#ei0", { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 35.617);
+      tl.to("#ei0", { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 29.900);
       tl.set("#ei1", { opacity: 0, y: 12 }, 0);
-      tl.to("#ei1", { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 36.167);
+      tl.to("#ei1", { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 30.700);
       tl.set("#ei2", { opacity: 0, y: 12 }, 0);
-      tl.to("#ei2", { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 36.717);
+      tl.to("#ei2", { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 31.900);
       tl.set("#ei3", { opacity: 0, y: 12 }, 0);
-      tl.to("#ei3", { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 37.267);
-      tl.to("#ev", { opacity: 0, duration: 0.3, ease: "power1.in" }, 38.317);
-      tl.set("#ev", { visibility: "hidden" }, 38.617);
+      tl.to("#ei3", { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 33.500);
+      tl.to("#ev", { opacity: 0, duration: 0.3, ease: "power1.in" }, 35.650);
+      tl.set("#ev", { visibility: "hidden" }, 35.950);
       tl.set("#endc", { opacity: 0 }, 0);
-      tl.to("#endc", { opacity: 1, duration: 0.45, ease: "power1.out" }, 38.167);
+      tl.to("#endc", { opacity: 1, duration: 0.45, ease: "power1.out" }, 35.500);
       tl.set("#elogo", { opacity: 0, y: 20 }, 0);
-      tl.to("#elogo", { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 38.417);
+      tl.to("#elogo", { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 35.750);
       tl.set("#et1", { opacity: 0, y: 14 }, 0);
-      tl.to("#et1", { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 38.717);
+      tl.to("#et1", { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 36.050);
       tl.set("#et2", { opacity: 0, y: 14 }, 0);
-      tl.to("#et2", { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 38.967);
+      tl.to("#et2", { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 36.300);
       tl.set("#et3", { opacity: 0, y: 14 }, 0);
-      tl.to("#et3", { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 39.217);
+      tl.to("#et3", { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 36.550);
       tl.set("#et4", { opacity: 0, y: 14 }, 0);
-      tl.to("#et4", { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 39.467);
-      tl.set({}, {}, 42.767);
+      tl.to("#et4", { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 36.800);
+      tl.set({}, {}, 41.000);
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>

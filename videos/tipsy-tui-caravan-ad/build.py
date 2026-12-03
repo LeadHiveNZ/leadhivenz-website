@@ -5,7 +5,7 @@ import json, html
 cut = json.load(open("cutmap.json")); F = 30
 W, H = 1080, 1920
 CUT_END = cut["total_frames"] / F
-END = 4.5
+END = 5.4                      # end card holds while the voiceover's last line plays (VO ends 39.8s)
 TOTAL = round(CUT_END + END, 3)
 GREEN, TEAL, AMBER, CREAM = "#173a2e", "#1a8f8a", "#f5b83d", "#fff7e6"
 S = {s["name"]: (s["out_frame"] / F, (s["out_frame"] + s["frames"]) / F) for s in cut["shots"]}
@@ -21,30 +21,30 @@ def box(bid, inner, a, b, cls=""):
     over.append(f'<div class="hl {cls}" id="{bid}"><div class="hbox">{inner}</div></div>'); fin(f"#{bid}", a)
     if b: fout(f"#{bid}", b)
 
+# All timings below follow the voiceover (Rockley Rd 3.m4a, laid from 0.0s untouched): word times from its transcript.
 # 1 opening title over the finished bar
 over.append('<div class="title" id="ttl"><div class="big">THE TIPSY TUI</div><div class="pill">Christchurch\'s mobile caravan bar</div></div>')
-fin("#ttl", 0.15, 24, 0.6); fout("#ttl", S["H3"][0] + 0.05)
-box("hk", 'Bringing the pub <em>to you</em> 🍻', S["H3"][0] + 0.1, S["H3"][1] - 0.05)
+fin("#ttl", 0.15, 24, 0.6); fout("#ttl", 4.45)
+box("hk", 'Bringing the pub <em>to you</em> 🍻', 4.5, 6.35)                    # "We bring the pub to you" 4.7
 # 2 the build story
-box("st1", 'It didn\'t start like <em>this…</em>', S["B1"][0] + 0.1, S["B2"][1] - 0.05)
-box("st2", 'Stripped back &amp; <em>re-framed</em>', S["B3"][0] + 0.1, S["B4"][1] - 0.05)
-box("st3", 'Re-clad &amp; <em>re-painted</em>', S["B5"][0] + 0.1, S["B7"][1] - 0.05)
-box("st4", '<em>Built from scratch</em> 🔨', S["B8"][0] + 0.1, S["B8"][1] - 0.05)
-# 3 fit-out checklist (ticks land on the shot that shows each item)
-items = [("Timber bar top", "F1"), ("Beer on tap", "F2"), ("Kegs &amp; gas", "F5"), ("Chilled fridges", "F6"), ("Slatted timber walls", "F7")]
+box("st1", 'It didn\'t start like <em>this…</em>', 6.7, 9.6)                 # "But it didn't start like this" 6.8
+box("st2", 'Stripped back &amp; <em>re-framed</em>', 9.75, 12.1)              # "stripped it right back, reframed it" 9.9
+box("st3", 'Re-clad &amp; <em>re-painted</em>', 12.15, 14.35)                 # "recladded it and painted it" 12.2
+box("st4", '<em>Built from scratch</em> 🔨', 14.4, 16.05)                      # 14.5
+# 3 fit-out checklist, each tick on the word
+items = [("Timber bar top", 17.6), ("Beer on tap", 18.9), ("Chilled fridges", 20.0), ("…and the lot!", 21.0)]
 over.append('<div class="fit" id="fit"><div class="fhead">THE FIT-OUT</div>' + "".join(f'<div class="fi" id="fi{k}"><b>✓</b> {t}</div>' for k, (t, _) in enumerate(items)) + '</div>')
-fin("#fit", S["F1"][0] + 0.05, 14, 0.35)
-for k, (_, sh) in enumerate(items): fin(f"#fi{k}", S[sh][0] + (0.12 if k else 0.18), 10, 0.3)
-fout("#fit", S["F8"][1] - 0.02)
+fin("#fit", 16.1, 14, 0.35)                                                    # "Then we fitted it out" 16.1
+for k, (_, t0) in enumerate(items): fin(f"#fi{k}", t0, 10, 0.3)
+fout("#fit", 21.68)                                                            # neon switches on at 21.7
 # 4 open for business
-box("op1", 'Tap beer · wine · <em>cocktails</em>', S["O1"][0] + 0.1, S["O1"][1] - 0.05)
+box("op1", 'Tap beer · wine · <em>cocktails</em>', 23.1, 25.85)               # 23.2
 over.append('<div class="hl crew" id="crew"><div class="hbox">We\'re <em>Kieran &amp; Joe</em> 👋</div><div class="sub">The crew behind The Tipsy Tui</div></div>')
-fin("#crew", S["O2"][0] + 0.15); fout("#crew", S["O2"][1] - 0.05)
-ev = ["💍 Weddings", "🏢 Corporate events", "🍻 Stag &amp; hen dos", "🎉 Birthdays &amp; parties"]
-over.append('<div class="ev" id="ev"><div class="ehead">BOOK US FOR</div>' + "".join(f'<div class="ei" id="ei{k}">{t}</div>' for k, t in enumerate(ev)) + '</div>')
-a0 = S["O4"][0]
-fin("#ev", a0 + 0.1, 14, 0.35)
-for k in range(len(ev)): fin(f"#ei{k}", a0 + 0.35 + k * 0.55, 12, 0.32)
+fin("#crew", 26.25); fout("#crew", 28.25)                                      # "We're Kieran and Joe" 26.4
+ev = [("💍 Weddings", 29.9), ("🏢 Corporate events", 30.7), ("🍻 Stag &amp; hen dos", 31.9), ("🎉 Birthdays &amp; parties", 33.5)]
+over.append('<div class="ev" id="ev"><div class="ehead">BOOK US FOR</div>' + "".join(f'<div class="ei" id="ei{k}">{t}</div>' for k, (t, _) in enumerate(ev)) + '</div>')
+fin("#ev", 28.5, 14, 0.35)                                                     # "taking bookings for" 28.6
+for k, (_, t0) in enumerate(ev): fin(f"#ei{k}", t0, 12, 0.32)
 fout("#ev", CUT_END + 0.35)
 # 5 end card
 over.append(f'''<div class="endc" id="endc">

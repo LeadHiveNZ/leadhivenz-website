@@ -1,0 +1,4 @@
+Music version mix (VO at original level; bed under it):
+[vo] = voiceover m4a, untouched level, mono -> both channels
+[bed] = bed.wav -> highpass 70 Hz, -3 dB at 2.5 kHz (leaves room for the voice), sidechain-ducked by the voice (thr 0.05, ratio 3, 25/350 ms)
+mix -> peak limiter at -1 dBFS (only catches the few already-clipped peaks in the recording)
