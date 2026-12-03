@@ -21,10 +21,13 @@ def local_scores(y16):
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "yuv420p10le", "-s", f"{W}x{H}", "-r", str(F), "-i", "-",
                         "-c:v", "ffv1", "-level", "3", "-slices", "16", "-color_primaries", "bt2020", "-color_trc", "arib-std-b67", "-colorspace", "bt2020nc", "-color_range", "tv", out], stdin=subprocess.PIPE)
 total = 0; log = []
-for name, a, b in E["SHOTS"]:
+for shot in E["SHOTS"]:
+    name, a, b = shot[:3]; ssrc = shot[3] if len(shot) > 3 else src
     n = int(round((b - a) * F))
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-i", src, "-frames:v", str(n), "-fps_mode", "passthrough",
-                          "-f", "rawvideo", "-pix_fmt", "yuv420p10le", "-"], capture_output=True).stdout
+    # extra clips: phone rotation is applied on decode; the 4K clip is scaled to 1080x1920 (no colour change)
+    vf = ["-vf", "scale=1080:1920:flags=lanczos"] if ssrc != src else []
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-i", ssrc, "-frames:v", str(n), "-fps_mode", "passthrough"] + vf +
+                          ["-f", "rawvideo", "-pix_fmt", "yuv420p10le", "-"], capture_output=True).stdout
     frames = [np.frombuffer(raw[i * fs:(i + 1) * fs], np.uint16).copy() for i in range(len(raw) // fs)]
     assert len(frames) == n, (name, len(frames), n)
     sc = [local_scores(f[:ys].reshape(H, W) * 64) for f in frames]   # 10-bit -> 16-bit scale the detector expects
