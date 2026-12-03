@@ -226,3 +226,27 @@ rebuilt as Click-to-Messenger (see "Live 30 Nov 2026").
 
 Do not rebuild: Traffic-objective campaigns, Workshop Recording, Content Hive (Melbourne), Tradie
 Website AU, HostFix Waitlist Ad 5, sparky raw cut, workshop stills and retargeting.
+
+## Audit 3 Dec 2026 (30 Nov – 3 Dec, account 980467938118272)
+
+Spend $252 in 4 days (run rate $70/day). Meta's numbers checked against the area-check emails and
+the HostFix database (`leads`, `tradie_leads`, `tradie_signups` in Lovable project a885afbb…).
+
+| Ad set | Spend | Meta leads | Real | Verdict |
+|---|---|---|---|---|
+| LeadHive handyman, landing page | $39.12 | 8 | 8 area checks (1 junk), $4.89 each | Winner (LP converts 22%) |
+| LeadHive sparky, landing page | $38.70 | 1 | 1 ("Somewhere else") | Losing: link CTR 1.3% vs 2.5%, LP converts 7% |
+| HostFix tradies, landing page | $64.86 | 9 | 15 hand-ups (10 tagged `ad4-tradies`), 9 agreements signed | Winner; supply now ahead of owners |
+| HostFix owners, landing page (7 ads) | $72.61 | 5 | 2 owner enquiries, **neither tagged to an ad** | Problem |
+| The Tipsy Tui, Messenger | $32.05 | 2 chats | not checked (inbox not connected) | Watch ($16/chat vs $9.20 before) |
+
+Tracking flaw: every HostFix form fires the same pixel event `Lead` (owner form in
+`HostFixLanding.tsx`, tradie forms in `HostFixTradies.tsx` and `HostFixTradieJoin.tsx`), so Meta credits
+tradie sign-ups to the owner ads and the owner ad set optimises toward tradies. Fix: owner form keeps
+`Lead`, tradie forms fire a different event, tradie ad set re-pointed to it.
+
+Clash: the handyman ad set targets the West Coast region while Ian Sands' West Coast campaign
+(24590703010) waits on his confirmation; Property Care Ltd checked West Coast on 3 Dec.
+
+The "Sign-up is open" owner ad links to app.hostfix.co.nz/sign-up, which is not in Lovable; owner sign-ups
+there were not checked.
