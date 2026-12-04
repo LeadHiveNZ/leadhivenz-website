@@ -302,7 +302,7 @@ test("with one area live and another not open yet, she keeps her card and sets u
   // Nina signs in again on a new phone, with a code to her mobile this time.
   await open(page, "/sign-in");
   await page.getByLabel("Email or mobile number").fill(NINA.phone);
-  await page.getByRole("button", { name: "Send me a code" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL(/sign-in\/code/);
   await ready(page);
   await page.getByLabel("Six-digit code").fill((await page.locator("[data-demo-code]").innerText()).trim());

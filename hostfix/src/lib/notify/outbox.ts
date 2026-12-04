@@ -181,18 +181,48 @@ export type FlushDeps = {
   sendPush?: PushSender | null;
 };
 
-function emailHtml(body: string): string {
-  const escaped = body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const linked = escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1">$1</a>');
-  return `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.5;color:${brand.colours.ink}">${linked
+/**
+ * A paragraph that is only `[Words](https://...)` is drawn as a button (DECISIONS.md, 2026-11-30, third entry:
+ * people see a button with words on it, never a web address, because Outlook rewrites addresses it can see).
+ * Used by the sign-in email's tap-to-sign-in link.
+ */
+const BUTTON = /^\[([^\]\n]{1,40})\]\((https:\/\/[^\s)]+)\)$/;
+
+export function emailHtml(body: string): string {
+  const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.5;color:${brand.colours.ink}">${body
     .split(/\n{2,}/)
-    .map((paragraph) => `<p style="margin:0 0 14px">${paragraph.replace(/\n/g, "<br>")}</p>`)
+    .map((paragraph) => {
+      const button = BUTTON.exec(paragraph.trim());
+      if (button) {
+        // A table, because that is the only button every mail program (old Outlook included) draws properly.
+        return (
+          `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 18px"><tr>` +
+          `<td align="center" bgcolor="${brand.colours.brand}" style="border-radius:999px;background:${brand.colours.brand}">` +
+          `<a href="${escape(button[2]!)}" target="_blank" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:999px">${escape(button[1]!)}</a>` +
+          `</td></tr></table>`
+        );
+      }
+      const linked = escape(paragraph).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1">$1</a>');
+      return `<p style="margin:0 0 14px">${linked.replace(/\n/g, "<br>")}</p>`;
+    })
     .join("")}</div>`;
+}
+
+/** The plain-text copy: a button paragraph becomes "Words: address", for the rare mail program with no HTML. */
+export function emailText(body: string): string {
+  return body
+    .split(/\n{2,}/)
+    .map((paragraph) => {
+      const button = BUTTON.exec(paragraph.trim());
+      return button ? `${button[1]}:\n${button[2]}` : paragraph;
+    })
+    .join("\n\n");
 }
 
 /** Hides the secret part of one-tap links once a message has gone, so the log cannot be used to open them. */
 export function redactLinks(body: string): string {
-  return body.replace(/(\/(?:o|j|q)\/)[A-Za-z0-9._-]+/g, "$1...");
+  return body.replace(/(\/(?:o|j|q|s)\/)[A-Za-z0-9._-]+/g, "$1...");
 }
 
 /**
@@ -277,7 +307,7 @@ export async function flushOutbox(db: Db, deps: FlushDeps = {}): Promise<{ sent:
                 {
                   to: [message.recipient],
                   subject: message.subject ?? brand.name,
-                  text: message.body,
+                  text: emailText(message.body),
                   html: emailHtml(message.body),
                   idempotencyKey: `hostfix-${message.id}`,
                 },

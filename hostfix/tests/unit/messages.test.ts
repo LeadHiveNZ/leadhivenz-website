@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isGsm7, smsParts } from "@/lib/notify/gsm";
-import { clip, STOP_LINE, texts } from "@/lib/notify/messages";
-import { redactLinks } from "@/lib/notify/outbox";
+import { clip, emails, STOP_LINE, texts } from "@/lib/notify/messages";
+import { emailHtml, emailText, redactLinks } from "@/lib/notify/outbox";
 
 // Long but realistic values (DECISIONS.md, 2026-11-20, third entry): the real links' length, the longest menu
 // names, a long property name and business name, a four-figure amount and the longest window wording.
@@ -148,5 +148,21 @@ describe("helpers", () => {
     expect(redactLinks("See https://hostfix.co.nz/j/1042.k3Xb9aQ2 and https://hostfix.co.nz/app")).toBe(
       "See https://hostfix.co.nz/j/... and https://hostfix.co.nz/app",
     );
+  });
+
+  it("puts the sign-in link behind a button, never a web address someone can see (DECISIONS.md, 2026-12-04)", () => {
+    const link = "https://app.hostfix.co.nz/s/Abc23Def45Ghi67Jkm89Npq2";
+    const mail = emails.signInCode("482913", link);
+    expect(mail.subject).toBe("482913 is your HostFix sign-in code");
+    expect(mail.body).toContain("482913");
+    const html = emailHtml(mail.body);
+    expect(html).toContain(`<a href="${link}"`);
+    expect(html).toContain(">Sign in to HostFix</a>");
+    expect(html).not.toContain(`>${link}<`);
+    expect(html).not.toContain("[Sign in");
+    expect(emailText(mail.body)).toContain(`Sign in to HostFix:\n${link}`);
+    expect(redactLinks(mail.body)).not.toContain("Abc23Def45");
+    // Without a link (a code by text, or an old caller) the email is the code alone.
+    expect(emails.signInCode("482913").body).not.toContain("[");
   });
 });

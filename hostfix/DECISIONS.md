@@ -50,6 +50,26 @@ owner is not charged for one, and there is less to refund or dispute.
 
 ---
 
+## 2026-12-04 — Tap to sign in: the sign-in email carries a button as well as the code
+
+An owner (4 Dec 2026) went to fill in her property details from an email, was asked to sign in, and got a code by
+email: "that throws me out of the original email". Joe's decision: owners tap to sign in.
+
+- **The sign-in email has a "Sign in to HostFix" button** (`emails.signInCode`, drawn as a button by `emailHtml` in
+  `src/lib/notify/outbox.ts`, so no web address is shown). It opens `/s/<link>` (`src/app/s/[token]/page.tsx`).
+- **It works in any browser**, including the one inside an email app that never saw the sign-in page: where the
+  person was going (and a new owner's sign-up details) is saved with the link (`sign_in_codes.link_next`), not in a
+  cookie. After signing in they land on the page they were trying to reach.
+- **Opening the link signs nobody in. The page has one "Sign me in" button.** Outlook's Safe Links and work virus
+  checkers open every link in an email first; if opening signed in, that would use the one-time link up before the
+  owner tapped it. One extra tap is the price of it always working.
+- **The code stays**, in the email and its subject, for signing in on a different phone or computer. The link and the
+  code are one sign-in (`src/lib/auth/codes.ts`): either one uses up both, both last 10 minutes, a newer email or five
+  wrong codes stop both. Only a fingerprint of the link is stored.
+- Email only. A code sent by text has no link (texts are not switched on yet).
+
+---
+
 ## 2026-12-03 — One final agreement, a NZ$1,000 guarantee, and "target" for 24 hours
 
 Joe's decisions on 3 December 2026, after both of us read the Consumer Guarantees Act 1993 and the Fair Trading Act
