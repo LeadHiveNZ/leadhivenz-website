@@ -17,6 +17,7 @@ import { getJobForStaff, getJobForTradie, getOffer } from "@/lib/jobs/store";
 import type { Job, Offer } from "@/lib/jobs/types";
 import { completeJob, markArrived, markEnRoute, reportHazard, reportNoAccess, submitQuote } from "@/lib/jobs/work";
 import { addParts, attachReceipt, PART_ROWS } from "@/lib/jobs/parts";
+import { recordCallTried } from "@/lib/jobs/no-access";
 import { addCertificates } from "@/lib/jobs/certificates";
 import { getMarket } from "@/lib/markets/store";
 import { now } from "@/lib/clock";
@@ -271,6 +272,21 @@ export async function noAccess(_previous: FormState, formData: FormData): Promis
   if (!result.ok) return problem(formData, result.message);
   await settleNow(db, who.job.id);
   redirect(`${who.back}?done=1`);
+}
+
+/**
+ * The tradie tapped a call button in the "could not get in" box (DECISIONS.md, 2026-12-04). The phone makes the call;
+ * this only writes it to the job's history. Never refuses loudly: a lost record must not stop the call.
+ */
+export async function callTried(formData: FormData): Promise<{ ok: boolean }> {
+  const to = text(formData, "to");
+  if (to !== "contact" && to !== "reporter" && to !== "owner") return { ok: false };
+  const db = await getDb();
+  const who = await whoAndJob(db, formData);
+  if (!who) return { ok: false };
+  const result = await recordCallTried(db, who.job.id, who.tradieId, to);
+  if (result.ok) revalidatePath(who.back);
+  return { ok: result.ok };
 }
 
 // ---------------------------------------------------------------------------

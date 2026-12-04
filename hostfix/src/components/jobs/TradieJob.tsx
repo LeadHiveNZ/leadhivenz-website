@@ -16,13 +16,14 @@ import type { JobView } from "@/lib/jobs/view";
 import { formatMoney } from "@/lib/money";
 import { displayPhone } from "@/lib/phone";
 import { addressLine } from "@/lib/properties/service";
-import { formatDate, formatDateTime } from "@/lib/time";
+import { formatClock, formatDate, formatDateTime } from "@/lib/time";
 import { feeWords, payTiming, tierLineWords } from "@/lib/markets/display";
 import { brand } from "@config/brand";
 import { FAR_METRES } from "@/lib/jobs/arrival";
 import { flagWords, type CheckFlag } from "@/lib/jobs/checks";
 import { BeforeAfter, CostLines, Deadline, History, JobStatus, Panel, PhotoGrid } from "./JobParts";
-import { ArrivedButton, LocatedButton } from "./TradieClient";
+import { ArrivedButton, CallButton, LocatedButton } from "./TradieClient";
+import { noAccessBlock, whoToCall } from "@/lib/jobs/no-access";
 import { TradieCertificates } from "./Certificates";
 import { urgencyName } from "@/lib/jobs/pricing";
 
@@ -99,6 +100,10 @@ export function TradieJob({ view, now, code, flash = {}, propertyPhotos, priceLi
   const paid = payoutLine(view);
   const open = job.status === "accepted" || job.status === "on_site" || job.status === "awaiting_approval";
   const receiptsMissing = view.parts.some((part) => part.status === "active" && part.receiptStatus === "needed");
+  // "Could not get in": call first, and wait ten minutes (DECISIONS.md, 2026-12-04). The server checks the same rule.
+  const callable = whoToCall(property, view.owner, job);
+  const myCalls = view.callsTried;
+  const noAccessBlocked = noAccessBlock({ arrivedAt: job.arrivedAt, at: now, calls: myCalls.length, callable: callable.length, timeZone: market.timezone });
 
   return (
     <div className="space-y-5">
@@ -279,13 +284,36 @@ export function TradieJob({ view, now, code, flash = {}, propertyPhotos, priceLi
 
       {(job.status === "on_site" || job.status === "awaiting_approval") && (
         <Reveal label="Could not get in?" tone="alert">
-          <ActionForm action={noAccess} className="space-y-4">
-            {which}
-            <Area label="What happened?" name="noAccessNote" rows={3} required maxLength={1000} placeholder="Lockbox code did not work and nobody answered the door." />
-            <PhotoUploader kind="completion" name="noAccessUploadIds" label="A photo showing you were at the property" offer={code} max={3} camera stamp />
-            <p className="text-sm text-muted">Try calling the contact below first. If you still cannot get in, you are paid the call-out and the owner is charged it.</p>
-            <LocatedButton label="I could not get in" busyLabel="Sending..." variant="danger" />
-          </ActionForm>
+          <div className="space-y-4">
+            {callable.length > 0 ? (
+              <div className="space-y-2">
+                <p className="font-semibold text-ink">Call first. Most wrong codes are sorted in one call.</p>
+                {callable.map((person) => (
+                  <CallButton key={person.to} to={person.to} phone={person.phone} code={code} jobId={job.id} label={`${person.role}: ${person.name}, ${displayPhone(person.phone)}`} />
+                ))}
+                {myCalls.length > 0 && (
+                  <p className="text-sm text-muted">
+                    Calls recorded: {myCalls.map((call) => formatClock(call.at, market.timezone)).join(", ")}. The owner sees these.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-muted">There is no number on file for this property. Knock, check the access notes, and wait a few minutes.</p>
+            )}
+            {noAccessBlocked ? (
+              <Notice tone="info" title="Not yet">
+                {noAccessBlocked} If you still cannot get in after that, you are paid the call-out and the owner is charged it.
+              </Notice>
+            ) : (
+              <ActionForm action={noAccess} className="space-y-4">
+                {which}
+                <Area label="What happened?" name="noAccessNote" rows={3} required maxLength={1000} placeholder="Lockbox code did not work. Called the manager and the owner, no answer." />
+                <PhotoUploader kind="completion" name="noAccessUploadIds" label="A photo showing you were at the property" offer={code} max={3} camera stamp />
+                <p className="text-sm text-muted">You are paid the call-out and the owner is charged it.</p>
+                <LocatedButton label="I could not get in" busyLabel="Sending..." variant="danger" />
+              </ActionForm>
+            )}
+          </div>
         </Reveal>
       )}
 

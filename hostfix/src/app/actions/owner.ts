@@ -173,11 +173,25 @@ export async function saveProperty(_previous: FormState, formData: FormData): Pr
     if (cents === null) errors.spendLimit = "Enter an amount, for example 400.";
     else spendLimitCents = cents;
   } else spendLimitCents = null;
-  if (Object.keys(errors).length > 0) return problem(formData, "Please check the highlighted fields.", errors);
-
   const db = await getDb();
   const before = await getProperty(db, viewer.ownerId, propertyId);
-  const saved = await updateProperty(db, viewer.ownerId, propertyId, { ...fields, guestAutoDispatch: ticked(formData, "guestAutoDispatch"), spendLimitCents });
+  // Who to call if a tradie cannot get in (DECISIONS.md, 2026-12-04). A number with no name, or a name with no number,
+  // is fine: the tradie sees what there is. A number that is not a real one comes back as words.
+  const siteContactName = text(formData, "siteContactName");
+  const typedPhone = text(formData, "siteContactPhone");
+  let siteContactPhone = "";
+  if ([...siteContactName].length > 80) errors.siteContactName = "Keep the name to 80 letters or fewer.";
+  if (typedPhone !== "") {
+    const market = before ? await getMarket(db, before.market) : null;
+    const phone = normalisePhone(typedPhone, market?.country === "AU" ? "AU" : "NZ");
+    if (!phone) errors.siteContactPhone = "Enter a mobile or landline, for example 021 123 4567.";
+    else siteContactPhone = phone.e164;
+  }
+  if (Object.keys(errors).length > 0) return problem(formData, "Please check the highlighted fields.", errors);
+
+  const saved = await updateProperty(db, viewer.ownerId, propertyId, {
+    ...fields, guestAutoDispatch: ticked(formData, "guestAutoDispatch"), spendLimitCents, siteContactName, siteContactPhone,
+  });
   if (!saved || !before) return problem(formData, "We could not find that property.");
   // A new address clears the old pin (updateProperty): look the new one up, for the owner to check.
   const moved = before.addressLine1 !== saved.addressLine1 || before.suburb !== saved.suburb || before.postcode !== saved.postcode;

@@ -16,6 +16,7 @@ import { listParts, type JobPart } from "./parts";
 import { liveHold } from "@/lib/billing/card-holds";
 import { getBilling } from "@/lib/owners/service";
 import { depositNeeded } from "./work";
+import { callsTried, type CallTried } from "./no-access";
 import type { Job, JobLine, Quote, StatusTone } from "./types";
 
 /**
@@ -89,6 +90,8 @@ export type JobView = {
    * Big work waiting on its 50% deposit (DECISIONS.md, 2026-11-23, second entry): how much, how it is being paid, and
    * (for the owner) whether a bank account is saved. Null when no quote waiting needs one.
    */
+  /** Calls the tradie tapped from the "could not get in" box (DECISIONS.md, 2026-12-04), oldest first. */
+  callsTried: CallTried[];
   deposit: {
     quoteId: string; amountCents: number; status: "to_pay" | "charging" | "processing" | "failed"; method: "bank" | "card" | null;
     lastError: string | null; bankSaved: boolean; bankLabel: string | null;
@@ -165,6 +168,11 @@ function describe(row: AuditRow, audience: Audience, job: Job, market: Market): 
         audience === "tradie" ? "You accepted the job" : `${str(d.tradie) || "A tradie"} accepted`, "active",
         audience === "staff" ? `By ${str(d.via)}${d.late ? ", after their 15 minutes" : ""}.${when ? ` ${when}` : ""}` : when,
       );
+    }
+    case "job.call_tried": {
+      const who = d.to === "owner" ? (audience === "owner" ? "you" : `the owner${str(d.name) ? `, ${str(d.name)}` : ""}`) : str(d.name) || "the on-site contact";
+      const title = audience === "tradie" ? `You called ${who}` : `${audience === "owner" ? "The tradie" : "Tradie"} tried calling ${who}`;
+      return entry(title, "alert", audience === "staff" && str(d.phone) ? str(d.phone) : audience === "owner" ? "From the property, about getting in." : null);
     }
     case "job.en_route":
       return entry(audience === "tradie" ? "You set off" : "Tradie on the way", "active");
@@ -323,6 +331,7 @@ export async function loadJobView(db: Db, job: Job, audience: Audience): Promise
     laterTime: audience === "tradie" ? null : await waitingLaterTime(db, job.id),
     parts: (await listParts(db, job.id)).map((part) => (audience === "owner" ? { ...part, receiptUploadId: null, receiptTotalCents: null, amountCents: 0, tradieCents: 0 } : part)),
     receipts: audience === "staff" ? uploads.filter((upload) => upload.kind === "receipt") : [],
+    callsTried: await callsTried(db, job.id),
     deposit: await depositView(db, job, quotes, audience, context.market),
   };
 }
