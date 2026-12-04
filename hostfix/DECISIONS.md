@@ -26,6 +26,30 @@ alone, so the details on the sheet (toby, power board, contacts) never reached t
 
 ---
 
+## 2026-12-04 — "Could not get in": call first, then 10 minutes
+
+Joe, 4 December 2026: owners will not always change a lockbox code, and will forget, above all with 10 or more
+properties. A call from the door fixes most of these, so the tradie is not paid a call-out for a two-minute fix, the
+owner is not charged for one, and there is less to refund or dispute.
+
+- **Who to call, per property.** The property page has "If the tradie can't get in, who should they call?": a name and
+  a phone (a manager, cleaner or key holder). Optional; empty means the owner. Same privacy as the owner's number:
+  shown only to the tradie who has a job there, while it is under way (`properties.site_contact_name`,
+  `site_contact_phone`; migration `20261214000000_site_contact.sql`).
+- **Call buttons in the "Could not get in?" box**, in order: the on-site contact, whoever reported the job from the
+  property (cleaner, co-host or guest) when it was not the owner, then the owner (`whoToCall` in
+  `src/lib/jobs/no-access.ts`). The tradie's own phone makes the call. Each tap writes `job.call_tried` to the job's
+  history, once a minute per person, which the owner, the admin job page, the dispute box and the evidence pack show.
+- **"I could not get in" opens only after 10 minutes on site and at least one call** (`NO_ACCESS_WAIT_MINUTES`,
+  `noAccessBlock`). With no number on file it is the wait alone. The server refuses it too (`reportNoAccess`).
+- **The money is unchanged**: the call-out is charged and the tradie paid their share (`noAccessLines`).
+- **No texts.** Nothing here sends a text or an alert: ClickSend is not live.
+- **Not done:** the agreements are not edited (2026-12-03, "change once"); the new wording is in
+  `docs/legal/final-agreements/FINAL-WORDING-DRAFT.md` ("Both agreements: could not get in"). The add-a-property form and the Admin paste do not
+  take a contact yet; it is set on each property's page.
+
+---
+
 ## 2026-12-03 — One final agreement, a NZ$1,000 guarantee, and "target" for 24 hours
 
 Joe's decisions on 3 December 2026, after both of us read the Consumer Guarantees Act 1993 and the Fair Trading Act

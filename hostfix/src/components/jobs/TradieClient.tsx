@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
-import { buttonClass, dangerButtonClass } from "../forms/styles";
+import { callTried } from "@/app/actions/tradie";
+import { buttonClass, dangerButtonClass, secondaryButtonClass } from "../forms/styles";
 import { Icon } from "../ui/Icon";
 
 /**
@@ -84,4 +86,28 @@ export function Countdown({ until, fallback, done }: { until: string; fallback: 
     return () => clearInterval(timer);
   }, [until]);
   return <span className="tabular">{text === null ? fallback : text === "" ? done : text}</span>;
+}
+
+/**
+ * A call button in the "could not get in" box (DECISIONS.md, 2026-12-04). The tap opens the phone's dialler as a
+ * normal link, and in the background writes "Tried calling ..." to the job's history, then refreshes the page so
+ * "I could not get in" can open once the wait is over.
+ */
+export function CallButton({ phone, label, to, code, jobId }: { phone: string; label: string; to: "contact" | "reporter" | "owner"; code?: string; jobId: string }) {
+  const router = useRouter();
+  return (
+    <a
+      href={`tel:${phone}`}
+      className={`${secondaryButtonClass} w-full justify-between`}
+      onClick={() => {
+        const form = new FormData();
+        form.set("to", to);
+        if (code) form.set("code", code);
+        else form.set("jobId", jobId);
+        void callTried(form).then(() => router.refresh(), () => undefined);
+      }}
+    >
+      <Icon name="phone" size={16} /> {label}
+    </a>
+  );
 }
