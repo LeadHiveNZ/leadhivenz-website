@@ -4,7 +4,7 @@ import { foldPlace, marketForSuburb } from "@/lib/markets/areas";
 import { getTier, listTiers } from "@/lib/markets/store";
 import type { PaymentsGateway } from "@/lib/payments/gateway";
 import { openPortfolio } from "./portfolio";
-import { createProperties, listProperties, PropertyError, type PropertyRowInput } from "./service";
+import { addAccessNotesForStaff, createProperties, listProperties, PropertyError, type Property, type PropertyRowInput } from "./service";
 
 /**
  * WHICH TOWN A PROPERTY IS SAVED IN (30 Nov 2026).
@@ -41,6 +41,10 @@ export type PlacedRows = {
   saved: number;
   /** Lines left out because the owner already has that address (only when `skipExisting` is on). */
   skipped: number;
+  /** Of those left out, how many had new access details added to the one already there (only with `notesActor`). */
+  notesAdded: number;
+  /** Of those left out, how many had new details that did not fit under the notes already there (over the limit). */
+  notesTooLong: number;
   byTown: { slug: string; name: string; count: number }[];
 };
 
@@ -55,23 +59,42 @@ const sameAddress = (row: { addressLine1: string; suburb: string }) => `${foldPl
  * suburb the owner already has, and repeats inside the list, so pasting the
  * same list twice adds nothing the second time.
  *
+ * With `notesActor` (staff loads, 4 Dec 2026), a line for an address the owner already has still brings its access
+ * details: they are added under the property's notes (`addAccessNotesForStaff`), written to the audit log under that
+ * actor. A manager who sends back the details sheet for places already on their account gets them in the app.
+ *
  * Each town is saved in one step. If a later town fails the earlier ones stay
  * saved, and the error says how many.
  */
 export async function saveRowsByTown(
   db: Db, ownerId: string,
-  input: { chosen: Market; wantedTierId: string; rows: PropertyRowInput[]; joinable: readonly Market[]; skipExisting?: boolean },
+  input: { chosen: Market; wantedTierId: string; rows: PropertyRowInput[]; joinable: readonly Market[]; skipExisting?: boolean; notesActor?: string },
   gatewayFor: (inner: Db, market: Market) => PaymentsGateway | null,
 ): Promise<PlacedRows> {
   let rows = input.rows;
   let skipped = 0;
+  let notesAdded = 0;
+  let notesTooLong = 0;
   if (input.skipExisting) {
-    const have = new Set((await listProperties(db, ownerId)).filter((property) => property.status !== "cancelled").map(sameAddress));
+    const existing = new Map<string, Property>();
+    for (const property of await listProperties(db, ownerId)) if (property.status !== "cancelled") existing.set(sameAddress(property), property);
+    const have = new Set(existing.keys());
     const fresh: PropertyRowInput[] = [];
     for (const row of rows) {
       const key = sameAddress(row);
-      if (have.has(key)) skipped += 1;
-      else {
+      if (have.has(key)) {
+        skipped += 1;
+        const property = existing.get(key);
+        if (input.notesActor && property && row.accessNotes?.trim()) {
+          const outcome = await addAccessNotesForStaff(db, property, row.accessNotes, input.notesActor);
+          if (outcome === "added") {
+            notesAdded += 1;
+            // A later line for the same address sees what this one added.
+            const updated = (await listProperties(db, ownerId)).find((candidate) => candidate.id === property.id);
+            if (updated) existing.set(key, updated);
+          } else if (outcome === "too_long") notesTooLong += 1;
+        }
+      } else {
         have.add(key);
         fresh.push(row);
       }
@@ -115,5 +138,5 @@ export async function saveRowsByTown(
     saved += group.rows.length;
     placed.push({ slug: group.town.slug, name: group.town.name, count: group.rows.length });
   }
-  return { saved, skipped, byTown: placed };
+  return { saved, skipped, notesAdded, notesTooLong, byTown: placed };
 }

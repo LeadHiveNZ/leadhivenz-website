@@ -112,6 +112,38 @@ describe("a list loaded in one go, by the owner or by staff for them", () => {
     expect([more.saved, more.skipped]).toEqual([1, 3]);
   });
 
+  it("staff pasting a details sheet for places already there adds the new access details under the notes, once", async () => {
+    const owner = await makeOwner(t.db);
+    const tier = (await listTiers(t.db, "queenstown")).find((candidate) => candidate.active && candidate.billingBasis === "per_property")!.id;
+    await createProperties(t.db, owner.ownerId, { market: "queenstown", tierId: tier, rows: [
+      { name: "Cartref", addressLine1: "95 Thompson Street", suburb: "Queenstown", postcode: "9300", accessNotes: "Up the ramp. Lockbox by the side door 0095" },
+      { name: "Twin B", addressLine1: "97B Thompson Street", suburb: "Queenstown", postcode: "9300", accessNotes: "" },
+    ] }, () => null);
+    const sheet = [
+      { name: "Cartref", addressLine1: "95 Thompson Street", suburb: "Queenstown", postcode: "9300", accessNotes: "Toby: by 93's letterbox | Power board: downstairs hallway" },
+      { name: "Twin B", addressLine1: "97B Thompson Street", suburb: "Queenstown", postcode: "9300", accessNotes: "Code: 0972" },
+      { name: "Twin C", addressLine1: "97C Thompson Street", suburb: "Queenstown", postcode: "9300", accessNotes: "Code: 0973" },
+    ];
+    const load = (actor?: string) => saveRowsByTown(t.db, owner.ownerId, { chosen: towns[0]!, wantedTierId: tier, joinable: towns, rows: sheet, skipExisting: true, notesActor: actor }, () => null);
+    const first = await load("staff:test");
+    expect([first.saved, first.skipped, first.notesAdded, first.notesTooLong]).toEqual([1, 2, 2, 0]);
+    const notes = async () => Object.fromEntries((await listProperties(t.db, owner.ownerId)).map((property) => [property.name, property.accessNotes]));
+    const cartref = "Up the ramp. Lockbox by the side door 0095\nToby: by 93's letterbox | Power board: downstairs hallway";
+    expect(await notes()).toEqual({ Cartref: cartref, "Twin B": "Code: 0972", "Twin C": "Code: 0973" });
+    // The same sheet again changes nothing.
+    const again = await load("staff:test");
+    expect([again.saved, again.skipped, again.notesAdded]).toEqual([0, 3, 0]);
+    expect((await notes()).Cartref).toBe(cartref);
+    // Without an actor (the owner's own "Add many at once") existing notes are never touched.
+    sheet[1]!.accessNotes = "Something new";
+    expect((await load(undefined)).notesAdded).toBe(0);
+    expect((await notes())["Twin B"]).toBe("Code: 0972");
+    // Details that would run past the limit are left out and counted.
+    sheet[1]!.accessNotes = "x".repeat(2995);
+    const long = await load("staff:test");
+    expect([long.notesAdded, long.notesTooLong]).toEqual([0, 1]);
+  });
+
   it("takes a manager's 63 addresses across both towns in one paste", async () => {
     const owner = await makeOwner(t.db);
     const tier = (await listTiers(t.db, "queenstown")).find((candidate) => candidate.active && candidate.billingBasis === "per_property")!.id;
