@@ -87,9 +87,10 @@ describe("trades", () => {
       heat_pump_tech: "Heat pump or air conditioning", locksmith: "Locksmith", other: "Something else",
       cleaner: "Cleaner", window_cleaner: "Window cleaner", gardener: "Gardener or landscaper", builder: "Builder (LBP)", painter: "Painter",
       roofer: "Roofing and gutters", pest_control: "Pest control", carpet_cleaner: "Carpet and upholstery cleaning", pool_spa: "Pool and spa",
-      drainage_septic: "Drainage and septic",
+      drainage_septic: "Drainage and septic", glazier: "Glazier",
     });
-    expect(trades).toHaveLength(18);
+    // Glazier added 3 Dec 2026 (DECISIONS.md, 2026-12-03, second entry).
+    expect(trades).toHaveLength(19);
     // Building work only goes to a tradie with an LBP number on file; no other trade asks for one.
     expect(trades.filter((trade) => trade.lbpRequired).map((trade) => trade.key)).toEqual(["builder"]);
   });
