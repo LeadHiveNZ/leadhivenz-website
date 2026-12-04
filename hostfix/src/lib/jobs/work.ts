@@ -23,6 +23,7 @@ import { noteQuoteRate } from "@/lib/tradies/quote-rate";
 import { formatMoney } from "@/lib/money";
 import { getQuote, insertLines, listLines, lockJob, recalcTotals, rowToQuote } from "./store";
 import type { Job, Quote } from "./types";
+import { callsTried, noAccessBlock, whoToCall } from "./no-access";
 
 /**
  * WHAT THE TRADIE DOES ON A JOB: on the way, arrived, quote for more work,
@@ -826,7 +827,10 @@ export async function completeJob(db: Db, jobId: string, tradieId: string, input
   });
 }
 
-/** The tradie got there and could not get in. The job's price is replaced by the call-out fee. */
+/**
+ * The tradie got there and could not get in. The job's price is replaced by the call-out fee. Only after they have
+ * been on site ten minutes and tried calling someone from the app (no-access.ts, DECISIONS.md, 2026-12-04).
+ */
 export async function reportNoAccess(db: Db, jobId: string, tradieId: string, input: CompleteInput): Promise<StepResult> {
   return db.tx(async (tx) => {
     const job = await theirs(tx, jobId, tradieId);
@@ -836,6 +840,12 @@ export async function reportNoAccess(db: Db, jobId: string, tradieId: string, in
     if (input.note.trim().length < 5) return { ok: false, message: "Say what happened: nobody home, wrong code, locked gate." };
     const context = await loadContext(tx, job);
     const at = now();
+    // Call first, and give it ten minutes (DECISIONS.md, 2026-12-04): most wrong codes are sorted with one phone call.
+    const blocked = noAccessBlock({
+      arrivedAt: job.arrivedAt, at, calls: (await callsTried(tx, jobId)).length,
+      callable: whoToCall(context.property, context.owner, job).length, timeZone: context.market.timezone,
+    });
+    if (blocked) return { ok: false, message: blocked };
     const active = (await listLines(tx, jobId)).filter((line) => line.status === "active");
     await tx.query("update public.quotes set status = 'withdrawn' where job_id = $1::uuid and status = 'pending'", [jobId]);
     await tx.query("update public.job_lines set status = 'void' where job_id = $1::uuid and status in ('active', 'pending')", [jobId]);

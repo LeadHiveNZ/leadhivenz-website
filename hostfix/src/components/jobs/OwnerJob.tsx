@@ -57,7 +57,11 @@ function explain(view: JobView): string {
     case "awaiting_approval":
       return "The tradie has found more to do and needs your answer before starting.";
     case "completed":
-      if (job.outcome === "no_access") return "The tradie could not get into the property, so only the call-out is charged.";
+      if (job.outcome === "no_access") {
+        // The calls they tried first (DECISIONS.md, 2026-12-04) are listed with their times in the history below.
+        const calls = view.callsTried.length;
+        return `The tradie could not get into the property${calls > 0 ? ` and tried calling ${calls === 1 ? "once" : `${calls} times`} (see the history below)` : ""}, so only the call-out is charged. Check the access notes for this property are right.`;
+      }
       if (job.outcome === "diagnosis_only") return "The tradie came and looked. The extra work did not go ahead, so only the call-out is charged.";
       return "Finished.";
     case "cancelled":
