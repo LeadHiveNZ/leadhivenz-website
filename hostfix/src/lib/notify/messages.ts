@@ -292,9 +292,16 @@ export const texts = {
 } as const;
 
 export const emails = {
-  signInCode: (code: string) => ({
+  /**
+   * With `link` (DECISIONS.md, 2026-12-04): a "Sign in to HostFix" button (drawn by `emailHtml`, so no web address is
+   * shown), with the code kept for signing in on a different device. The code stays in the subject so it can be
+   * read from a phone's lock screen.
+   */
+  signInCode: (code: string, link?: string | null) => ({
     subject: `${code} is your ${B} sign-in code`,
-    body: `Your ${B} sign-in code is ${code}.\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email. Do not share the code with anyone.`,
+    body: link
+      ? `Tap the button to sign in to ${B}. It takes you straight back to where you were.\n\n[Sign in to ${B}](${link})\n\nOn a different phone or computer? Type this code on the sign-in page instead: ${code}\n\nThe button and the code work once, for 10 minutes. If you did not ask to sign in, you can ignore this email. Do not share this email with anyone.`
+      : `Your ${B} sign-in code is ${code}.\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email. Do not share the code with anyone.`,
   }),
 
   /** `opensSoonIn`: the area's name while it is in pre-launch (DECISIONS.md, 2026-11-27, second entry), so nothing here promises a booking yet. */

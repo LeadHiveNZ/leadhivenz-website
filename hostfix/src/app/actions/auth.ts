@@ -3,7 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE } from "@/lib/auth/admin-session";
-import { checkCode, issueCode } from "@/lib/auth/codes";
+import { checkCode, issueCode, spendLink } from "@/lib/auth/codes";
 import { homeFor, safeNext, setSessionCookie } from "@/lib/auth/current";
 import { openPending, PENDING_COOKIE, PENDING_MINUTES, sealPending, type Pending } from "@/lib/auth/pending";
 import { createSession, deleteSession, SESSION_COOKIE } from "@/lib/auth/sessions";
@@ -27,7 +27,9 @@ import { ipKey } from "@/lib/request";
 /**
  * SIGNING IN. There are no passwords. You type your email or mobile, a
  * six-digit code is sent there, and typing it signs you in on this device for
- * 30 days.
+ * 30 days. An email also carries a tap-to-sign-in link (DECISIONS.md,
+ * 2026-12-04): tapping it signs you in wherever the email opens it, and lands
+ * you on the page you were trying to reach.
  */
 
 const NOT_READY = "Sign-in is not set up yet. Please try again later.";
@@ -49,12 +51,13 @@ async function setPending(secret: string, pending: Pending): Promise<void> {
 }
 
 /** Makes a code and sends it. Returns a message if it could not be sent. */
-async function sendCode(db: Db, secret: string, identifier: Identifier, rest: Omit<Pending, "identifier" | "expiresAt" | "demoCode">): Promise<string | null> {
-  const issued = await issueCode(db, secret, identifier);
+async function sendCode(db: Db, secret: string, identifier: Identifier, rest: Omit<Pending, "identifier" | "expiresAt" | "demoCode" | "demoLink">): Promise<string | null> {
+  // Texts carry the code only: a link in a text is not worth the length while texts are not switched on.
+  const issued = await issueCode(db, secret, identifier, identifier.kind === "email" ? { purpose: rest.purpose, next: rest.next, signUp: rest.signUp } : undefined);
   if (!issued.ok) return "We have sent several codes already. Please wait 15 minutes before asking for another.";
 
   if (identifier.kind === "email") {
-    const mail = emails.signInCode(issued.code);
+    const mail = emails.signInCode(issued.code, issued.linkToken ? `${baseUrl()}/s/${issued.linkToken}` : null);
     await enqueue(db, { channel: "email", to: identifier.value, template: "sign_in_code", subject: mail.subject, body: mail.body });
   } else {
     await enqueue(db, { channel: "sms", to: identifier.value, template: "sign_in_code", body: texts.signInCode(issued.code) });
@@ -68,7 +71,7 @@ async function sendCode(db: Db, secret: string, identifier: Identifier, rest: Om
     ...rest,
     identifier,
     expiresAt: Date.now() + PENDING_MINUTES * 60_000,
-    ...(demoModeAllowed() && !connected ? { demoCode: issued.code } : {}),
+    ...(demoModeAllowed() && !connected ? { demoCode: issued.code, ...(issued.linkToken ? { demoLink: `/s/${issued.linkToken}` } : {}) } : {}),
   });
   return null;
 }
@@ -152,7 +155,28 @@ export async function finishSignIn(_previous: FormState, formData: FormData): Pr
     if (result.reason === "too_many") return { message: "Too many wrong tries. Ask for a new code." };
     return { message: "That code has run out. Ask for a new one." };
   }
+  return completeSignIn(db, pending);
+}
 
+/** The second tap on a sign-in link's page (src/app/s/[token]/page.tsx). Uses the link up and signs in. */
+export async function finishSignInByLink(_previous: FormState, formData: FormData): Promise<FormState> {
+  const secret = appSecret();
+  if (!secret) return { message: NOT_READY };
+  if (await tooManyTries("signin-link", 30)) return { message: "Too many tries. Please wait 15 minutes and try again." };
+
+  const db = await getDb();
+  const result = await spendLink(db, secret, text(formData, "token"));
+  if (!result.ok) {
+    if (result.reason === "used") return { message: "This link has already been used, or a newer one was sent. Use the newest email, or sign in again." };
+    if (result.reason === "expired") return { message: "This link has run out. Links work for 10 minutes. Sign in again for a new one." };
+    return { message: "This link does not work. Sign in again for a new one." };
+  }
+  return completeSignIn(db, { ...result.link, identifier: result.identifier, expiresAt: 0 });
+}
+
+/** After a right code or a used link: makes a new owner's account if needed, signs in, and goes where they were headed. */
+async function completeSignIn(db: Db, pending: Pending): Promise<FormState> {
+  const cookieStore = await cookies();
   let user = await findUserByIdentifier(db, pending.identifier);
   let isNew = false;
   if (!user && pending.purpose === "owner_sign_up" && pending.signUp) {
