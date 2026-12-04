@@ -9,6 +9,23 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-04 — The admin paste adds new access details to properties already there
+
+Joe's decision on 4 December 2026. Managers are sent a property details spreadsheet (Quick and Full versions) to fill
+in, and staff paste its "For HostFix" tab into Admin > the owner's page > "Load a list of properties for them". Most
+of the people it went to already have some properties in the app, and the paste used to leave an existing address
+alone, so the details on the sheet (toby, power board, contacts) never reached the tradie.
+
+- A pasted line for an address the owner already has is still not added again. If it carries access details that are
+  not already in that property's notes, they are added underneath, never in place of what is there
+  (`addAccessNotesForStaff` in `src/lib/properties/service.ts`, `notesActor` in `saveRowsByTown`).
+- Pasting the same list again changes nothing. Details that would take the notes past 3,000 letters are left out and
+  the page says how many, to be added by hand.
+- Staff loads only. The owner's own "Add many at once" never changes an existing property.
+- Each addition is written to the audit log (`property.access_notes_added`) under the staff member.
+
+---
+
 ## 2026-12-03 — One final agreement, a NZ$1,000 guarantee, and "target" for 24 hours
 
 Joe's decisions on 3 December 2026, after both of us read the Consumer Guarantees Act 1993 and the Fair Trading Act

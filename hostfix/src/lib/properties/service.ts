@@ -244,6 +244,26 @@ export async function setPropertyAreaForStaff(db: Db, propertyId: string, area: 
   return rows[0] ? rowToProperty(rows[0]) : null;
 }
 
+/** The longest the access notes may be: the same limit as the owner's own form (src/app/actions/owner.ts). */
+export const ACCESS_NOTES_MAX = 3000;
+
+/**
+ * Staff add access details to a property the owner already has (4 Dec 2026): a manager sends back the property
+ * details sheet for places already on their account, and the paste on the admin owner page adds the new details
+ * under what is there, never in place of it. Details already in the notes are not added twice, so pasting the same
+ * list again changes nothing. Says what happened: added, already there (or nothing to add), or too long to fit.
+ */
+export async function addAccessNotesForStaff(db: Db, property: Property, notes: string, actor: string): Promise<"added" | "already_there" | "too_long"> {
+  const extra = notes.trim();
+  const fold = (value: string) => value.toLowerCase().replace(/\s+/g, " ").trim();
+  if (!extra || fold(property.accessNotes).includes(fold(extra))) return "already_there";
+  const combined = property.accessNotes.trim() ? `${property.accessNotes.trim()}\n${extra}` : extra;
+  if (combined.length > ACCESS_NOTES_MAX) return "too_long";
+  await db.query("update public.properties set access_notes = $3 where id = $1::uuid and owner_id = $2::uuid", [property.id, property.ownerId, combined]);
+  await audit(db, { actor, action: "property.access_notes_added", entity: "property", entityId: property.id, detail: { added_letters: extra.length } });
+  return "added";
+}
+
 export type PropertyPatch = Partial<Pick<PropertyInput, "name" | "addressLine1" | "addressLine2" | "suburb" | "postcode" | "accessNotes" | "hazards" | "area">> & {
   guestAutoDispatch?: boolean;
   spendLimitCents?: number | null;

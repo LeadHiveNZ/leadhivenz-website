@@ -482,7 +482,8 @@ export async function staffSetPropertyArea(_previous: FormState, formData: FormD
  * Staff load a list of properties into an owner's account (30 Nov 2026): a manager with 60 places sends their list
  * and the team pastes it in, rather than the manager setting up each one. The owner has made their own account first
  * (that is where they agree to the terms). Each line is saved in the town its suburb belongs to; an address the owner
- * already has is left out, so pasting a list twice adds nothing. Written to the audit log under the staff member.
+ * already has is left out, so pasting a list twice adds nothing; its access details, if new, are added under that
+ * property's notes (4 Dec 2026). Written to the audit log under the staff member.
  */
 export async function staffLoadProperties(_previous: FormState, formData: FormData): Promise<FormState> {
   const staff = await requireStaff();
@@ -502,7 +503,7 @@ export async function staffLoadProperties(_previous: FormState, formData: FormDa
   let result;
   try {
     result = await saveRowsByTown(db, owner.id, {
-      chosen, wantedTierId: tier, joinable, skipExisting: true,
+      chosen, wantedTierId: tier, joinable, skipExisting: true, notesActor: staff.actor,
       rows: good.map((row) => ({ name: row.name, addressLine1: row.addressLine1, suburb: row.suburb, postcode: row.postcode, accessNotes: row.accessNotes })),
     }, (inner, town) => paymentsFor(inner, town.country));
   } catch (error) {
@@ -511,12 +512,12 @@ export async function staffLoadProperties(_previous: FormState, formData: FormDa
   }
   await audit(db, {
     actor: staff.actor, action: "properties.loaded_for_owner", entity: "owner", entityId: owner.id,
-    detail: { saved: result.saved, already_there: result.skipped, towns: Object.fromEntries(result.byTown.map((town) => [town.slug, town.count])) },
+    detail: { saved: result.saved, already_there: result.skipped, notes_added: result.notesAdded, notes_too_long: result.notesTooLong, towns: Object.fromEntries(result.byTown.map((town) => [town.slug, town.count])) },
   });
   // Each address is looked up for its map pin. A big paste is finished off by the timer, a few at a time.
   await fillMissingPins(db, geocoder(), 25);
   revalidatePath(`/admin/owners/${owner.id}`);
-  redirect(`/admin/owners/${owner.id}?loaded=${result.saved}&there=${result.skipped}`);
+  redirect(`/admin/owners/${owner.id}?loaded=${result.saved}&there=${result.skipped}&notes=${result.notesAdded}&long=${result.notesTooLong}`);
 }
 
 /** Staff add a tradie's public liability certificate for them, for example one they emailed in. */
