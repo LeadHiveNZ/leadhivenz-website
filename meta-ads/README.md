@@ -253,3 +253,7 @@ there were not checked.
 
 **3 Dec 2026:** HostFix Owners + PMs campaign 120252060087470026 **paused** on Joe's instruction (not
 deleted; `enable_campaign` brings it back). Fix the shared `Lead` event before it runs again.
+
+**5 Dec 2026:** LeadHive Handyman (120252059969580026) and Sparky (120252059970060026) campaigns
+**paused** on Joe's instruction. Both Instant Form versions were already paused. Running now: HostFix
+Tradies and The Tipsy Tui only.
