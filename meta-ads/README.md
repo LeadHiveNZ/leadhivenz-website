@@ -257,3 +257,9 @@ deleted; `enable_campaign` brings it back). Fix the shared `Lead` event before i
 **5 Dec 2026:** LeadHive Handyman (120252059969580026) and Sparky (120252059970060026) campaigns
 **paused** on Joe's instruction. Both Instant Form versions were already paused. Running now: HostFix
 Tradies and The Tipsy Tui only.
+
+**HostFix owners turned back on (found 5 Dec).** After the 3 Dec pause, campaign 120252060087470026 was
+re-enabled outside this session with a trimmed lineup: Price list, How it works (animated), Sign-up is open,
+and a new "Ad 5 Still ringing round (Joey voice)" linking straight to sign-up. Founding video, nationwide,
+changeover and PMs ads are paused. It spent $21.65 on 4 Dec. Left running; the shared `Lead` pixel
+event across all HostFix forms is still not fixed.
