@@ -1,3 +1,4 @@
+import { isFreeQuoteTrade } from "@config/trades";
 import { audit } from "@/lib/audit";
 import { addHours, now } from "@/lib/clock";
 import type { Db } from "@/lib/db/types";
@@ -341,7 +342,10 @@ export async function submitQuote(db: Db, jobId: string, tradieId: string, input
       return { ok: false, message: jobLimitWords(market.country, (cents) => formatMoney(cents, job.currency)) };
     }
     const deposit = jobNowCents + amounts.ownerTotalCents > DEPOSIT_ABOVE_CENTS;
-    const needsApproval = amounts.needsApproval || notDescribed !== null || deposit;
+    // A free quote visit's quote always waits for the owner's yes (painters, DECISIONS.md, 2026-12-07): the owner booked
+    // a price, not the work, so nothing goes ahead under their pre-approved limit.
+    const freeQuoteJob = job.offMenu && isFreeQuoteTrade(job.trade);
+    const needsApproval = amounts.needsApproval || notDescribed !== null || deposit || freeQuoteJob;
     const at = now();
     const rows = await tx.query<Parameters<typeof rowToQuote>[0]>(
       `insert into public.quotes

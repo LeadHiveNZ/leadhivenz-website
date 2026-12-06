@@ -18,7 +18,7 @@ import { Card, Chip, Notice } from "@/components/ui/Bits";
 import { Icon } from "@/components/ui/Icon";
 import { Loading } from "@/components/ui/Loading";
 import { PlainShell } from "@/components/ui/PlainShell";
-import { findTrade } from "@config/trades";
+import { findTrade, isFreeQuoteTrade } from "@config/trades";
 import { offerFromLink } from "@/lib/access/links";
 import { now } from "@/lib/clock";
 import { getDb } from "@/lib/db";
@@ -252,7 +252,10 @@ async function Opened({ params, searchParams }: { params: Params; searchParams: 
           </li>
           {job.offMenu && (
             <li className="flex gap-2">
-              <Icon name="clock" size={16} className="mt-0.5 text-brand" /> A look-and-price job: you are paid this call-out to go and look, then you quote the work.
+              <Icon name="clock" size={16} className="mt-0.5 text-brand" />{" "}
+              {isFreeQuoteTrade(job.trade)
+                ? "A free quote visit: go and look, then send your price. There is no call-out, and the owner says yes before any work starts."
+                : "A look-and-price job: you are paid this call-out to go and look, then you quote the work."}
             </li>
           )}
         </ul>

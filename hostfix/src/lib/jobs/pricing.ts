@@ -296,6 +296,11 @@ export function taxPortion(inclusiveCents: number, taxRate: number): number {
 export type InitialJob = {
   /** The menu item, or null for off-menu work. */
   item: { name: string; ownerPriceCents: number; tradiePayoutCents: number } | null;
+  /**
+   * Off-menu only: true when the trade quotes for free (painters, DECISIONS.md, 2026-12-07). The job starts with a
+   * NZ$0 "Free quote visit" line instead of the call-out, so nothing is charged or paid unless a quote is approved.
+   */
+  freeQuote?: boolean;
   urgent: boolean;
   /** Within the hour (DECISIONS.md, 2026-11-26, third entry). Takes the place of urgent; never included in a membership. */
   emergency?: boolean;
@@ -337,6 +342,8 @@ export function initialLines(market: PricingMarket, job: InitialJob): Line[] {
       ownerCents: whole(job.item.ownerPriceCents, "Menu price"),
       tradieCents: whole(job.item.tradiePayoutCents, "Menu payout"),
     });
+  } else if (job.freeQuote) {
+    lines.push({ kind: "diagnosis", label: "Free quote visit", ownerCents: 0, tradieCents: 0 });
   } else {
     lines.push({
       kind: "diagnosis",

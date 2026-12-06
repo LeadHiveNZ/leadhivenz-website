@@ -1,4 +1,5 @@
 import { arrived, finishJob, noAccess, onMyWay, reportHazardAction, sendNotDescribed, sendQuote } from "@/app/actions/tradie";
+import { isFreeQuoteTrade } from "@config/trades";
 import { HOURLY_LIMIT_CENTS } from "@/lib/jobs/rates";
 import { GuestNote, HazardNote } from "./SafetyNotes";
 import { ActionForm, Area, Field, Tick } from "@/components/forms/ActionForm";
@@ -231,8 +232,10 @@ export function TradieJob({ view, now, code, flash = {}, propertyPhotos, priceLi
               <QuoteFields currency={job.currency} hourlyRateCents={hourlyRateCents} share={share} above={above} fmt={fmt} />
               <PhotoUploader kind="quote" name="quoteUploadIds" label="Photos of what you found (optional)" offer={code} max={4} />
               <p className="text-sm text-muted">
-                Up to {fmt(limit)} of extra work (parts included) goes ahead straight away and the owner is told. Above that, the owner is asked first and you wait for their yes.
-                {job.offMenu && !hasApprovedWork ? ` If the owner approves, the ${fmt(market.diagnosisFeeCents)} call-out comes off your quote for them, and you keep the call-out pay.` : ""}
+                {job.offMenu && isFreeQuoteTrade(job.trade)
+                  ? "This was a free quote visit, so the owner says yes to your price before any work starts."
+                  : `Up to ${fmt(limit)} of extra work (parts included) goes ahead straight away and the owner is told. Above that, the owner is asked first and you wait for their yes.`}
+                {job.offMenu && !hasApprovedWork && !isFreeQuoteTrade(job.trade) ? ` If the owner approves, the ${fmt(market.diagnosisFeeCents)} call-out comes off your quote for them, and you keep the call-out pay.` : ""}
               </p>
               <SubmitButton variant="secondary" pendingLabel="Sending...">
                 Send quote
