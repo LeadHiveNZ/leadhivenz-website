@@ -1,7 +1,8 @@
 import { safeEqual, sha256Hex } from "@/lib/auth/signing";
 import { addMinutes, now } from "@/lib/clock";
 import type { Db } from "@/lib/db/types";
-import { randomDigits } from "@/lib/ids";
+import { randomDigits, randomToken } from "@/lib/ids";
+import type { Pending } from "./pending";
 import type { Identifier } from "./users";
 
 /**
@@ -11,6 +12,13 @@ import type { Identifier } from "./users";
  *
  * Only a fingerprint of the code is stored, mixed with the app's secret, so
  * the database alone cannot be used to sign in as anyone.
+ *
+ * A code sent by email also comes with a tap-to-sign-in link (DECISIONS.md,
+ * 2026-12-04). The link and the code are one sign-in: using either one uses
+ * up both, and they run out together. The link remembers where the person was
+ * going (and, for a new owner, their sign-up details), so it works in any
+ * browser, including the one inside an email app that never saw the sign-in
+ * page.
  */
 
 export const CODE_MINUTES = 10;
@@ -23,12 +31,22 @@ function fingerprint(secret: string, identifier: string, code: string): string {
   return sha256Hex(`signin|${secret}|${identifier}|${code}`);
 }
 
+function linkFingerprint(secret: string, token: string): string {
+  return sha256Hex(`signin-link|${secret}|${token}`);
+}
+
+/** What a sign-in link carries besides who it is for. */
+export type LinkNext = Pick<Pending, "purpose" | "next" | "signUp">;
+
 export type CodeIssue =
-  | { ok: true; code: string; expiresAt: Date }
+  | { ok: true; code: string; expiresAt: Date; linkToken: string | null }
   | { ok: false; reason: "too_many" };
 
-/** Makes a new code for this email or mobile. Any earlier unused code stops working. */
-export async function issueCode(db: Db, secret: string, identifier: Identifier): Promise<CodeIssue> {
+/**
+ * Makes a new code for this email or mobile. Any earlier unused code (and its
+ * link) stops working. With `link`, a tap-to-sign-in link is made as well.
+ */
+export async function issueCode(db: Db, secret: string, identifier: Identifier, link?: LinkNext): Promise<CodeIssue> {
   const at = now();
   return db.tx(async (tx) => {
     const recent = await tx.query<{ count: number }>(
@@ -43,12 +61,21 @@ export async function issueCode(db: Db, secret: string, identifier: Identifier):
     ]);
     const code = randomDigits(6);
     const expiresAt = addMinutes(at, CODE_MINUTES);
+    const linkToken = link ? randomToken(24) : null;
     await tx.query(
-      `insert into public.sign_in_codes (created_at, identifier, channel, code_hash, expires_at)
-       values ($1::timestamptz, $2, $3, $4, $5::timestamptz)`,
-      [at.toISOString(), identifier.value, identifier.kind === "email" ? "email" : "sms", fingerprint(secret, identifier.value, code), expiresAt.toISOString()],
+      `insert into public.sign_in_codes (created_at, identifier, channel, code_hash, expires_at, link_hash, link_next)
+       values ($1::timestamptz, $2, $3, $4, $5::timestamptz, $6, $7::jsonb)`,
+      [
+        at.toISOString(),
+        identifier.value,
+        identifier.kind === "email" ? "email" : "sms",
+        fingerprint(secret, identifier.value, code),
+        expiresAt.toISOString(),
+        linkToken ? linkFingerprint(secret, linkToken) : null,
+        link ? JSON.stringify({ purpose: link.purpose, next: link.next, ...(link.signUp ? { signUp: link.signUp } : {}) }) : null,
+      ],
     );
-    return { ok: true, code, expiresAt };
+    return { ok: true, code, expiresAt, linkToken };
   });
 }
 
@@ -76,6 +103,56 @@ export async function checkCode(db: Db, secret: string, identifier: Identifier, 
     }
     await tx.query("update public.sign_in_codes set used_at = $2::timestamptz where id = $1::uuid", [row.id, at.toISOString()]);
     return { ok: true };
+  });
+}
+
+export type LinkCheck =
+  | { ok: true; identifier: Identifier; link: LinkNext }
+  | { ok: false; reason: "expired" | "used" | "unknown" };
+
+type LinkRow = { id: string; identifier: string; channel: string; expires_at: Date; attempts: number; used_at: Date | null; link_next: LinkNext | string | null };
+
+function readLink(row: LinkRow | undefined, at: Date): LinkCheck {
+  if (!row) return { ok: false, reason: "unknown" };
+  if (row.used_at) return { ok: false, reason: "used" };
+  if (new Date(row.expires_at).getTime() <= at.getTime() || row.attempts >= MAX_ATTEMPTS) return { ok: false, reason: "expired" };
+  const raw = typeof row.link_next === "string" ? (JSON.parse(row.link_next) as LinkNext) : row.link_next;
+  if (!raw || (raw.purpose !== "sign_in" && raw.purpose !== "owner_sign_up")) return { ok: false, reason: "unknown" };
+  return {
+    ok: true,
+    identifier: { kind: row.channel === "sms" ? "phone" : "email", value: row.identifier },
+    link: { purpose: raw.purpose, next: raw.next ?? null, ...(raw.signUp ? { signUp: raw.signUp } : {}) },
+  };
+}
+
+/**
+ * Looks at a sign-in link WITHOUT using it up. The page a link opens calls
+ * this, then asks the person to tap once more. That second tap matters: some
+ * email services open every link in an email to check it for viruses, and if
+ * opening the link signed you in, that check would use it up before you could.
+ */
+export async function peekLink(db: Db, secret: string, token: string): Promise<LinkCheck> {
+  if (!/^[A-Za-z0-9]{10,64}$/.test(token)) return { ok: false, reason: "unknown" };
+  const rows = await db.query<LinkRow>(
+    "select id, identifier, channel, expires_at, attempts, used_at, link_next from public.sign_in_codes where link_hash = $1",
+    [linkFingerprint(secret, token)],
+  );
+  return readLink(rows[0], now());
+}
+
+/** Uses a sign-in link up. It works once, and the code sent with it stops working too. */
+export async function spendLink(db: Db, secret: string, token: string): Promise<LinkCheck> {
+  if (!/^[A-Za-z0-9]{10,64}$/.test(token)) return { ok: false, reason: "unknown" };
+  const at = now();
+  return db.tx(async (tx) => {
+    const rows = await tx.query<LinkRow>(
+      `select id, identifier, channel, expires_at, attempts, used_at, link_next from public.sign_in_codes
+        where link_hash = $1 for update`,
+      [linkFingerprint(secret, token)],
+    );
+    const result = readLink(rows[0], at);
+    if (result.ok) await tx.query("update public.sign_in_codes set used_at = $2::timestamptz where id = $1::uuid", [rows[0]!.id, at.toISOString()]);
+    return result;
   });
 }
 

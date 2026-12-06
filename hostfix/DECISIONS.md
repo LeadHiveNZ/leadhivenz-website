@@ -9,6 +9,67 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-04 — The admin paste adds new access details to properties already there
+
+Joe's decision on 4 December 2026. Managers are sent a property details spreadsheet (Quick and Full versions) to fill
+in, and staff paste its "For HostFix" tab into Admin > the owner's page > "Load a list of properties for them". Most
+of the people it went to already have some properties in the app, and the paste used to leave an existing address
+alone, so the details on the sheet (toby, power board, contacts) never reached the tradie.
+
+- A pasted line for an address the owner already has is still not added again. If it carries access details that are
+  not already in that property's notes, they are added underneath, never in place of what is there
+  (`addAccessNotesForStaff` in `src/lib/properties/service.ts`, `notesActor` in `saveRowsByTown`).
+- Pasting the same list again changes nothing. Details that would take the notes past 3,000 letters are left out and
+  the page says how many, to be added by hand.
+- Staff loads only. The owner's own "Add many at once" never changes an existing property.
+- Each addition is written to the audit log (`property.access_notes_added`) under the staff member.
+
+---
+
+## 2026-12-04 — "Could not get in": call first, then 10 minutes
+
+Joe, 4 December 2026: owners will not always change a lockbox code, and will forget, above all with 10 or more
+properties. A call from the door fixes most of these, so the tradie is not paid a call-out for a two-minute fix, the
+owner is not charged for one, and there is less to refund or dispute.
+
+- **Who to call, per property.** The property page has "If the tradie can't get in, who should they call?": a name and
+  a phone (a manager, cleaner or key holder). Optional; empty means the owner. Same privacy as the owner's number:
+  shown only to the tradie who has a job there, while it is under way (`properties.site_contact_name`,
+  `site_contact_phone`; migration `20261214000000_site_contact.sql`).
+- **Call buttons in the "Could not get in?" box**, in order: the on-site contact, whoever reported the job from the
+  property (cleaner, co-host or guest) when it was not the owner, then the owner (`whoToCall` in
+  `src/lib/jobs/no-access.ts`). The tradie's own phone makes the call. Each tap writes `job.call_tried` to the job's
+  history, once a minute per person, which the owner, the admin job page, the dispute box and the evidence pack show.
+- **"I could not get in" opens only after 10 minutes on site and at least one call** (`NO_ACCESS_WAIT_MINUTES`,
+  `noAccessBlock`). With no number on file it is the wait alone. The server refuses it too (`reportNoAccess`).
+- **The money is unchanged**: the call-out is charged and the tradie paid their share (`noAccessLines`).
+- **No texts.** Nothing here sends a text or an alert: ClickSend is not live.
+- **Not done:** the agreements are not edited (2026-12-03, "change once"); the new wording is in
+  `docs/legal/final-agreements/FINAL-WORDING-DRAFT.md` ("Both agreements: could not get in"). The add-a-property form and the Admin paste do not
+  take a contact yet; it is set on each property's page.
+
+---
+
+## 2026-12-04 — Tap to sign in: the sign-in email carries a button as well as the code
+
+An owner (4 Dec 2026) went to fill in her property details from an email, was asked to sign in, and got a code by
+email: "that throws me out of the original email". Joe's decision: owners tap to sign in.
+
+- **The sign-in email has a "Sign in to HostFix" button** (`emails.signInCode`, drawn as a button by `emailHtml` in
+  `src/lib/notify/outbox.ts`, so no web address is shown). It opens `/s/<link>` (`src/app/s/[token]/page.tsx`).
+- **It works in any browser**, including the one inside an email app that never saw the sign-in page: where the
+  person was going (and a new owner's sign-up details) is saved with the link (`sign_in_codes.link_next`), not in a
+  cookie. After signing in they land on the page they were trying to reach.
+- **Opening the link signs nobody in. The page has one "Sign me in" button.** Outlook's Safe Links and work virus
+  checkers open every link in an email first; if opening signed in, that would use the one-time link up before the
+  owner tapped it. One extra tap is the price of it always working.
+- **The code stays**, in the email and its subject, for signing in on a different phone or computer. The link and the
+  code are one sign-in (`src/lib/auth/codes.ts`): either one uses up both, both last 10 minutes, a newer email or five
+  wrong codes stop both. Only a fingerprint of the link is stored.
+- Email only. A code sent by text has no link (texts are not switched on yet).
+
+---
+
 ## 2026-12-03 — One final agreement, a NZ$1,000 guarantee, and "target" for 24 hours
 
 Joe's decisions on 3 December 2026, after both of us read the Consumer Guarantees Act 1993 and the Fair Trading Act

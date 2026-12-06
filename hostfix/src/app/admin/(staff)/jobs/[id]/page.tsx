@@ -370,6 +370,14 @@ export default async function StaffJobPage({ params, searchParams }: { params: P
           <p className="mt-1 text-sm text-muted">
             Raised {formatDateTime(money.dispute.createdAt, market.timezone)}. {money.payout?.status === "paused" ? "The tradie's payment is on hold until you settle this." : "The tradie had already been paid when this was raised."}
           </p>
+          {job.outcome === "no_access" && (
+            <p className="mt-2 text-sm text-ink">
+              Could not get in after {job.minutesOnSite ?? 0} minutes on site.{" "}
+              {view.callsTried.length > 0
+                ? `Calls tried: ${view.callsTried.map((call) => `${formatClock(call.at, market.timezone)} ${call.name}`).join(", ")}.`
+                : "No calls were tried from the app (before 4 Dec 2026 it did not ask)."}
+            </p>
+          )}
           <ActionForm action={staffResolveDispute} className="mt-4 space-y-4">
             <input type="hidden" name="jobId" value={job.id} />
             <input type="hidden" name="disputeId" value={money.dispute.id} />
