@@ -202,6 +202,8 @@ export function planSignup(signup: WebsiteSignup, marketSlugs: readonly string[]
     areas = order.flatMap((slug) => byMarket.get(slug)!);
   } else if (QUEENSTOWN_WORDS.test(signup.towns) && marketSlugs.includes("queenstown")) {
     market = "queenstown";
+    // No boxes ticked (the earliest sign-ups) but they typed both towns: they take jobs in both, every area.
+    if (WANAKA_WORDS.test(signup.towns) && marketSlugs.includes("wanaka")) also = ["wanaka"];
   } else if (WANAKA_WORDS.test(signup.towns) && marketSlugs.includes("wanaka")) {
     market = "wanaka";
   }

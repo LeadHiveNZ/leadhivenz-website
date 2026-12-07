@@ -29,6 +29,11 @@ each tradie had been given exactly one market when the app was built. The towns 
 - **Website sign-ups**: areas ticked in a second open town make them a tradie there too (`planSignup`, `also`). The
   four already brought in or signed (Sean Du Preez, Sam Burton, Nicholas Vinsen, Mark Taylor) get their Wānaka areas
   from the migration `20261216000000_tradie_also_markets.sql`, matched by website sign-up.
+- **Set from their sign-up, not from memory** (Joe, 7 December 2026: "I can't remember which tradie did what"). The
+  migration `20261217000000_towns_from_signups.sql` gives each of the 13 website tradies any town and area from their
+  sign-up that they are missing, and never takes one away. A sign-up with no boxes ticked who typed both towns
+  (HighTech Electrical) works in both, every area; `planSignup` now does the same for anyone new. The migration says
+  what it found in the build log ("[database] note: ..."), because `scripts/migrate.ts` now prints notices.
 - A first-choice or backup slot is per town: first choice in Queenstown is not first choice in Wānaka until set there.
 - NOT DONE: the "Add a tradie" form and the old lead-to-tradie path only set a home town; add other towns on the
   tradie's page afterwards. Scorecard figures are the tradie's whole record, not split by town.
