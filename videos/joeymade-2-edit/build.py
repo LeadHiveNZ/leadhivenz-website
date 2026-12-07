@@ -35,6 +35,12 @@ while i < len(raw):
     if w == "and" and 116.5 < t < 116.9: w = "And"
     if w == "maintenance," and 282 < t < 283: w = "maintenance."
     if w == "that's" and 18.9 < t < 19.1: w = "That's"
+    if w == "one" and 98.5 < t < 98.7: w = "One"
+    if w == "oils," and 109.3 < t < 109.6: w = "oils."
+    if w == "calls" and 167 < t < 167.2: w = "calls."
+    if w == "China." and 172.7 < t < 172.9: w = "China,"
+    if w == "you're" and 16.6 < t < 16.8: w = "You're"
+    if w == "it's" and 290.9 < t < 291.0: w = "It's"
     words.append(dict(text=w, t=round(max(o, 0.05), 3), src=t)); i += 1
 # words the transcript put just outside the cut points but that are in the audio
 o = seg_out("hf1")[0]; words.append(dict(text="But", t=round(o + 0.02, 3), src=278.6))
