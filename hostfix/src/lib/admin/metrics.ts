@@ -119,7 +119,7 @@ export async function marketNumbers(db: Db, market: string): Promise<MarketNumbe
     [market, since],
   );
   const people = await db.query<{ approved: number; waiting: number; open: number }>(
-    `select (select count(*) from public.tradies where market = $1 and status = 'approved') as approved,
+    `select (select count(*) from public.tradies where (market = $1 or $1 = any(also_markets)) and status = 'approved') as approved,
             (select count(*) from public.tradies where market = $1 and status = 'applied') as waiting,
             (select count(*) from public.exceptions where status = 'open' and (market = $1 or market is null)) as open`,
     [market],

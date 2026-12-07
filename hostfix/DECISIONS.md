@@ -9,6 +9,32 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-06 — A tradie can work in more than one town
+
+Joe asked on 6 December 2026 why a tradie could not sit in both Queenstown and Wānaka. There was no business reason:
+each tradie had been given exactly one market when the app was built. The towns are an hour apart and share tradies
+(4 of the first 13 website sign-ups ticked areas in both), and Wānaka had two tradies of its own.
+
+- **One home town, plus any others.** `tradies.market` stays the home town (their hours, their payout account's
+  country, their admin page). `tradies.also_markets` is the other towns they take jobs in. `tradies.areas` now holds
+  the area keys of every town they work in, so no two towns may use the same area key (`tests/unit/tradie-towns.test.ts`).
+- **Every "who is in this town's network" rule asks home or also** (`worksIn` in `src/lib/tradies/service.ts`): who is
+  offered a job, who can still accept, first choice and backup, the ready counts, area cover, scorecards, the tradie
+  list, after-hours cover, and who is texted about a fee change. Never write `t.market = $1` for that again.
+- **Same country and time zone only.** A payout account belongs to one country and a tradie's hours are one set of
+  clock times, so a town in another country is refused in words.
+- **Staff switch a town on** on the tradie's admin page ("Towns they work in"). Switching one on adds all its areas,
+  narrowed on the areas list below; switching it off takes its areas and any slot held there. The tradie sees every
+  town's areas on their own profile and can narrow them, but cannot add a town themselves.
+- **Website sign-ups**: areas ticked in a second open town make them a tradie there too (`planSignup`, `also`). The
+  four already brought in or signed (Sean Du Preez, Sam Burton, Nicholas Vinsen, Mark Taylor) get their Wānaka areas
+  from the migration `20261216000000_tradie_also_markets.sql`, matched by website sign-up.
+- A first-choice or backup slot is per town: first choice in Queenstown is not first choice in Wānaka until set there.
+- NOT DONE: the "Add a tradie" form and the old lead-to-tradie path only set a home town; add other towns on the
+  tradie's page afterwards. Scorecard figures are the tradie's whole record, not split by town.
+
+---
+
 ## 2026-12-04 — The admin paste adds new access details to properties already there
 
 Joe's decision on 4 December 2026. Managers are sent a property details spreadsheet (Quick and Full versions) to fill

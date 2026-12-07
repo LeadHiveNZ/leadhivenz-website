@@ -182,6 +182,11 @@ export default async function TradiesPage({ searchParams }: { searchParams: Sear
                         <span className="block text-muted">
                           {tradie.name} · {tradie.phone ? displayPhone(tradie.phone) : "no mobile"}
                         </span>
+                        {tradie.alsoMarkets.length > 0 && (
+                          <span className="block text-xs font-semibold text-muted">
+                            Works in {[tradie.market, ...tradie.alsoMarkets].map((slug) => markets.find((candidate) => candidate.slug === slug)?.name ?? slug).join(" and ")}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-muted">{tradie.trades.map((key) => trades.find((trade) => trade.key === key)?.label ?? key).join(", ")}</td>
                       <td className="px-4 py-3">

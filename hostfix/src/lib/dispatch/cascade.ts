@@ -195,12 +195,12 @@ export async function advanceCascade(db: Db, jobId: string): Promise<CascadeOutc
   // Nobody left to offer it to. A trade nobody in the market does at all is said plainly, so the team can pick another trade.
   await db.query("update public.jobs set status = 'unfilled', stage = 4, waiting_for_hours_at = null where id = $1::uuid", [jobId]);
   const anyone = already.size > 0 || (await db.query(
-    "select 1 from public.tradies where market = $1 and status = 'approved' and $2 = any(trades) limit 1", [job.market, job.trade],
+    "select 1 from public.tradies where (market = $1 or $1 = any(also_markets)) and status = 'approved' and $2 = any(trades) limit 1", [job.market, job.trade],
   )).length > 0;
   // Tradies in the trade, but none who covers the property's area (DECISIONS.md, 2026-11-26): said plainly too.
   const areaLabel = property.area ? areaName(market.areas, property.area) : null;
   const noneInArea = anyone && already.size === 0 && property.area !== null && (await db.query(
-    "select 1 from public.tradies where market = $1 and status = 'approved' and $2 = any(trades) and $3 = any(areas) limit 1", [job.market, job.trade, property.area],
+    "select 1 from public.tradies where (market = $1 or $1 = any(also_markets)) and status = 'approved' and $2 = any(trades) and $3 = any(areas) limit 1", [job.market, job.trade, property.area],
   )).length === 0;
   await audit(db, {
     actor: "system", action: "job.unfilled", entity: "job", entityId: jobId,

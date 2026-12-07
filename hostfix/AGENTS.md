@@ -45,6 +45,7 @@ it when you change one.
 | Emergency (within the hour, everyone at once), the step-down to urgent; each tradie's own hours, a standard job waiting for them | `stepDownEmergencies`/`switchToUrgent`/`offerWaitingJobs` in `src/lib/dispatch/cascade.ts`, `eligibleTradies` in `src/lib/tradies/service.ts` |
 | Who is on right now (Urgent and Emergency only offered then), after-hours cover per trade | `src/lib/tradies/cover.ts` |
 | The trades, which need a licence, which need an LBP number | `config/trades.ts` |
+| A tradie working in more than one town: home town, other towns, and the one question every network rule asks | `worksIn`, `tradieMarkets`, `setTradieMarkets` in `src/lib/tradies/service.ts`, `tradies.also_markets` |
 | Service areas (no travel charge): each market's areas, a property's area from its suburb, the areas a tradie covers | `src/lib/markets/areas.ts`, `areas` in `config/markets.ts`, `setTradieAreas` and the `area` criterion in `src/lib/tradies/service.ts` |
 | Pre-launch: who can join, what is open before a market is live, the words, the one email on go-live | `src/lib/markets/stage.ts`, `src/lib/markets/launch.ts`, `markets.pre_launch`, `src/lib/owners/card-pages.ts` |
 | Everything the clock drives | `src/lib/dispatch/tick.ts`, called by `/api/cron/tick` |
@@ -229,6 +230,9 @@ it when you change one.
   and "job yours" included: those are only on the job page), and STOP is obeyed per number (sign-in codes
   excepted). Job done, receipts and payment/payout notices go by email to anyone with an email address. Offers go
   by app notification first when it is on; owners' updates go by notification instead of text.
+- **A tradie has one home town and may work in others** (DECISIONS.md, 2026-12-06). Any query that asks "which
+  tradies are in this town" uses `worksIn("$1")` (home town or `also_markets`), never `t.market = $1` alone. Towns
+  shared by a tradie must be in one country and time zone, and no two towns may use the same area key.
 - **No insurance, no jobs.** A tradie needs public liability insurance (insurer, policy number, expiry) on
   file and the certificate of currency uploaded (an `insurance_certificate` file, `src/lib/tradies/certificate.ts`)
   before approval, and the offer query skips anyone whose insurance has run out or has no certificate, the

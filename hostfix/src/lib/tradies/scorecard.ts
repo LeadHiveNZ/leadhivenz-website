@@ -1,7 +1,7 @@
 import { findTrade } from "@config/trades";
 import { addHours, now } from "@/lib/clock";
 import type { Db } from "@/lib/db/types";
-import { listSlots } from "./service";
+import { listSlots, worksIn } from "./service";
 
 /**
  * TRADIE SCORECARDS, over the last 30 days:
@@ -60,7 +60,7 @@ export async function scorecards(db: Db, market: string): Promise<Scorecard[]> {
            from public.jobs
           where tradie_id = t.id and accepted_at >= $2::timestamptz
        ) j on true
-      where t.market = $1 and t.status in ('approved', 'paused')
+      where ${worksIn("$1")} and t.status in ('approved', 'paused')
       order by t.business_name`,
     [market, since, at.toISOString()],
   );

@@ -83,7 +83,8 @@ export async function WebsiteSignups() {
               </p>
               <p className="mt-1.5 text-sm text-muted">
                 Goes into <span className="font-semibold text-ink">{town}</span>
-                {plan.elsewhere.length > 0 ? `. Also ticked: ${plan.elsewhere.join(", ")}` : ""}
+                {plan.also.length > 0 ? `, and also takes jobs in ${plan.also.map((slug) => markets.find((market) => market.slug === slug)?.name ?? slug).join(", ")}` : ""}
+                {plan.elsewhere.length > 0 ? `. Also ticked, in towns not open yet: ${plan.elsewhere.join(", ")}` : ""}
                 {signup.towns ? `. They typed: ${signup.towns}` : ""}
               </p>
               <ActionForm action={bringInWebsiteSignup} className="mt-3">
