@@ -263,3 +263,25 @@ re-enabled outside this session with a trimmed lineup: Price list, How it works 
 and a new "Ad 5 Still ringing round (Joey voice)" linking straight to sign-up. Founding video, nationwide,
 changeover and PMs ads are paused. It spent $21.65 on 4 Dec. Left running; the shared `Lead` pixel
 event across all HostFix forms is still not fixed.
+
+## Audit 8 Dec 2026 (30 Nov – 8 Dec, account 980467938118272)
+
+Spend $480.90 in 9 days. Meta's lead counts checked against the area-check emails (utm tags) and the
+HostFix database.
+
+| Campaign | Spend | Meta leads | Real | Verdict |
+|---|---|---|---|---|
+| LeadHive Handyman, landing page | $53.04 | 10 | 9 area checks (1 wrong-service), $5.89 each; all 9 tagged `video-v2` | Winner. Link CTR 2.2%, frequency 1.8 |
+| LeadHive Sparky, landing page | $53.91 | 1 | 1 ("Somewhere else") | Loser. Link CTR 1.1%, CPM $31.75 vs $21.06, 17 page views for 1 lead |
+| HostFix Tradies, landing page | $135.89 | 12 | 12 tagged hand-ups, all 30 Nov – 3 Dec; 0 after, on $68.65 | Saturated; found paused |
+| HostFix Owners + PMs | $173.74 | 8 | 5 owner enquiries, only 2 tagged to an ad (both 7 Dec, `ad2-price-list`) | Weak, $35 to $87 per real enquiry; still ACTIVE at $20/day |
+| The Tipsy Tui, Messenger | $60.16 | n/a | Chats not visible in Windsor | Found paused; last spend 6 Dec |
+
+Handyman fatigue watch: 0 leads on 4 Dec, one day only. Refresh creative due about 14 to 21 Dec.
+Sparky: low click-through and low conversion, so an open-regions problem as well as a creative one
+(open sparky regions are small: Northland, Hawke's Bay, Gisborne, New Plymouth, Nelson, Dunedin, Invercargill).
+Shared `Lead` pixel event across HostFix forms still not fixed (Meta shows 8 owner leads, DB shows 5).
+West Coast is still in the handyman targeting while Ian Sands' spot is unresolved (Kris 2 Dec, Jim 5 Dec).
+
+**8 Dec 2026:** LeadHive Handyman (120252059969580026) and Sparky (120252059970060026) campaigns
+**enabled** on Joe's instruction, budgets unchanged ($10/day each). Handyman and Sparky had been paused since 5 Dec.
