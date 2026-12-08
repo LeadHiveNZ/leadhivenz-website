@@ -69,7 +69,7 @@ export const brand = {
   },
 
   /** The legal entity behind the site, shown in the footer. */
-  legalName: "Joe Ingram",
+  legalName: "HOSTFIX LIMITED",
 } as const;
 
 export type Brand = typeof brand;
