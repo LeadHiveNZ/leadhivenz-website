@@ -9,6 +9,24 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-09 — The privacy statement names HOSTFIX LIMITED and says how verification documents are held
+
+HOSTFIX LIMITED was incorporated on 3 December 2026 (company 9476293, NZBN 9429054128989, registered office 5 Bovett
+Place, Wānaka). Joe asked on 9 December 2026 for the privacy statement to name it, and a cleaner prospect asked how
+tradie documents are handled.
+
+- `/legal/privacy` names the company (section 1 and the footer, through `LegalPage`'s `operator`). The terms, the
+  tradie agreement and `brand.legalName` still say Joe Ingram: moving the contracts is a separate step.
+- New paragraph on verification documents, written from the code: the certificate is copied from the website's private
+  `tradie-docs` bucket by a 10-minute link and kept in the app's private bucket (`canView`: the tradie and staff only);
+  the record check is never copied, only `record_check_seen_at/by`.
+- Promise: uploaded record checks and certificates are deleted within 3 months of not being approved or leaving. Nothing
+  deletes them automatically yet. Until it does, someone on the team does it by hand.
+- Texts are described as coming once texting is switched on (ClickSend is not live).
+- The public website's own `/privacy` page (Lovable) was rewritten the same day to match.
+
+---
+
 ## 2026-12-06 — A tradie can work in more than one town
 
 Joe asked on 6 December 2026 why a tradie could not sit in both Queenstown and Wānaka. There was no business reason:
