@@ -291,3 +291,5 @@ West Coast is still in the handyman targeting while Ian Sands' spot is unresolve
 - Sparky ad set 120252060328330026: Auckland city at 20 mile with Manukau and Papakura excluded (South Auckland electrician spot is Dylan, Next Gen Electrical); Hawke's Bay region (2728); Dunedin at 25 mile. Dropped: Invercargill, Nelson, New Plymouth, Gisborne, Northland.
 - Meta no longer accepts a radius on excluded cities, so the South Auckland exclusion covers the Manukau and Papakura city areas only. Outer South Auckland suburbs may still get some Sparky delivery.
 - Open Areas page on leadhivenz.com should match these lists, and Hawke's Bay, Hamilton, Tauranga, Wellington handyman and Dunedin sparky were previously marked sold.
+
+**8 Dec 2026:** LeadHive Handyman campaign (120252059969580026) daily budget raised **$10 to $30/day** on Joe's instruction (budget is set at campaign level, so set_adset_budget is rejected). Sparky unchanged at $10/day. Palmerston North added to Handyman targeting the same day.
