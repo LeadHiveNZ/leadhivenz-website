@@ -9,6 +9,21 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-09 — The contracts move to HOSTFIX LIMITED; texts qualified until texting is on
+
+Joe asked on 9 December 2026 to bring everything up to date now that HOSTFIX LIMITED exists.
+
+- `brand.legalName` is HOSTFIX LIMITED, so every footer and legal page says "HOSTFIX LIMITED, trading as HostFix".
+- Tradie agreement section 13: the transfer the old paragraph allowed has happened, using that clause (email notice to
+  tradies, nothing else changes). `TRADIE_AGREEMENT_VERSION` stays 27 November 2026: no re-acceptance. The one final
+  version promised in `FINAL_VERSION_NOTICE` still comes before the first booking. The website's copy of the agreement
+  (Lovable `src/content/tradie-agreement-27-nov-2026.md`) got the same words.
+- `FINAL_VERSION_NOTICE` (not part of the agreements) now says texting is not switched on, so "texts" in the terms and
+  agreement come by email or app notification until it is. Remove that sentence when ClickSend is live.
+- Deploy only after the transfer email to tradies has gone, since the agreement says we told them.
+
+---
+
 ## 2026-12-09 — The privacy statement names HOSTFIX LIMITED and says how verification documents are held
 
 HOSTFIX LIMITED was incorporated on 3 December 2026 (company 9476293, NZBN 9429054128989, registered office 5 Bovett

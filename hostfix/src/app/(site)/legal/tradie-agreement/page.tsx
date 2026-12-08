@@ -421,9 +421,9 @@ export default function Page() {
           law applies.
         </p>
         <p>
-          <strong>Moving this agreement to our company.</strong> {n} is run by Joe Ingram for now, and is moving to a limited company he controls
-          (HostFix Limited). We may transfer this agreement, and everything owed under it, to that company. We will tell you by email when we do. Nothing
-          else changes: the same terms, the same pay and the same record.
+          <strong>Our company.</strong> {n} is now run by HOSTFIX LIMITED (company number 9476293, NZBN 9429054128989), a limited company Joe
+          Ingram controls. Under the transfer this paragraph allowed, this agreement, and everything owed under it, moved from Joe Ingram to
+          HOSTFIX LIMITED, and we told you by email. Nothing else changes: the same terms, the same pay and the same record.
         </p>
       </Section>
     </LegalPage>

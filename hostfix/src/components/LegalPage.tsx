@@ -61,7 +61,7 @@ export function LegalPage({ title, updated, intro, notice, operator, children }:
  * that one final version before any job is booked.
  */
 export const FINAL_VERSION_NOTICE =
-  "This is the pre-launch version. Bookings are not open yet. Once HostFix Limited is registered and our tradies are in place, we will send you one final version of this agreement to read and accept before any job is booked.";
+  "This is the pre-launch version. Bookings are not open yet. HostFix is now run by HOSTFIX LIMITED. Once our tradies are in place, we will send you one final version of this agreement to read and accept before any job is booked. Texting is not switched on yet: until it is, the messages this page calls texts come by email or as an app notification.";
 
 export function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
