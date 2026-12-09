@@ -4,7 +4,7 @@ import json, html
 W, H = 1080, 1920
 TOTAL = 38.267  # 1148 frames, matches source
 raw = json.load(open("words.json"))
-FIX = {(21.74, "meta"): "Meta", (22.54, "to"): "two"}
+FIX = {(21.74, "meta"): "Meta"}
 words = [dict(text=FIX.get((t, w), w), t=t) for w, t in raw]
 LINES = """Yesterday's video
 is one of the hardest
@@ -33,7 +33,7 @@ is going to be.
 Over the last month,
 I spent over $10,000
 on Meta ads
-two business accounts
+to business accounts
 with no
 organic content,
 and I'm genuinely
