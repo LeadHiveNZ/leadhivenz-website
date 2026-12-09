@@ -219,7 +219,9 @@ export function OwnerJob({ view, now, code, flash = {}, prices }: Props) {
               Yes, send a tradie{prices?.standard ? ` · ${fmt(prices.standard.ownerCents)}` : ""}
             </SubmitButton>
             <p className="text-center text-sm text-muted">On site within {prices?.standard?.responseHours ?? job.responseHours} hours.</p>
-            {prices?.noCover ? (
+            {prices?.freeQuote ? (
+              <p className="text-center text-sm text-muted">The visit to quote is free. Nothing is charged unless you say yes to their price.</p>
+            ) : prices?.noCover ? (
               <p className="text-center text-sm text-muted">{prices.noCover} Urgent and emergency are not available until then.</p>
             ) : (
               <>

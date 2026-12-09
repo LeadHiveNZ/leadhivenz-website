@@ -1,4 +1,4 @@
-import { findTrade, NOT_SURE_TRADE } from "@config/trades";
+import { findTrade, isFreeQuoteTrade, NOT_SURE_TRADE } from "@config/trades";
 import { audit } from "@/lib/audit";
 import { placeHold, releaseJobHolds } from "@/lib/billing/card-holds";
 import { openSettlement, type GatewayFor } from "@/lib/billing/settle";
@@ -89,7 +89,7 @@ export function promiseHours(urgency: Urgency, tier: Pick<Tier, "responseHours" 
 
 /** What a job would cost if logged right now. Used to show the price before the person commits. */
 export async function previewPrice(
-  db: Db, property: Property, input: { menuItemId: string | null; urgent: boolean; emergency?: boolean },
+  db: Db, property: Property, input: { menuItemId: string | null; urgent: boolean; emergency?: boolean; trade?: string | null },
 ): Promise<PricePreview | null> {
   const market = await getMarket(db, property.market);
   if (!market) return null;
@@ -97,12 +97,14 @@ export async function previewPrice(
   const item = input.menuItemId ? await getMenuItem(db, input.menuItemId) : null;
   if (input.menuItemId && (!item || item.market !== market.slug || !item.active)) return null;
   const at = now();
-  const urgency = urgencyOf(input);
+  // A free quote visit (painters, DECISIONS.md, 2026-12-07) is never urgent or an emergency.
+  const freeQuote = !item && isFreeQuoteTrade(input.trade);
+  const urgency = freeQuote ? "standard" : urgencyOf(input);
   const afterHours = isRush(urgency) && isAfterHours(at, market);
   const urgentIncluded = urgency === "urgent" && (await urgentIsIncluded(db, property, tier, market.timezone, at));
   const lines = initialLines(market, {
     item: item ? { name: item.name, ownerPriceCents: item.ownerPriceCents, tradiePayoutCents: item.tradiePayoutCents } : null,
-    urgent: urgency === "urgent", emergency: urgency === "emergency", afterHours, urgentIncluded,
+    freeQuote, urgent: urgency === "urgent", emergency: urgency === "emergency", afterHours, urgentIncluded,
   });
   return {
     lines, afterHours, urgentIncluded,
@@ -272,11 +274,13 @@ async function createJobRecord(db: Db, input: NewJob): Promise<(NewJobResult & {
     // A guest, or a team member waiting on the owner, cannot commit the owner to a surcharge.
     // Their job starts as standard and the owner chooses when they give the go-ahead.
     const asked = urgencyOf(input);
-    const urgency: Urgency = input.reportedBy === "guest" || teamAsks ? "standard" : asked;
+    // A free quote visit (painters, DECISIONS.md, 2026-12-07) is never urgent or an emergency.
+    const freeQuote = !item && isFreeQuoteTrade(trade);
+    const urgency: Urgency = input.reportedBy === "guest" || teamAsks || freeQuote ? "standard" : asked;
     const urgent = isRush(urgency);
     const afterHours = urgent && isAfterHours(at, market);
     const urgentIncluded = urgency === "urgent" && (await urgentIsIncluded(tx, property, tier, market.timezone, at));
-    const lines = initialLines(market, { item, urgent: urgency === "urgent", emergency: urgency === "emergency", afterHours, urgentIncluded });
+    const lines = initialLines(market, { item, freeQuote, urgent: urgency === "urgent", emergency: urgency === "emergency", afterHours, urgentIncluded });
     const responseHours = promiseHours(urgency, tier, market.emergencyResponseMinutes);
     const what = asked === "emergency" ? "an emergency" : "urgent";
     const urgentNote = input.reportedBy === "guest" ? `Guest says this is ${what}.` : `${input.reporterName?.trim() || "Your team"} says this is ${what}.`;
@@ -374,12 +378,13 @@ async function approveGuestReportRecord(db: Db, jobId: string, choice: { urgent:
     const problem = await cardProblem(tx, job.ownerId, market.country, at, market.timezone);
     if (problem) return { ok: false, message: cardProblemWords(problem) };
     const item = job.menuItemId ? await getMenuItem(tx, job.menuItemId) : null;
-    const urgency = urgencyOf(choice);
+    const freeQuote = !job.menuItemId && isFreeQuoteTrade(job.trade);
+    const urgency = freeQuote ? "standard" : urgencyOf(choice);
     const afterHours = isRush(urgency) && isAfterHours(at, market);
     const urgentIncluded = urgency === "urgent" && (await urgentIsIncluded(tx, property, tier, market.timezone, at));
     const lines = initialLines(market, {
       item: item ? { name: item.name, ownerPriceCents: item.ownerPriceCents, tradiePayoutCents: item.tradiePayoutCents } : null,
-      urgent: urgency === "urgent", emergency: urgency === "emergency", afterHours, urgentIncluded,
+      freeQuote, urgent: urgency === "urgent", emergency: urgency === "emergency", afterHours, urgentIncluded,
     });
     await tx.query("update public.job_lines set status = 'void' where job_id = $1::uuid and status = 'active'", [jobId]);
     await insertLines(tx, jobId, lines, { at });

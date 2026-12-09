@@ -27,6 +27,38 @@ tradie documents are handled.
 
 ---
 
+## 2026-12-07 — Painting is priced by a free quote; small parts stay NZ$20; no retainer for now
+
+Joe's decisions on 7 December 2026, after a full review of every rate against live Admin.
+
+- **Painting: a free visit to quote, then the painter's own price.** Joe did not know what a fair fixed or hourly
+  painting price is, so painting is priced by quote. The owner books "Painter" (its own tile on the report form,
+  "Free quote"), and the painter comes to look and send a price. **The visit is free** (Joe picked free over the
+  NZ$225 call-out credited back, 7 Dec): NZ painters quote for free, and HostFix earns its 15% on the quote once the
+  owner approves it. This replaces the NZ$90 + GST an hour idea of 3 December (which had a travel charge that clashed
+  with "no travel charge anywhere", 2026-11-26) and the Remarkable Coatings re-price of PT-01 to PT-03.
+  - Built as a trade flag, `freeQuote` in `config/trades.ts` (`isFreeQuoteTrade`); painter only. An off-menu job in such
+    a trade starts with one NZ$0 line, "Free quote visit" (`initialLines`), so nothing is held, charged or paid for the
+    visit, the call-out credit is NZ$0, and "could not get in" or a cancel after Arrived also come to NZ$0.
+  - Always booked as **standard** (create, preview, the owner's go-ahead): no urgent, emergency or after-hours on a
+    quote visit. The target is the usual 24 hours.
+  - **The painter's quote always waits for the owner's yes** (`submitQuote` in `src/lib/jobs/work.ts`), even under the
+    property's no-ask limit: the owner booked a price, not the work.
+  - Words changed: the report form, the owner's go-ahead card, the tradie's offer page and job page. Tests:
+    `tests/unit/free-quote.test.ts`.
+  - **Admin, by hand:** switch off PT-01, PT-02 and PT-03 in Queenstown and Wānaka, so painting is only booked by quote.
+    The seed file is unchanged (it only fills an empty database).
+  - Not changed: the owner terms and the tradie agreement still describe only the paid call-out. They change once,
+    with the final version (2026-12-03). A "Not sure" job that staff later move to painter keeps its NZ$225 call-out
+    line; staff can adjust it by hand.
+- **Small parts included: NZ$20**, as already set (2026-11-23). The NZ$30 in an older review was wrong.
+- **No retainer for the first months.** The Portfolio retainer stays hidden (`PORTFOLIO_OFFERED = false`, 2026-11-30)
+  and is to be unticked "Offered to new members" in Admin (Queenstown and Wānaka).
+- **Heat pump add-ons stay off** (HP-01 extra unit, PV-03 filter clean, NZ$105 each): the app cannot attach an
+  add-on to a job yet, and no heat pump technician has checked the price.
+
+---
+
 ## 2026-12-07 — Plumbing: NZ$260 call-out and first hour, then the hourly rate
 
 Approved by the founder (7 Dec 2026), after plumbers turned down one fixed price per job ("too many variables").
@@ -44,6 +76,8 @@ Migration `20261218000000_plumbing_call_out_first_hour.sql`. No code change.
 - **Not changed, still to decide**: the market-wide off-menu call-out (`diagnosis_fee_cents`, NZ$225 / NZ$190) also
   applies to off-menu plumbing and to "not the job described" on a plumbing job; a per-trade call-out would need code.
   `seed/menu-queenstown.json` keeps the old plumbing prices (it only fills an empty database; the tests use it).
+
+---
 
 ## 2026-12-06 — A tradie can work in more than one town
 
