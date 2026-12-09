@@ -59,6 +59,26 @@ Joe's decisions on 7 December 2026, after a full review of every rate against li
 
 ---
 
+## 2026-12-07 — Plumbing: NZ$260 call-out and first hour, then the hourly rate
+
+Approved by the founder (7 Dec 2026), after plumbers turned down one fixed price per job ("too many variables").
+Migration `20261218000000_plumbing_call_out_first_hour.sql`. No code change.
+
+- **Every plumbing menu job (PL-01 to PL-08, WI-01 to WI-04) in Queenstown and Wānaka is now NZ$260 for the owner,
+  NZ$221 for the plumber** (85%; NZ$192.17 + GST). It is the call-out and the first hour on site, whatever the job.
+- **After the first hour**: the existing quote at the fixed plumber rate, NZ$170 an hour for the owner (NZ$144.50,
+  i.e. NZ$125.65 + GST, for the plumber), in quarter hours, up to NZ$1,000. Over NZ$1,000 the plumber prices it their
+  own way and the owner always approves (50% deposit rule unchanged). Parts on top, as before.
+- **Surcharges unchanged** and still stack: urgent +NZ$50 (plumber NZ$42.50), emergency +NZ$150 (NZ$127.50), after
+  hours +NZ$140 (NZ$119). The plumber's take for the call-out and first hour, before GST: standard 192, urgent 229,
+  emergency 303, after hours 296, urgent + after hours 333, emergency + after hours 407.
+- **What this sent**: the 7 Dec win-back email to 36 plumbers states exactly these numbers.
+- **Not changed, still to decide**: the market-wide off-menu call-out (`diagnosis_fee_cents`, NZ$225 / NZ$190) also
+  applies to off-menu plumbing and to "not the job described" on a plumbing job; a per-trade call-out would need code.
+  `seed/menu-queenstown.json` keeps the old plumbing prices (it only fills an empty database; the tests use it).
+
+---
+
 ## 2026-12-06 — A tradie can work in more than one town
 
 Joe asked on 6 December 2026 why a tradie could not sit in both Queenstown and Wānaka. There was no business reason:
