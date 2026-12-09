@@ -9,7 +9,7 @@ import sys, subprocess, numpy as np, cv2
 SRC, OUT = sys.argv[1], sys.argv[2]
 STILLS = [float(t) for t in sys.argv[4].split(",")] if len(sys.argv) > 4 and sys.argv[3] == "--stills" else None
 W, H, F = 1080, 1920, 30
-EYE_LIFT, FACE_LIFT, WARM_CR, WARM_CB, SAT = 0.70, 0.12, 7.0, -5.0, 1.07
+EYE_LIFT, FACE_LIFT, WARM_CR, WARM_CB, SAT = 0.70, 0.12, 2.5, -1.5, 1.0
 MODEL = sys.path[0] + "/../facemodel/yunet.onnx"
 det = cv2.FaceDetectorYN.create(MODEL, "", (270, 480), 0.6)
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
