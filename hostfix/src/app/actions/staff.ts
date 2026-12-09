@@ -35,7 +35,7 @@ import { joinableMarkets } from "@/lib/markets/launch";
 import { paymentsFor } from "@/lib/payments";
 import { getOwner } from "@/lib/owners/service";
 import {
-  createTradie, getTradie, markLicenceVerified, markRecordCheckSeen, saveLicence, setSlot, setTradieAreas, setTradieStatus, swapSlots, TradieError, updateTradie, type TradieStatus,
+  createTradie, getTradie, markLicenceVerified, markRecordCheckSeen, saveLicence, setSlot, setTradieAreas, setTradieMarkets, setTradieStatus, swapSlots, TradieError, updateTradie, type TradieStatus,
 } from "@/lib/tradies/service";
 import { isUuid } from "@/lib/uuid";
 import { getFileStore } from "@/lib/files/store";
@@ -457,6 +457,24 @@ export async function staffSaveTradieAreas(_previous: FormState, formData: FormD
   }
   revalidatePath(`/admin/tradies/${tradieId}`);
   return { done: "Areas saved. Offers now come for those areas only." };
+}
+
+/** Staff choose the other towns a tradie also takes jobs in (DECISIONS.md, 2026-12-06). */
+export async function staffSaveTradieTowns(_previous: FormState, formData: FormData): Promise<FormState> {
+  const staff = await requireStaff();
+  const tradieId = text(formData, "tradieId");
+  let also: string[] = [];
+  try {
+    const saved = await setTradieMarkets(await getDb(), tradieId, list(formData, "alsoMarkets"), staff.actor);
+    if (!saved) return { message: "We could not find that tradie." };
+    also = saved.alsoMarkets;
+  } catch (error) {
+    if (error instanceof TradieError) return problem(formData, error.message, { alsoMarkets: error.message });
+    throw error;
+  }
+  revalidatePath(`/admin/tradies/${tradieId}`);
+  revalidatePath("/admin/tradies");
+  return { done: also.length > 0 ? "Towns saved. They are offered jobs in each town, in the areas ticked below." : "Saved. They take jobs in their home town only." };
 }
 
 /** Staff set the service area of a property whose suburb did not match one (DECISIONS.md, 2026-11-26). */

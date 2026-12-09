@@ -29,8 +29,8 @@ import { createTradie, saveLicence, TRADIE_AGREEMENT_VERSION, TradieError, updat
  *      they signed on the website is recorded when it is the current version, so they are not asked to agree twice.
  *   4. Nothing is approved by this. A person still checks the insurance, the licence and the criminal record check.
  *
- * A tradie belongs to ONE town in the app. One who ticked areas in two is saved in the town where they ticked the
- * most, and the other town's areas are written in their notes for a person to see.
+ * A tradie has ONE home town in the app and can also work in others (DECISIONS.md, 2026-12-06). One who ticked areas
+ * in two towns has the town where they ticked the most as home and takes jobs in the other too, in the areas ticked.
  */
 
 export const WEBSITE_SIGNUPS_URL = "https://hostfix.co.nz/api/app-tradie-signups";
@@ -165,9 +165,11 @@ export type SignupPlan = {
    * Christchurch, say). They stay on the website's list until their town opens; they are never put in another town.
    */
   market: string | null;
-  /** Their areas in that town, in the app's keys. Null: every area of the town (they ticked none). */
+  /** Other open towns where they ticked areas: they take jobs there too (DECISIONS.md, 2026-12-06). */
+  also: string[];
+  /** Their areas across those towns, in the app's keys. Null: every area of the town (they ticked none). */
   areas: string[] | null;
-  /** Areas they ticked in another town, as the website named them: written in their notes. */
+  /** Areas they ticked in a town the app has not opened, as the website named them: written in their notes. */
   elsewhere: string[];
   trades: string[];
   /** Trades the app does not know. */
@@ -190,20 +192,28 @@ export function planSignup(signup: WebsiteSignup, marketSlugs: readonly string[]
   }
   let market: string | null = null;
   let areas: string[] | null = null;
+  let also: string[] = [];
   if (byMarket.size > 0) {
     // The town where they ticked the most; the towns' own order settles a tie.
-    market = [...byMarket.keys()].sort((a, b) => byMarket.get(b)!.length - byMarket.get(a)!.length || marketSlugs.indexOf(a) - marketSlugs.indexOf(b))[0]!;
-    areas = byMarket.get(market)!;
+    const order = [...byMarket.keys()].sort((a, b) => byMarket.get(b)!.length - byMarket.get(a)!.length || marketSlugs.indexOf(a) - marketSlugs.indexOf(b));
+    market = order[0]!;
+    // Areas ticked in another open town make them a tradie there too (DECISIONS.md, 2026-12-06).
+    also = order.slice(1);
+    areas = order.flatMap((slug) => byMarket.get(slug)!);
   } else if (QUEENSTOWN_WORDS.test(signup.towns) && marketSlugs.includes("queenstown")) {
     market = "queenstown";
+    // No boxes ticked (the earliest sign-ups) but they typed both towns: they take jobs in both, every area.
+    if (WANAKA_WORDS.test(signup.towns) && marketSlugs.includes("wanaka")) also = ["wanaka"];
   } else if (WANAKA_WORDS.test(signup.towns) && marketSlugs.includes("wanaka")) {
     market = "wanaka";
   }
-  const elsewhere = signup.areas.filter((key) => WEBSITE_AREAS[key] && WEBSITE_AREAS[key]!.market !== market).map((key) => key.replace(/_/g, " "));
+  // Areas ticked in a town the app has not opened: written in their notes, never put in another town.
+  const elsewhere = signup.areas.filter((key) => WEBSITE_AREAS[key] && WEBSITE_AREAS[key]!.market !== market && !also.includes(WEBSITE_AREAS[key]!.market)).map((key) => key.replace(/_/g, " "));
   const trades = validTrades(signup.trades);
   const digits = signup.phone.replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
   return {
     market,
+    also,
     areas,
     elsewhere,
     trades,
@@ -320,7 +330,7 @@ export async function importSignup(
       businessName: signup.businessName ?? signup.fullName, trades: plan.trades, daysAvailable: plan.days,
       hoursFrom: signup.hoursFrom, hoursTo: signup.hoursTo,
       gstRegistered: signup.gstRegistered, gstNumber: signup.gstNumber, lbpNumber: signup.lbpNumber,
-      licences: [], areas: plan.areas,
+      licences: [], areas: plan.areas, alsoMarkets: plan.also,
     });
     tradieId = created.tradieId;
   } catch (error) {
@@ -336,7 +346,8 @@ export async function importSignup(
   const about = [
     `Signed up on the website ${signup.signedAt.slice(0, 10)}${signup.signatureName ? `, signing as "${signup.signatureName}"` : ""}.`,
     signup.towns ? `Towns they typed: ${signup.towns}.` : "",
-    plan.elsewhere.length > 0 ? `They also ticked areas in another town (${plan.elsewhere.join(", ")}). A tradie is in one town in the app for now.` : "",
+    plan.also.length > 0 ? `They ticked areas in ${plan.also.length + 1} towns, so they take jobs in each (home town: ${market}; also: ${plan.also.join(", ")}).` : "",
+    plan.elsewhere.length > 0 ? `They also ticked areas in a town the app has not opened (${plan.elsewhere.join(", ")}).` : "",
     plan.unknownTrades.length > 0 ? `They also chose: ${plan.unknownTrades.join(", ")}.` : "",
     signup.recordUrl ? "Criminal record check: uploaded with their sign-up." : signup.recordRequested ? "Criminal record check: they will send it before their first job." : "",
   ].filter(Boolean).join(" ");

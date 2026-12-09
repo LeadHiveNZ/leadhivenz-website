@@ -39,6 +39,8 @@ export default async function TradieHome({ searchParams }: { searchParams: Searc
   const tradie = await getTradie(db, viewer.tradieId);
   if (!tradie) return <Notice tone="error" title="We could not find your tradie profile" />;
   const market = await getMarket(db, tradie.market);
+  // Other towns they also take jobs in (DECISIONS.md, 2026-12-06).
+  const alsoTowns = (await Promise.all(tradie.alsoMarkets.map((slug) => getMarket(db, slug)))).flatMap((town) => (town ? [town.name] : []));
   const zone = market?.timezone ?? "Pacific/Auckland";
   const at = now();
   const offers = tradie.status === "approved" ? await listLiveOffersForTradie(db, tradie.id, at) : [];
@@ -55,7 +57,7 @@ export default async function TradieHome({ searchParams }: { searchParams: Searc
     <div className="space-y-7">
       <div>
         <h1 className="display text-[1.75rem] text-ink sm:text-4xl">{tradie.businessName}</h1>
-        <p className="mt-1 text-muted">{market?.name ?? tradie.market}</p>
+        <p className="mt-1 text-muted">{[market?.name ?? tradie.market, ...alsoTowns].join(" and ")}</p>
       </div>
 
       <AgreementCard tradie={tradie} />

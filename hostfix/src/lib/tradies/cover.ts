@@ -107,7 +107,7 @@ export function afterHoursCover(market: Pick<Market, "hoursStart" | "hoursEnd" |
 /** The same, read from the database: approved tradies in the market. */
 export async function marketAfterHoursCover(db: Db, market: Pick<Market, "slug" | "hoursStart" | "hoursEnd" | "workDays">): Promise<AfterHoursCover[]> {
   const rows = await db.query<{ trades: string[]; days_available: string[]; hours_from: number | string; hours_to: number | string }>(
-    "select trades, days_available, hours_from, hours_to from public.tradies where market = $1 and status = 'approved'",
+    "select trades, days_available, hours_from, hours_to from public.tradies where (market = $1 or $1 = any(also_markets)) and status = 'approved'",
     [market.slug],
   );
   return afterHoursCover(market, rows.map((row) => ({ trades: row.trades, daysAvailable: row.days_available, hoursFrom: Number(row.hours_from), hoursTo: Number(row.hours_to) })));

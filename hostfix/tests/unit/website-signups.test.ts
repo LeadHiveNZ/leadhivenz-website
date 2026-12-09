@@ -62,11 +62,14 @@ describe("reading what the website sends", () => {
 });
 
 describe("where a signed tradie goes", () => {
-  it("is the town where they ticked the most areas, in the app's own area names", () => {
+  it("has the town where they ticked the most areas as home, and the other town as well (DECISIONS.md, 2026-12-06)", () => {
     const plan = planSignup(one(), SLUGS);
     expect(plan.market).toBe("queenstown");
-    expect(plan.areas).toEqual(["queenstown-central", "frankton", "lake-hayes"]);
-    expect(plan.elsewhere).toEqual(["wanaka town", "hawea"]);
+    expect(plan.also).toEqual(["wanaka"]);
+    expect(plan.areas).toEqual(["queenstown-central", "frankton", "lake-hayes", "wanaka-town", "hawea"]);
+    expect(plan.elsewhere).toEqual([]);
+    // With only Queenstown open in the app, the Wānaka ticks are a note and nothing more.
+    expect(planSignup(one(), ["queenstown"])).toMatchObject({ market: "queenstown", also: [], areas: ["queenstown-central", "frankton", "lake-hayes"], elsewhere: ["wanaka town", "hawea"] });
     expect(plan.days).toEqual(["mon", "tue", "wed", "thu", "fri"]);
     expect(plan.phone).toBe("+64215550142");
   });
@@ -75,7 +78,9 @@ describe("where a signed tradie goes", () => {
     expect(planSignup(one({ areas: ["wanaka_town", "albert_town", "cardrona"] }), SLUGS)).toMatchObject({ market: "wanaka", areas: ["wanaka-town", "albert-town", "cardrona"], elsewhere: [] });
     // The earliest sign-ups were not asked for areas: every area of the town they typed.
     expect(planSignup(one({ areas: [], towns: "Lake Hāwea" }), SLUGS)).toMatchObject({ market: "wanaka", areas: null });
-    expect(planSignup(one({ areas: [], towns: "Queenstown, arrowtown, cromwell, wanaka" }), SLUGS)).toMatchObject({ market: "queenstown", areas: null });
+    // Typed both towns: home in Queenstown and takes Wānaka jobs too, every area of each.
+    expect(planSignup(one({ areas: [], towns: "Queenstown, arrowtown, cromwell, wanaka" }), SLUGS)).toMatchObject({ market: "queenstown", also: ["wanaka"], areas: null });
+    expect(planSignup(one({ areas: [], towns: "Queenstown / Arrowtown" }), SLUGS)).toMatchObject({ market: "queenstown", also: [], areas: null });
     // A tradie somewhere the app has not opened is never put in another town.
     for (const towns of ["", "Christchurch", "Auckland, North Shore", "Dunedin and Mosgiel"]) {
       expect(planSignup(one({ areas: [], towns }), SLUGS)).toMatchObject({ market: null, areas: null });
@@ -140,14 +145,14 @@ describe("bringing a signed tradie into the app", () => {
       name: "Sam Sparks", businessName: "Sparks Electrical Limited", phone: "+64215550142", email: "sam@example.com", market: "queenstown",
       status: "applied", trades: ["electrician"], daysAvailable: ["mon", "tue", "wed", "thu", "fri"], hoursFrom: 7, hoursTo: 19,
       gstRegistered: true, gstNumber: "123456789", insurer: "DUAL", insurancePolicyNumber: "PB/08314", insuranceExpiresOn: "2027-11-25",
-      areas: ["queenstown-central", "frankton", "lake-hayes"], agreementVersion: TRADIE_AGREEMENT_VERSION,
+      alsoMarkets: ["wanaka"], areas: ["queenstown-central", "frankton", "lake-hayes", "wanaka-town", "hawea"], agreementVersion: TRADIE_AGREEMENT_VERSION,
     });
     // Not approved by this: a person still does that.
     expect(tradie.approvedAt).toBeNull();
     expect(tradie.recordCheckSeenAt).toBeNull();
     // The agreement is dated when they signed it on the website, not when it was brought in.
     expect(tradie.agreedAt?.toISOString()).toBe("2026-11-30T04:04:06.607Z");
-    expect(tradie.notes).toContain("They also ticked areas in another town (wanaka town, hawea)");
+    expect(tradie.notes).toContain("They ticked areas in 2 towns, so they take jobs in each (home town: queenstown; also: wanaka)");
     expect(tradie.notes).toContain("they will send it before their first job");
     expect(await listLicences(t.db, tradie.id)).toMatchObject([{ trade: "electrician", licenceNumber: "EW142692", expiresOn: "2028-10-30", verifiedAt: null }]);
     const certificates = await listInsuranceCertificates(t.db, tradie.id);

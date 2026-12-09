@@ -36,7 +36,25 @@ export async function WebsiteSignups() {
   // Signed tradies in a town the app has not opened: kept on the website's list, never put in another town.
   const elsewhere = notIn.filter((signup) => planSignup(signup, slugs).market === null);
   const waiting = notIn.filter((signup) => planSignup(signup, slugs).market !== null);
-  if (notIn.length === 0) return null;
+  if (notIn.length === 0) {
+    if (list.signups.length === 0) return null;
+    // Nothing left to bring in. Say so, and say where they went: a section that just vanishes reads as "it did not
+    // work", and a tradie saved in the other town is not in the list the founder is looking at.
+    const inApp = await db.query<{ market: string; waiting: number; total: number }>(
+      `select market, count(*) filter (where status = 'applied')::int as waiting, count(*)::int as total
+         from public.tradies where website_signup_id is not null and status <> 'removed' group by market`,
+    );
+    const towns = markets
+      .map((market) => ({ name: market.name, row: inApp.find((row) => row.market === market.slug) }))
+      .filter((town) => town.row)
+      .map((town) => `${town.name}: ${town.row!.total} (${town.row!.waiting} waiting for approval)`);
+    return (
+      <Notice tone="good" title={`All ${list.signups.length} tradies who signed up on the website are in the app`}>
+        There is nobody left to bring in, so there is no button. {towns.join(". ")}
+        {towns.length > 0 ? ". " : ""}Tap a town above to see its tradies, then tap a tradie&rsquo;s name in the list below to check their insurance and approve them.
+      </Notice>
+    );
+  }
   const label = (keyOf: string) => trades.find((trade) => trade.key === keyOf)?.label ?? keyOf;
 
   return (
@@ -65,7 +83,8 @@ export async function WebsiteSignups() {
               </p>
               <p className="mt-1.5 text-sm text-muted">
                 Goes into <span className="font-semibold text-ink">{town}</span>
-                {plan.elsewhere.length > 0 ? `. Also ticked: ${plan.elsewhere.join(", ")}` : ""}
+                {plan.also.length > 0 ? `, and also takes jobs in ${plan.also.map((slug) => markets.find((market) => market.slug === slug)?.name ?? slug).join(", ")}` : ""}
+                {plan.elsewhere.length > 0 ? `. Also ticked, in towns not open yet: ${plan.elsewhere.join(", ")}` : ""}
                 {signup.towns ? `. They typed: ${signup.towns}` : ""}
               </p>
               <ActionForm action={bringInWebsiteSignup} className="mt-3">

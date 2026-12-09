@@ -14,7 +14,11 @@ import { brand } from "@config/brand";
  * `notice` is a boxed line above the page's own words. Used before launch to say that one final version is coming
  * (DECISIONS.md, 2026-12-03); it is not part of the agreement and does not change its version.
  */
-export function LegalPage({ title, updated, intro, notice, children }: { title: string; updated: string; intro: string; notice?: string; children: ReactNode }) {
+/**
+ * `operator` names who runs the service on this page's footer, when it differs from `brand.legalName` (the privacy
+ * statement names HOSTFIX LIMITED from 9 Dec 2026; the agreements move to the company separately).
+ */
+export function LegalPage({ title, updated, intro, notice, operator, children }: { title: string; updated: string; intro: string; notice?: string; operator?: string; children: ReactNode }) {
   const contact = brand.contact.email.includes("[EDIT") ? null : brand.contact.email;
   return (
     <main className="flex-1 bg-sand">
@@ -29,7 +33,7 @@ export function LegalPage({ title, updated, intro, notice, children }: { title: 
         </div>
         <footer className="mt-12 border-t border-line pt-6 text-sm text-muted">
           <p>
-            {brand.legalName.includes("[EDIT") ? brand.name : brand.legalName}, trading as {brand.name}, New Zealand.
+            {operator ?? (brand.legalName.includes("[EDIT") ? brand.name : brand.legalName)}, trading as {brand.name}, New Zealand.
             {contact ? (
               <>
                 {" "}

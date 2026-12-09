@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { inviteTradie, recordCheckSeen, staffSaveLicence, staffSaveTradie, staffSaveTradieAreas, staffSetTradieStatus, staffUploadCertificate, verifyLicence } from "@/app/actions/staff";
+import { inviteTradie, recordCheckSeen, staffSaveLicence, staffSaveTradie, staffSaveTradieAreas, staffSaveTradieTowns, staffSetTradieStatus, staffUploadCertificate, verifyLicence } from "@/app/actions/staff";
 import { ActionForm, Area, CheckList, Checks, Field, FileInput, Tick } from "@/components/forms/ActionForm";
 import { HoursFields } from "@/components/forms/HoursFields";
 import { CERTIFICATE_ACCEPT } from "@/components/forms/Fields";
@@ -17,13 +17,13 @@ import { getDb } from "@/lib/db";
 import { fileStoreReady } from "@/lib/files/store";
 import { listInsuranceCertificates } from "@/lib/tradies/certificate";
 import { listJobsForTradie } from "@/lib/jobs/store";
-import { getMarket } from "@/lib/markets/store";
+import { getMarket, listMarkets } from "@/lib/markets/store";
 import { displayPhone } from "@/lib/phone";
 import {
   FLAG_DAYS, flagsNeedReview, laterWave, MIN_ARRIVALS, needsReview, NO_SHOW_DAYS, ON_TIME_TARGET, onTimeRecords, recentFlags, recentNoShows, tradieTrust, TRUSTED_FINISHED_JOBS,
 } from "@/lib/tradies/reliability";
 import { SCORE_DAYS, scorecards } from "@/lib/tradies/scorecard";
-import { getTradie, listLicences, listSlots, insuranceProblem, TRADIE_AGREEMENT_VERSION } from "@/lib/tradies/service";
+import { getTradie, listLicences, listSlots, insuranceProblem, TRADIE_AGREEMENT_VERSION, tradieMarkets } from "@/lib/tradies/service";
 import { formatMoney } from "@/lib/money";
 import { balanceOwed } from "@/lib/billing/chargebacks";
 import { hoursByJobType, marketQuoteRate, QUOTE_RATE_FLOOR, QUOTE_RATE_MIN_JOBS, QUOTE_RATE_MULTIPLE, quoteRate, quoteRateFlagged } from "@/lib/tradies/quote-rate";
@@ -57,7 +57,12 @@ export default async function StaffTradiePage({ params, searchParams }: { params
   if (!market) notFound();
   const licences = await listLicences(db, tradie.id);
   const certificates = await listInsuranceCertificates(db, tradie.id);
-  const slots = (await listSlots(db, market.slug)).filter((slot) => slot.tradieId === tradie.id);
+  // Every town they work in, home town first (DECISIONS.md, 2026-12-06), and the other towns they could be added to.
+  const allMarkets = await listMarkets(db);
+  const towns = tradieMarkets(tradie).flatMap((slug) => allMarkets.filter((candidate) => candidate.slug === slug));
+  const otherTowns = allMarkets.filter((candidate) => candidate.slug !== market.slug && candidate.country === market.country && candidate.timezone === market.timezone);
+  const areaOptions = towns.flatMap((town) => town.areas.map((area) => ({ key: area.key, label: towns.length > 1 ? `${town.name}: ${area.name}` : area.name })));
+  const slots = (await Promise.all(towns.map((town) => listSlots(db, town.slug)))).flat().filter((slot) => slot.tradieId === tradie.id);
   const card = (await scorecards(db, market.slug)).find((candidate) => candidate.tradieId === tradie.id);
   const jobs = await listJobsForTradie(db, tradie.id, { limit: 12 });
   const at = now();
@@ -228,7 +233,7 @@ export default async function StaffTradiePage({ params, searchParams }: { params
               { label: "Email", value: tradie.email ?? "None" },
               { label: "Joined", value: formatDate(tradie.createdAt, market.timezone) },
               ...(slots.length > 0
-                ? [{ label: "First pick for", value: slots.map((slot) => `${findTrade(slot.trade)?.label ?? slot.trade} (${slot.rank === 1 ? "first choice" : "backup"})`).join(", ") }]
+                ? [{ label: "First pick for", value: slots.map((slot) => `${findTrade(slot.trade)?.label ?? slot.trade} (${slot.rank === 1 ? "first choice" : "backup"}${towns.length > 1 ? `, ${towns.find((town) => town.slug === slot.market)?.name ?? slot.market}` : ""})`).join(", ") }]
                 : []),
             ]}
           />
@@ -264,7 +269,28 @@ export default async function StaffTradiePage({ params, searchParams }: { params
         </div>
       </div>
 
-      {market.areas.length > 0 && (
+      {otherTowns.length > 0 && (
+        <Card className="sm:p-6">
+          <SectionTitle>Towns they work in</SectionTitle>
+          <p className="mb-3 text-muted">
+            Home town: <span className="font-semibold text-ink">{market.name}</span>. Tick any other town they also take jobs in. They are then offered jobs there too, in the areas ticked below, and can be made first choice or backup
+            there.
+          </p>
+          <ActionForm action={staffSaveTradieTowns} className="space-y-4">
+            <input type="hidden" name="tradieId" value={tradie.id} />
+            <CheckList
+              name="alsoMarkets"
+              legend="Also takes jobs in"
+              hint="Ticking a town adds every one of its areas; narrow them below. Unticking it takes its areas away."
+              defaultValues={tradie.alsoMarkets}
+              options={otherTowns.map((town) => ({ key: town.slug, label: town.name }))}
+            />
+            <SubmitButton pendingLabel="Saving...">Save towns</SubmitButton>
+          </ActionForm>
+        </Card>
+      )}
+
+      {areaOptions.length > 0 && (
         <Card className="sm:p-6">
           <SectionTitle>Areas they cover</SectionTitle>
           <ActionForm action={staffSaveTradieAreas} className="space-y-4">
@@ -274,7 +300,7 @@ export default async function StaffTradiePage({ params, searchParams }: { params
               legend="Offers only come for properties in these areas"
               hint="A property with no area is offered to everyone. There is no travel charge."
               defaultValues={tradie.areas}
-              options={market.areas.map((area) => ({ key: area.key, label: area.name }))}
+              options={areaOptions}
             />
             <SubmitButton pendingLabel="Saving...">Save areas</SubmitButton>
           </ActionForm>

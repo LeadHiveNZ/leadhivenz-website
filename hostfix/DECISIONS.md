@@ -9,6 +9,24 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-09 — The privacy statement names HOSTFIX LIMITED and says how verification documents are held
+
+HOSTFIX LIMITED was incorporated on 3 December 2026 (company 9476293, NZBN 9429054128989, registered office 5 Bovett
+Place, Wānaka). Joe asked on 9 December 2026 for the privacy statement to name it, and a cleaner prospect asked how
+tradie documents are handled.
+
+- `/legal/privacy` names the company (section 1 and the footer, through `LegalPage`'s `operator`). The terms, the
+  tradie agreement and `brand.legalName` still say Joe Ingram: moving the contracts is a separate step.
+- New paragraph on verification documents, written from the code: the certificate is copied from the website's private
+  `tradie-docs` bucket by a 10-minute link and kept in the app's private bucket (`canView`: the tradie and staff only);
+  the record check is never copied, only `record_check_seen_at/by`.
+- Promise: uploaded record checks and certificates are deleted within 3 months of not being approved or leaving. Nothing
+  deletes them automatically yet. Until it does, someone on the team does it by hand.
+- Texts are described as coming once texting is switched on (ClickSend is not live).
+- The public website's own `/privacy` page (Lovable) was rewritten the same day to match.
+
+---
+
 ## 2026-12-07 — Painting is priced by a free quote; small parts stay NZ$20; no retainer for now
 
 Joe's decisions on 7 December 2026, after a full review of every rate against live Admin.
@@ -38,6 +56,37 @@ Joe's decisions on 7 December 2026, after a full review of every rate against li
   and is to be unticked "Offered to new members" in Admin (Queenstown and Wānaka).
 - **Heat pump add-ons stay off** (HP-01 extra unit, PV-03 filter clean, NZ$105 each): the app cannot attach an
   add-on to a job yet, and no heat pump technician has checked the price.
+
+---
+
+## 2026-12-06 — A tradie can work in more than one town
+
+Joe asked on 6 December 2026 why a tradie could not sit in both Queenstown and Wānaka. There was no business reason:
+each tradie had been given exactly one market when the app was built. The towns are an hour apart and share tradies
+(4 of the first 13 website sign-ups ticked areas in both), and Wānaka had two tradies of its own.
+
+- **One home town, plus any others.** `tradies.market` stays the home town (their hours, their payout account's
+  country, their admin page). `tradies.also_markets` is the other towns they take jobs in. `tradies.areas` now holds
+  the area keys of every town they work in, so no two towns may use the same area key (`tests/unit/tradie-towns.test.ts`).
+- **Every "who is in this town's network" rule asks home or also** (`worksIn` in `src/lib/tradies/service.ts`): who is
+  offered a job, who can still accept, first choice and backup, the ready counts, area cover, scorecards, the tradie
+  list, after-hours cover, and who is texted about a fee change. Never write `t.market = $1` for that again.
+- **Same country and time zone only.** A payout account belongs to one country and a tradie's hours are one set of
+  clock times, so a town in another country is refused in words.
+- **Staff switch a town on** on the tradie's admin page ("Towns they work in"). Switching one on adds all its areas,
+  narrowed on the areas list below; switching it off takes its areas and any slot held there. The tradie sees every
+  town's areas on their own profile and can narrow them, but cannot add a town themselves.
+- **Website sign-ups**: areas ticked in a second open town make them a tradie there too (`planSignup`, `also`). The
+  four already brought in or signed (Sean Du Preez, Sam Burton, Nicholas Vinsen, Mark Taylor) get their Wānaka areas
+  from the migration `20261216000000_tradie_also_markets.sql`, matched by website sign-up.
+- **Set from their sign-up, not from memory** (Joe, 7 December 2026: "I can't remember which tradie did what"). The
+  migration `20261217000000_towns_from_signups.sql` gives each of the 13 website tradies any town and area from their
+  sign-up that they are missing, and never takes one away. A sign-up with no boxes ticked who typed both towns
+  (HighTech Electrical) works in both, every area; `planSignup` now does the same for anyone new. The migration says
+  what it found in the build log ("[database] note: ..."), because `scripts/migrate.ts` now prints notices.
+- A first-choice or backup slot is per town: first choice in Queenstown is not first choice in Wānaka until set there.
+- NOT DONE: the "Add a tradie" form and the old lead-to-tradie path only set a home town; add other towns on the
+  tradie's page afterwards. Scorecard figures are the tradie's whole record, not split by town.
 
 ---
 
