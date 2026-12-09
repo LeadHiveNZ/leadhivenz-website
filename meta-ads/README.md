@@ -293,3 +293,21 @@ West Coast is still in the handyman targeting while Ian Sands' spot is unresolve
 - Open Areas page on leadhivenz.com should match these lists, and Hawke's Bay, Hamilton, Tauranga, Wellington handyman and Dunedin sparky were previously marked sold.
 
 **8 Dec 2026:** LeadHive Handyman campaign (120252059969580026) daily budget raised **$10 to $30/day** on Joe's instruction (budget is set at campaign level, so set_adset_budget is rejected). Sparky unchanged at $10/day. Palmerston North added to Handyman targeting the same day.
+
+## Audit 9 Dec 2026 (30 Nov – 9 Dec, account 980467938118272, NZD)
+
+| Campaign | Spend | Meta leads | Real (area-check emails / DB) | Verdict |
+|---|---|---|---|---|
+| LeadHive Handyman (open regions) | $75.97 | 22 | 22 area-check emails (excl. Joe's test), $3.45 per lead | Working. 9 Dec alone: $22.93, 12 leads, CTR 5.2%, CPC $0.41 after new areas + $30/day |
+| LeadHive Sparky (open regions) | $67.72 | 2 | 3 electrician area checks (Deo 1 Dec, PSL 3 Dec, Ampup 9 Dec) | Weak overall ($33.86 per lead). 9 Dec after new areas: CTR 4.0%, CPC $0.86 vs 2.2% / $1.47 before |
+| HostFix Owners + PMs | $196.90 | 9 | 5 owner enquiries in DB, 2 tagged to Meta (both 7 Dec, ad2-price-list) | Leak: $39 to $98 per real enquiry, no approved tradies or plumber to serve them. Still ACTIVE $20/day |
+| HostFix Tradies | $135.89 | 12 | 12 tagged hand-ups, all 30 Nov to 3 Dec | Paused, saturated |
+| The Tipsy Tui Messenger | $60.16 | n/a | n/a | Paused |
+| LeadHive Claude Workshop Live 16 Dec (AU) | $61.17 (9 Dec only) | 1 | n/a | New. $150/day budget, CPM $89.82, 18 clicks, $61 per lead so far |
+| LeadHive AU Roofer Partners (Instant Form) | $16.99 (9 Dec only) | 0 | n/a | New. $40/day, too early |
+| Old Instant Form Handyman and Sparky | $4.16 | 1 | n/a | Paused |
+
+Total $618.96, of which HostFix $332.79 (54%). Active daily budgets: Handyman $30, Sparky $10, HostFix Owners $20, Workshop $150, Roofers $40 (about $250/day if all run at cap).
+Handyman Meta leads reconcile with area-check emails almost 1:1, so LeadHive tracking is sound. Frequency is 1.1 to 1.4 everywhere, so no fatigue yet.
+Area-check spike: 13 handyman area checks on 9 Dec (NZ) and 3 more on 10 Dec, 9 of the 22 saying Auckland although only South Auckland is open; a "South Auckland Handyman & Builder" lead page exists (lead 29 Nov), so confirm that spot is free before selling it.
+Shared `Lead` pixel event across HostFix forms still not fixed (Meta shows 9 owner leads, DB shows 5).
