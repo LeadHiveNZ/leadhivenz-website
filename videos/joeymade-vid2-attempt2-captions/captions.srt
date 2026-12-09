@@ -124,7 +124,7 @@ in ads
 
 32
 00:00:22,180 --> 00:00:23,140
-two business accounts
+to business accounts
 
 33
 00:00:23,140 --> 00:00:24,260

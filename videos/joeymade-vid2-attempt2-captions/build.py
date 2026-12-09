@@ -5,7 +5,7 @@ W, H = 1080, 1920
 TOTAL = 35.467  # 1063 source frames (+1 so the overlay never runs short)
 END_CARD = 33.4  # CapCut end card starts here; no captions over it
 raw = json.load(open("words.json"))
-FIX = {(16.32, "it."): "it,", (16.63, "Edited"): "edited", (22.23, "to"): "two"}
+FIX = {(16.32, "it."): "it,", (16.63, "Edited"): "edited"}
 words = [dict(text=FIX.get((t, w), w), t=t) for w, t in raw]
 LINES = """Yesterday's video
 is one of the hardest
@@ -38,7 +38,7 @@ But the turning point
 for me is
 I've spent about $10,000
 in ads
-two business accounts
+to business accounts
 with no organic content.
 I'm literally
 wasting my money.
