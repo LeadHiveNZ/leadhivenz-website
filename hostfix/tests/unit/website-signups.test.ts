@@ -78,7 +78,9 @@ describe("where a signed tradie goes", () => {
     expect(planSignup(one({ areas: ["wanaka_town", "albert_town", "cardrona"] }), SLUGS)).toMatchObject({ market: "wanaka", areas: ["wanaka-town", "albert-town", "cardrona"], elsewhere: [] });
     // The earliest sign-ups were not asked for areas: every area of the town they typed.
     expect(planSignup(one({ areas: [], towns: "Lake Hāwea" }), SLUGS)).toMatchObject({ market: "wanaka", areas: null });
-    expect(planSignup(one({ areas: [], towns: "Queenstown, arrowtown, cromwell, wanaka" }), SLUGS)).toMatchObject({ market: "queenstown", areas: null });
+    // Typed both towns: home in Queenstown and takes Wānaka jobs too, every area of each.
+    expect(planSignup(one({ areas: [], towns: "Queenstown, arrowtown, cromwell, wanaka" }), SLUGS)).toMatchObject({ market: "queenstown", also: ["wanaka"], areas: null });
+    expect(planSignup(one({ areas: [], towns: "Queenstown / Arrowtown" }), SLUGS)).toMatchObject({ market: "queenstown", also: [], areas: null });
     // A tradie somewhere the app has not opened is never put in another town.
     for (const towns of ["", "Christchurch", "Auckland, North Shore", "Dunedin and Mosgiel"]) {
       expect(planSignup(one({ areas: [], towns }), SLUGS)).toMatchObject({ market: null, areas: null });

@@ -315,6 +315,14 @@ it when you change one.
   to the saved value (`src/components/jobs/ReportForm.tsx`, `src/components/forms/Fields.tsx`).
 - Next keeps the page you came from in the DOM, hidden. Browser tests must look at visible text only
   (`shown()` in `e2e/product.spec.ts`).
+- Never use a form someone can type into as a `<Suspense>` fallback. The fallback is on screen at once and is
+  thrown away when the per-visit part arrives (seconds later on a slow phone), with whatever was typed in it. Keep
+  the form in the fixed page and have the per-visit part send nothing unless its answer differs (`FormSlot` in
+  `src/components/landing/pages.tsx`; `e2e/leads.spec.ts` checks each lead form is sent once).
+- The browser tests' copies of the site redraw the whole page once just after it loads (they are built without
+  demo mode and run with it, so the "DEMO" strip arrives late; never on the live site). A test that types the
+  moment a page opens loses its first field. Wait first: `leadFormReady` in `e2e/helpers.ts` for the lead forms,
+  `settled` in `e2e/prelaunch-helpers.ts` elsewhere.
 
 ### Before saying something is done
 

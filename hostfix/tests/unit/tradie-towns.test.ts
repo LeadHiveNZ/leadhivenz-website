@@ -129,4 +129,33 @@ describe("what makes two towns safe to share", () => {
     expect([...after.areas].sort()).toEqual(["albert-town", "arrowtown", "cardrona", "frankton", "hawea", "luggate", "wanaka-town"]);
     expect((await getTradie(t.db, other.tradieId))!.alsoMarkets).toEqual([]);
   });
+
+  it("sets every website tradie's towns and areas from their sign-up, adding and never taking away", async () => {
+    await liveMarket(t.db);
+    const patrick = await makeTradie(t.db); // typed both towns before the tick boxes existed: Queenstown only until now
+    const chris = await makeTradie(t.db); // ticked Arrowtown only
+    const luke = await makeTradie(t.db); // a Wānaka tradie
+    const byHand = await makeTradie(t.db); // added by hand: no sign-up, never touched
+    await t.db.query("update public.tradies set website_signup_id = 'b0cb436d-1528-4fba-944f-69f7da71466e' where id = $1::uuid", [patrick.tradieId]);
+    // Chris has since added Gibbston himself: it stays.
+    await t.db.query("update public.tradies set website_signup_id = 'd22e4830-14bc-4f44-818f-b918601a0bee', areas = '{arrowtown,gibbston}' where id = $1::uuid", [chris.tradieId]);
+    await t.db.query("update public.tradies set website_signup_id = '661b491e-9e91-4533-8daa-49862e14d3a7', market = 'wanaka', areas = '{hawea}' where id = $1::uuid", [luke.tradieId]);
+    const before = (await getTradie(t.db, byHand.tradieId))!;
+    const sql = readFileSync(path.join(__dirname, "../../supabase/migrations/20261217000000_towns_from_signups.sql"), "utf8");
+    await t.db.exec(sql);
+    await t.db.exec(sql);
+
+    const p = (await getTradie(t.db, patrick.tradieId))!;
+    expect(p).toMatchObject({ market: "queenstown", alsoMarkets: ["wanaka"] });
+    expect([...p.areas].sort()).toEqual([...configMarkets.find((m) => m.slug === "queenstown")!.areas, ...configMarkets.find((m) => m.slug === "wanaka")!.areas].map((area) => area.key).sort());
+    const c = (await getTradie(t.db, chris.tradieId))!;
+    expect(c.alsoMarkets).toEqual([]);
+    expect([...c.areas].sort()).toEqual(["arrowtown", "gibbston"]);
+    const l = (await getTradie(t.db, luke.tradieId))!;
+    expect(l).toMatchObject({ market: "wanaka", alsoMarkets: [] });
+    expect([...l.areas].sort()).toEqual([...WANAKA_AREAS].sort());
+    expect(await getTradie(t.db, byHand.tradieId)).toEqual(before);
+    // Patrick is now offered Wānaka jobs.
+    expect(ids(await eligibleTradies(t.db, { ...inWanaka, area: "luggate" })).sort()).toEqual([patrick.tradieId, luke.tradieId].sort());
+  });
 });

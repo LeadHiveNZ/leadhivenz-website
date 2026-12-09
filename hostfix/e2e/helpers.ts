@@ -37,7 +37,22 @@ export function ownerDetails(overrides: Partial<OwnerDetails> = {}): OwnerDetail
   };
 }
 
+/**
+ * Waits until the lead form on screen has started up and can be typed into safely.
+ *
+ * A person cannot type in the first fraction of a second after a page opens; a test can. These test copies of the
+ * site redraw the whole page once, just after it loads (the "DEMO" strip: see DEMO_STRIP_NOISE in
+ * prelaunch-helpers.ts; it cannot happen on the live site), and anything typed before that redraw is thrown away:
+ * the first field came back empty and the form refused to send. The form fills in its hidden "when did this start"
+ * field as it starts up, which is after that redraw, so a value there means the form is the one that stays.
+ */
+export async function leadFormReady(page: Page) {
+  const started = page.locator("form").filter({ visible: true }).locator('input[name="startedAt"]');
+  await expect(started).not.toHaveValue("");
+}
+
 export async function fillOwnerForm(page: Page, details: OwnerDetails) {
+  await leadFormReady(page);
   await page.getByLabel("Your name").fill(details.name);
   await page.getByLabel("Mobile number").fill(details.phone);
   await page.getByLabel("Email").fill(details.email);

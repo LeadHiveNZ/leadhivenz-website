@@ -9,10 +9,28 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-09 — The privacy statement names HOSTFIX LIMITED and says how verification documents are held
+
+HOSTFIX LIMITED was incorporated on 3 December 2026 (company 9476293, NZBN 9429054128989, registered office 5 Bovett
+Place, Wānaka). Joe asked on 9 December 2026 for the privacy statement to name it, and a cleaner prospect asked how
+tradie documents are handled.
+
+- `/legal/privacy` names the company (section 1 and the footer, through `LegalPage`'s `operator`). The terms, the
+  tradie agreement and `brand.legalName` still say Joe Ingram: moving the contracts is a separate step.
+- New paragraph on verification documents, written from the code: the certificate is copied from the website's private
+  `tradie-docs` bucket by a 10-minute link and kept in the app's private bucket (`canView`: the tradie and staff only);
+  the record check is never copied, only `record_check_seen_at/by`.
+- Promise: uploaded record checks and certificates are deleted within 3 months of not being approved or leaving. Nothing
+  deletes them automatically yet. Until it does, someone on the team does it by hand.
+- Texts are described as coming once texting is switched on (ClickSend is not live).
+- The public website's own `/privacy` page (Lovable) was rewritten the same day to match.
+
+---
+
 ## 2026-12-07 — Plumbing: NZ$260 call-out and first hour, then the hourly rate
 
 Approved by the founder (7 Dec 2026), after plumbers turned down one fixed price per job ("too many variables").
-Migration `20261217000000_plumbing_call_out_first_hour.sql`. No code change.
+Migration `20261218000000_plumbing_call_out_first_hour.sql`. No code change.
 
 - **Every plumbing menu job (PL-01 to PL-08, WI-01 to WI-04) in Queenstown and Wānaka is now NZ$260 for the owner,
   NZ$221 for the plumber** (85%; NZ$192.17 + GST). It is the call-out and the first hour on site, whatever the job.
@@ -47,6 +65,11 @@ each tradie had been given exactly one market when the app was built. The towns 
 - **Website sign-ups**: areas ticked in a second open town make them a tradie there too (`planSignup`, `also`). The
   four already brought in or signed (Sean Du Preez, Sam Burton, Nicholas Vinsen, Mark Taylor) get their Wānaka areas
   from the migration `20261216000000_tradie_also_markets.sql`, matched by website sign-up.
+- **Set from their sign-up, not from memory** (Joe, 7 December 2026: "I can't remember which tradie did what"). The
+  migration `20261217000000_towns_from_signups.sql` gives each of the 13 website tradies any town and area from their
+  sign-up that they are missing, and never takes one away. A sign-up with no boxes ticked who typed both towns
+  (HighTech Electrical) works in both, every area; `planSignup` now does the same for anyone new. The migration says
+  what it found in the build log ("[database] note: ..."), because `scripts/migrate.ts` now prints notices.
 - A first-choice or backup slot is per town: first choice in Queenstown is not first choice in Wānaka until set there.
 - NOT DONE: the "Add a tradie" form and the old lead-to-tradie path only set a home town; add other towns on the
   tradie's page afterwards. Scorecard figures are the tradie's whole record, not split by town.

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { E2E } from "../playwright.config";
-import { fillOwnerForm, formAlert, leadCard, ownerDetails, priceListButton, signIn, submitOwnerLead, uniqueIp, uniquePhone, waitLikeAPerson } from "./helpers";
+import { fillOwnerForm, formAlert, leadCard, leadFormReady, ownerDetails, priceListButton, signIn, submitOwnerLead, uniqueIp, uniquePhone, waitLikeAPerson } from "./helpers";
 
 const BASE = E2E.plainUrl;
 
@@ -69,6 +69,59 @@ test.describe("owner landing page on a phone", () => {
 
     await signIn(page);
     await expect(leadCard(page, owner.name)).toContainText("Google Ads");
+  });
+
+  test("keeps what is typed while the rest of the page is still arriving", async ({ page }) => {
+    // The form is on screen at once. One part of the page is worked out on each visit and follows a moment later:
+    // seconds later on a slow phone. By then a person is typing, and what they typed must still be there.
+    const owner = ownerDetails();
+    await page.goto("/?gclid=test-click-2");
+    // The home page fetches the owner page's fixed part ahead of the tap. Let that finish.
+    await page.waitForLoadState("networkidle");
+    // Hold back the rest of the owner page until the form has been filled in (or 5 seconds, so a miss cannot hang).
+    let formFilled = () => {};
+    const untilFilled = Promise.race([new Promise<void>((resolve) => { formFilled = resolve; }), new Promise((resolve) => setTimeout(resolve, 5_000))]);
+    await page.route(/\/owners\?_rsc=/, async (route) => {
+      await untilFilled;
+      await route.continue();
+    });
+    const restOfPage = page.waitForEvent("requestfinished", (request) => request.url().includes("/owners?_rsc=") && !request.headers()["next-router-prefetch"]);
+    await page.getByRole("link", { name: /I own a holiday home/ }).click();
+    await fillOwnerForm(page, owner);
+    formFilled();
+    await restOfPage;
+    // The rest has arrived. A person takes a moment to reach the button, which is also long enough for the page to redraw.
+    await waitLikeAPerson(page);
+
+    await expect(page.getByLabel("Your name")).toHaveValue(owner.name);
+    await expect(page.getByLabel("Mobile number")).toHaveValue(owner.phone);
+    await expect(page.getByLabel("Email")).toHaveValue(owner.email);
+    await expect(page.getByLabel("Where do you live?")).toHaveValue(owner.location);
+    await priceListButton(page).click();
+    await expect(page).toHaveURL(`${BASE}/owners/thanks`);
+
+    await signIn(page);
+    await expect(leadCard(page, owner.name)).toContainText("Google Ads");
+  });
+
+  test("sends each form once, so it is never swapped for a second copy while someone is typing", async ({ request }) => {
+    // Opened by its address, the page arrives in one piece with the late part at the end. That late part must not
+    // carry another copy of the form: the browser would put it in place of the one the visitor has started on.
+    for (const path of ["/owners", "/tradies"]) {
+      const html = await (await request.get(path)).text();
+      expect(html.match(/<input[^>]*name="startedAt"/g), `copies of the form on ${path}`).toHaveLength(1);
+    }
+  });
+
+  test("once the market has opened, shows the way in instead of the price list form", async ({ page }) => {
+    // The demo copy of the site is open for business, and its owner page was built before that. This is the one
+    // case where the form on the kept page is the wrong one, and the right offer takes its place.
+    await page.goto(`${E2E.demoUrl}/owners`);
+    await expect(page.getByRole("link", { name: /^Join in Queenstown/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Join / })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Get the full price list" })).toBeHidden();
+    await expect(page.getByLabel("Your name")).toBeHidden();
+    await expect(priceListButton(page)).toBeHidden();
   });
 
   test("explains mistakes in plain words and keeps what was typed", async ({ page }) => {
@@ -182,6 +235,7 @@ test.describe("tradie landing page on a phone", () => {
     await page.goto("/tradies?utm_source=flyer");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Queenstown");
 
+    await leadFormReady(page);
     await page.getByLabel("Your name").fill(name);
     await page.getByLabel("Mobile number").fill(phone);
     await page.getByLabel("Your trade").selectOption("plumber");
@@ -215,6 +269,7 @@ test.describe("tradie landing page on a phone", () => {
 
   test("asks for at least one day and keeps the trade that was chosen", async ({ page }) => {
     await page.goto("/tradies");
+    await leadFormReady(page);
     await page.getByLabel("Your name").fill("Dayless Dave");
     await page.getByLabel("Mobile number").fill(uniquePhone());
     await page.getByLabel("Your trade").selectOption("electrician");
