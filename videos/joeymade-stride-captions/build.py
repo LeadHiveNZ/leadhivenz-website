@@ -4,7 +4,7 @@ import json, html
 W, H = 1080, 1920
 TOTAL = 53.367  # 1600 source frames (+1 so the overlay never runs short)
 raw = json.load(open("words.json"))
-FIX = {(33.44, "organic."): "organic", (34.15, "Content."): "content."}
+FIX = {(33.44, "organic."): "organic", (34.15, "Content."): "content.", (44.39, "hosting"): "posting"}
 words = [dict(text=FIX.get((t, w), w), t=t) for w, t in raw]
 LINES = """I said to myself
 I'd post on this account
@@ -66,7 +66,7 @@ to build something
 that is fake
 and just going through
 absolutely everything,
-hosting it all.
+posting it all.
 The wins,
 losses,
 decision making,
