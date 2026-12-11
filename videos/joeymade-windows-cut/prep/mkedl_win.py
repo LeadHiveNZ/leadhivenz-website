@@ -13,7 +13,7 @@ print('hf floor', round(HF_FLOOR, 1))
 def E(t): return db[int(t*100)]
 def HF(t): return hf[int(t*100)]
 W = json.load(open("words.json"))
-TH, THE, PRE, POST, GAP = -48, -54, 0.04, 0.08, 0.45   # speech ~-34 dB, room ~-62 dB
+TH, THE, PRE, POST, GAP = -48, -54, 0.06, 0.18, 0.45   # v2: breath left at each join   # speech ~-34 dB, room ~-62 dB
 HFT = -67  # room hiss in the HF band sits at -72..-85 here
 def tail(t, wd):
     if not (wd[-1:] in set("stxzfkpc") or wd.endswith("ce")): return t
@@ -40,11 +40,9 @@ def onset(b, lo):
     while E(t - 0.01) >= TH and t > lo + 0.05: t -= 0.01
     return min(t, b)
 # phrases: (label, first word start, last word start, hard end bound = next word start or a little after)
-P = [("hook", 0.0, 3.92, 4.24), ("lady", 6.24, 8.56, 8.96), ("buy", 18.56, 21.95, 22.59),
-     ("money", 24.75, 31.31, 31.79), ("grind", 34.51, 40.83, 41.30), ("hire", 46.18, 48.18, 48.50),
-     ("expect", 54.06, 57.98, 58.46), ("mistake", 65.18, 66.54, 67.02), ("calls", 67.74, 70.70, 71.50),
-     ("sick", 74.15, 80.79, 81.19), ("lesson", 84.31, 88.87, 90.70)]
-START = {"buy": 18.50, "calls": 67.70, "grind": 34.34}   # starts that butt against the previous (dropped) word
+P = [("open", 0.0, 12.24, 12.64), ("buy", 16.08, 21.95, 22.59), ("grind", 24.75, 48.18, 48.50),
+     ("next", 52.10, 57.98, 58.46), ("pain", 65.18, 88.87, 90.70)]
+START = {"buy": 16.08}
 segs = []
 for lab, a, last, bound in P:
     ws = [w for w in W if a - 0.01 <= w[1] <= last + 0.01]
