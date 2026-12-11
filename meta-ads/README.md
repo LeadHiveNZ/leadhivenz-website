@@ -330,3 +330,5 @@ Spend 30 Nov to 10 Dec: **$869.69** (10 Dec alone $250.59, 65% of it Workshop). 
 
 Handyman area checks by region, 9 to 11 Dec: Auckland 16, Wellington 4, Hawke's Bay 2, South Auckland 1, Tauranga 1, Northland 1 (not targeted), Somewhere else 1; Hamilton 0, Palmerston North 0. One ad set means Meta sends most delivery to Auckland, the biggest and cheapest audience. Auckland handyman is already sold, so about $9.60 per open-region area check, not $3.
 Active daily caps: Handyman $30, Sparky $10, HostFix Owners $20, Workshop $200, Roofers $40 = $300/day.
+
+**11 Dec 2026, paused on Joe's instruction:** HostFix Owners + Property Managers campaign (120252060087470026) and LeadHive AU Roofer Partners campaign (120252209146800026). Both reversible with `enable_campaign`. Running now: Handyman ($30/day), Sparky ($10/day), Workshop ($200/day).
