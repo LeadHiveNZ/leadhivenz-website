@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Windows cut captions</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1920px; overflow:hidden; background:transparent; }
+      #root { position:relative; width:100%; height:100%; overflow:hidden; background:transparent; font-family:'Montserrat', sans-serif; }
+      .sub { position:absolute; left:40px; right:40px; top:1080px; height:240px; display:flex; align-items:center; justify-content:center; opacity:0; }
+      .sub p { font-weight:900; font-size:74px; line-height:1.12; color:#fff; text-align:center; -webkit-text-stroke:11px #000; paint-order:stroke fill; }
+      .w { opacity:0; }
+      .w.key { color:#ffd23f; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="49.667">
+      <div class="sub" id="c0"><p><span class="w" id="w0-0">I</span> <span class="w" id="w0-1">started</span></p></div>
+      <div class="sub" id="c1"><p><span class="w" id="w1-0">a</span> <span class="w" id="w1-1">cleaning</span> <span class="w" id="w1-2">business</span></p></div>
+      <div class="sub" id="c2"><p><span class="w" id="w2-0">when</span> <span class="w" id="w2-1">I</span> <span class="w" id="w2-2">was</span> <span class="w" id="w2-3">19.</span></p></div>
+      <div class="sub" id="c3"><p><span class="w" id="w3-0">This</span> <span class="w" id="w3-1">is</span> <span class="w" id="w3-2">why</span></p></div>
+      <div class="sub" id="c4"><p><span class="w" id="w4-0">I&#x27;d</span> <span class="w" id="w4-1">never</span> <span class="w" id="w4-2">do</span> <span class="w" id="w4-3">it</span> <span class="w" id="w4-4">again.</span></p></div>
+      <div class="sub" id="c5"><p><span class="w" id="w5-0">I</span> <span class="w" id="w5-1">was</span> <span class="w" id="w5-2">working</span></p></div>
+      <div class="sub" id="c6"><p><span class="w" id="w6-0">at</span> <span class="w" id="w6-1">a</span> <span class="w" id="w6-2">carpet</span> <span class="w" id="w6-3">shop.</span></p></div>
+      <div class="sub" id="c7"><p><span class="w" id="w7-0">A</span> <span class="w" id="w7-1">lady</span> <span class="w" id="w7-2">came</span> <span class="w" id="w7-3">in</span></p></div>
+      <div class="sub" id="c8"><p><span class="w" id="w8-0">who</span> <span class="w" id="w8-1">had</span> <span class="w" id="w8-2">just</span> <span class="w" id="w8-3">retired</span></p></div>
+      <div class="sub" id="c9"><p><span class="w" id="w9-0">her</span> <span class="w" id="w9-1">window</span> <span class="w" id="w9-2">cleaning</span> <span class="w" id="w9-3">business</span></p></div>
+      <div class="sub" id="c10"><p><span class="w" id="w10-0">and</span> <span class="w" id="w10-1">we</span> <span class="w" id="w10-2">decided</span></p></div>
+      <div class="sub" id="c11"><p><span class="w" id="w11-0">to</span> <span class="w" id="w11-1">go</span> <span class="w" id="w11-2">in</span> <span class="w" id="w11-3">and</span> <span class="w" id="w11-4">buy</span> <span class="w" id="w11-5">it.</span></p></div>
+      <div class="sub" id="c12"><p><span class="w" id="w12-0">We</span> <span class="w" id="w12-1">went</span> <span class="w" id="w12-2">and</span> <span class="w" id="w12-3">printed</span> <span class="w" id="w12-4">out</span></p></div>
+      <div class="sub" id="c13"><p><span class="w" id="w13-0">some</span> <span class="w" id="w13-1">flyers</span></p></div>
+      <div class="sub" id="c14"><p><span class="w" id="w14-0">and</span> <span class="w" id="w14-1">then</span> <span class="w" id="w14-2">popped</span> <span class="w" id="w14-3">them</span></p></div>
+      <div class="sub" id="c15"><p><span class="w" id="w15-0">in</span> <span class="w" id="w15-1">letterboxes.</span></p></div>
+      <div class="sub" id="c16"><p><span class="w" id="w16-0">We</span> <span class="w" id="w16-1">made</span> <span class="w" id="w16-2">like</span></p></div>
+      <div class="sub" id="c17"><p><span class="w" id="w17-0">$500</span> <span class="w" id="w17-1">each</span></p></div>
+      <div class="sub" id="c18"><p><span class="w" id="w18-0">in</span> <span class="w" id="w18-1">a</span> <span class="w" id="w18-2">day</span></p></div>
+      <div class="sub" id="c19"><p><span class="w" id="w19-0">and</span> <span class="w" id="w19-1">we</span> <span class="w" id="w19-2">couldn&#x27;t</span> <span class="w" id="w19-3">believe</span></p></div>
+      <div class="sub" id="c20"><p><span class="w" id="w20-0">how</span> <span class="w" id="w20-1">easy</span> <span class="w" id="w20-2">it</span> <span class="w" id="w20-3">was.</span></p></div>
+      <div class="sub" id="c21"><p><span class="w" id="w21-0">My</span> <span class="w" id="w21-1">colleague</span></p></div>
+      <div class="sub" id="c22"><p><span class="w" id="w22-0">who&#x27;s</span> <span class="w" id="w22-1">a</span> <span class="w" id="w22-2">good</span> <span class="w" id="w22-3">mate</span> <span class="w" id="w22-4">of</span> <span class="w" id="w22-5">mine</span></p></div>
+      <div class="sub" id="c23"><p><span class="w" id="w23-0">ended</span> <span class="w" id="w23-1">up</span> <span class="w" id="w23-2">going</span> <span class="w" id="w23-3">to</span> <span class="w" id="w23-4">Europe.</span></p></div>
+      <div class="sub" id="c24"><p><span class="w" id="w24-0">I</span> <span class="w" id="w24-1">decided</span> <span class="w" id="w24-2">to</span> <span class="w" id="w24-3">register</span></p></div>
+      <div class="sub" id="c25"><p><span class="w" id="w25-0">the</span> <span class="w" id="w25-1">business.</span></p></div>
+      <div class="sub" id="c26"><p><span class="w" id="w26-0">I</span> <span class="w" id="w26-1">wake</span> <span class="w" id="w26-2">up</span> <span class="w" id="w26-3">at</span> <span class="w" id="w26-4">4:30</span></p></div>
+      <div class="sub" id="c27"><p><span class="w" id="w27-0">in</span> <span class="w" id="w27-1">the</span> <span class="w" id="w27-2">morning</span></p></div>
+      <div class="sub" id="c28"><p><span class="w" id="w28-0">for</span> <span class="w" id="w28-1">my</span> <span class="w" id="w28-2">first</span> <span class="w" id="w28-3">job,</span></p></div>
+      <div class="sub" id="c29"><p><span class="w" id="w29-0">do</span> <span class="w" id="w29-1">that</span> <span class="w" id="w29-2">till</span> <span class="w" id="w29-3">8</span> <span class="w" id="w29-4">o&#x27;clock.</span></p></div>
+      <div class="sub" id="c30"><p><span class="w" id="w30-0">From</span> <span class="w" id="w30-1">8</span> <span class="w" id="w30-2">o&#x27;clock</span></p></div>
+      <div class="sub" id="c31"><p><span class="w" id="w31-0">I&#x27;d</span> <span class="w" id="w31-1">work</span> <span class="w" id="w31-2">till</span> <span class="w" id="w31-3">5pm</span></p></div>
+      <div class="sub" id="c32"><p><span class="w" id="w32-0">selling</span> <span class="w" id="w32-1">carpet</span></p></div>
+      <div class="sub" id="c33"><p><span class="w" id="w33-0">and</span> <span class="w" id="w33-1">from</span> <span class="w" id="w33-2">5pm</span></p></div>
+      <div class="sub" id="c34"><p><span class="w" id="w34-0">I&#x27;d</span> <span class="w" id="w34-1">wash</span> <span class="w" id="w34-2">windows.</span></p></div>
+      <div class="sub" id="c35"><p><span class="w" id="w35-0">I</span> <span class="w" id="w35-1">put</span> <span class="w" id="w35-2">a</span> <span class="w" id="w35-3">job</span> <span class="w" id="w35-4">out</span></p></div>
+      <div class="sub" id="c36"><p><span class="w" id="w36-0">on</span> <span class="w" id="w36-1">my</span> <span class="w" id="w36-2">Instagram,</span></p></div>
+      <div class="sub" id="c37"><p><span class="w" id="w37-0">hired</span> <span class="w" id="w37-1">a</span> <span class="w" id="w37-2">couple</span> <span class="w" id="w37-3">of</span> <span class="w" id="w37-4">mates.</span></p></div>
+      <div class="sub" id="c38"><p><span class="w" id="w38-0">When</span> <span class="w" id="w38-1">you</span> <span class="w" id="w38-2">hire</span> <span class="w" id="w38-3">someone</span></p></div>
+      <div class="sub" id="c39"><p><span class="w" id="w39-0">for</span> <span class="w" id="w39-1">the</span> <span class="w" id="w39-2">first</span> <span class="w" id="w39-3">time,</span></p></div>
+      <div class="sub" id="c40"><p><span class="w" id="w40-0">you</span> <span class="w" id="w40-1">have</span> <span class="w" id="w40-2">the</span> <span class="w" id="w40-3">exact</span></p></div>
+      <div class="sub" id="c41"><p><span class="w" id="w41-0">same</span> <span class="w" id="w41-1">expectations</span></p></div>
+      <div class="sub" id="c42"><p><span class="w" id="w42-0">for</span> <span class="w" id="w42-1">them</span> <span class="w" id="w42-2">as</span> <span class="w" id="w42-3">you</span> <span class="w" id="w42-4">have</span></p></div>
+      <div class="sub" id="c43"><p><span class="w" id="w43-0">for</span> <span class="w" id="w43-1">yourself.</span></p></div>
+      <div class="sub" id="c44"><p><span class="w" id="w44-0">That</span> <span class="w" id="w44-1">mentality</span></p></div>
+      <div class="sub" id="c45"><p><span class="w" id="w45-0">was</span> <span class="w" id="w45-1">my</span> <span class="w" id="w45-2">first</span> <span class="w" id="w45-3">mistake.</span></p></div>
+      <div class="sub" id="c46"><p><span class="w" id="w46-0">I&#x27;d</span> <span class="w" id="w46-1">be</span> <span class="w" id="w46-2">answering</span></p></div>
+      <div class="sub" id="c47"><p><span class="w" id="w47-0">phone</span> <span class="w" id="w47-1">calls</span></p></div>
+      <div class="sub" id="c48"><p><span class="w" id="w48-0">about</span> <span class="w" id="w48-1">jobs</span> <span class="w" id="w48-2">gone</span> <span class="w" id="w48-3">wrong,</span></p></div>
+      <div class="sub" id="c49"><p><span class="w" id="w49-0">giving</span> <span class="w" id="w49-1">refunds.</span></p></div>
+      <div class="sub" id="c50"><p><span class="w" id="w50-0">And</span> <span class="w" id="w50-1">one</span> <span class="w" id="w50-2">weekend,</span></p></div>
+      <div class="sub" id="c51"><p><span class="w" id="w51-0">the</span> <span class="w" id="w51-1">person</span></p></div>
+      <div class="sub" id="c52"><p><span class="w" id="w52-0">who</span> <span class="w" id="w52-1">was</span> <span class="w" id="w52-2">working</span> <span class="w" id="w52-3">for</span> <span class="w" id="w52-4">me</span></p></div>
+      <div class="sub" id="c53"><p><span class="w" id="w53-0">called</span> <span class="w" id="w53-1">in</span> <span class="w" id="w53-2">sick</span></p></div>
+      <div class="sub" id="c54"><p><span class="w" id="w54-0">three</span> <span class="w" id="w54-1">days.</span></p></div>
+      <div class="sub" id="c55"><p><span class="w" id="w55-0">I</span> <span class="w" id="w55-1">was</span> <span class="w" id="w55-2">working</span></p></div>
+      <div class="sub" id="c56"><p><span class="w" id="w56-0">hundreds</span> <span class="w" id="w56-1">of</span> <span class="w" id="w56-2">hours,</span></p></div>
+      <div class="sub" id="c57"><p><span class="w" id="w57-0">driving</span> <span class="w" id="w57-1">around,</span></p></div>
+      <div class="sub" id="c58"><p><span class="w" id="w58-0">fixing</span> <span class="w" id="w58-1">jobs</span></p></div>
+      <div class="sub" id="c59"><p><span class="w" id="w59-0">that</span> <span class="w" id="w59-1">went</span> <span class="w" id="w59-2">wrong.</span></p></div>
+      <div class="sub" id="c60"><p><span class="w" id="w60-0">You&#x27;ve</span> <span class="w" id="w60-1">got</span> <span class="w" id="w60-2">to</span> <span class="w" id="w60-3">make</span> <span class="w" id="w60-4">sure</span></p></div>
+      <div class="sub" id="c61"><p><span class="w" id="w61-0">that</span> <span class="w" id="w61-1">you</span> <span class="w" id="w61-2">enjoy</span> <span class="w" id="w61-3">the</span> <span class="w" id="w61-4">work.</span></p></div>
+      <div class="sub" id="c62"><p><span class="w" id="w62-0">And</span> <span class="w" id="w62-1">doing</span> <span class="w" id="w62-2">something</span></p></div>
+      <div class="sub" id="c63"><p><span class="w" id="w63-0">that</span> <span class="w" id="w63-1">you</span> <span class="w" id="w63-2">dislike</span></p></div>
+      <div class="sub" id="c64"><p><span class="w" id="w64-0">is</span> <span class="w" id="w64-1">just</span> <span class="w" id="w64-2">never</span></p></div>
+      <div class="sub" id="c65"><p><span class="w" id="w65-0">going</span> <span class="w" id="w65-1">to</span> <span class="w" id="w65-2">work.</span></p></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#c0", { opacity: 1 }, 0.0); tl.set("#c0", { opacity: 0 }, 0.35);
+      tl.set("#w0-0", { opacity: 0 }, 0); tl.set("#w0-0", { opacity: 1 }, 0.0);
+      tl.set("#w0-1", { opacity: 0 }, 0); tl.set("#w0-1", { opacity: 1 }, 0.13);
+      tl.set("#c1", { opacity: 1 }, 0.35); tl.set("#c1", { opacity: 0 }, 1.07);
+      tl.set("#w1-0", { opacity: 0 }, 0); tl.set("#w1-0", { opacity: 1 }, 0.37);
+      tl.set("#w1-1", { opacity: 0 }, 0); tl.set("#w1-1", { opacity: 1 }, 0.45);
+      tl.set("#w1-2", { opacity: 0 }, 0); tl.set("#w1-2", { opacity: 1 }, 0.77);
+      tl.set("#c2", { opacity: 1 }, 1.07); tl.set("#c2", { opacity: 0 }, 1.87);
+      tl.set("#w2-0", { opacity: 0 }, 0); tl.set("#w2-0", { opacity: 1 }, 1.09);
+      tl.set("#w2-1", { opacity: 0 }, 0); tl.set("#w2-1", { opacity: 1 }, 1.17);
+      tl.set("#w2-2", { opacity: 0 }, 0); tl.set("#w2-2", { opacity: 1 }, 1.25);
+      tl.set("#w2-3", { opacity: 0 }, 0); tl.set("#w2-3", { opacity: 1 }, 1.41);
+      tl.set("#c3", { opacity: 1 }, 1.87); tl.set("#c3", { opacity: 0 }, 2.27);
+      tl.set("#w3-0", { opacity: 0 }, 0); tl.set("#w3-0", { opacity: 1 }, 1.89);
+      tl.set("#w3-1", { opacity: 0 }, 0); tl.set("#w3-1", { opacity: 1 }, 2.05);
+      tl.set("#w3-2", { opacity: 0 }, 0); tl.set("#w3-2", { opacity: 1 }, 2.13);
+      tl.set("#c4", { opacity: 1 }, 2.27); tl.set("#c4", { opacity: 0 }, 3.15);
+      tl.set("#w4-0", { opacity: 0 }, 0); tl.set("#w4-0", { opacity: 1 }, 2.29);
+      tl.set("#w4-1", { opacity: 0 }, 0); tl.set("#w4-1", { opacity: 1 }, 2.45);
+      tl.set("#w4-2", { opacity: 0 }, 0); tl.set("#w4-2", { opacity: 1 }, 2.61);
+      tl.set("#w4-3", { opacity: 0 }, 0); tl.set("#w4-3", { opacity: 1 }, 2.77);
+      tl.set("#w4-4", { opacity: 0 }, 0); tl.set("#w4-4", { opacity: 1 }, 2.85);
+      tl.set("#c5", { opacity: 1 }, 3.15); tl.set("#c5", { opacity: 0 }, 3.47);
+      tl.set("#w5-0", { opacity: 0 }, 0); tl.set("#w5-0", { opacity: 1 }, 3.17);
+      tl.set("#w5-1", { opacity: 0 }, 0); tl.set("#w5-1", { opacity: 1 }, 3.25);
+      tl.set("#w5-2", { opacity: 0 }, 0); tl.set("#w5-2", { opacity: 1 }, 3.33);
+      tl.set("#c6", { opacity: 1 }, 3.47); tl.set("#c6", { opacity: 0 }, 4.257);
+      tl.set("#w6-0", { opacity: 0 }, 0); tl.set("#w6-0", { opacity: 1 }, 3.49);
+      tl.set("#w6-1", { opacity: 0 }, 0); tl.set("#w6-1", { opacity: 1 }, 3.57);
+      tl.set("#w6-2", { opacity: 0 }, 0); tl.set("#w6-2", { opacity: 1 }, 3.65);
+      tl.set("#w6-3", { opacity: 0 }, 0); tl.set("#w6-3", { opacity: 1 }, 3.89);
+      tl.set("#c7", { opacity: 1 }, 4.257); tl.set("#c7", { opacity: 0 }, 5.057);
+      tl.set("#w7-0", { opacity: 0 }, 0); tl.set("#w7-0", { opacity: 1 }, 4.277);
+      tl.set("#w7-1", { opacity: 0 }, 0); tl.set("#w7-1", { opacity: 1 }, 4.357);
+      tl.set("#w7-2", { opacity: 0 }, 0); tl.set("#w7-2", { opacity: 1 }, 4.677);
+      tl.set("#w7-3", { opacity: 0 }, 0); tl.set("#w7-3", { opacity: 1 }, 4.837);
+      tl.set("#c8", { opacity: 1 }, 5.057); tl.set("#c8", { opacity: 0 }, 5.777);
+      tl.set("#w8-0", { opacity: 0 }, 0); tl.set("#w8-0", { opacity: 1 }, 5.077);
+      tl.set("#w8-1", { opacity: 0 }, 0); tl.set("#w8-1", { opacity: 1 }, 5.157);
+      tl.set("#w8-2", { opacity: 0 }, 0); tl.set("#w8-2", { opacity: 1 }, 5.317);
+      tl.set("#w8-3", { opacity: 0 }, 0); tl.set("#w8-3", { opacity: 1 }, 5.397);
+      tl.set("#c9", { opacity: 1 }, 5.777); tl.set("#c9", { opacity: 0 }, 7.043);
+      tl.set("#w9-0", { opacity: 0 }, 0); tl.set("#w9-0", { opacity: 1 }, 5.797);
+      tl.set("#w9-1", { opacity: 0 }, 0); tl.set("#w9-1", { opacity: 1 }, 6.037);
+      tl.set("#w9-2", { opacity: 0 }, 0); tl.set("#w9-2", { opacity: 1 }, 6.277);
+      tl.set("#w9-3", { opacity: 0 }, 0); tl.set("#w9-3", { opacity: 1 }, 6.597);
+      tl.set("#c10", { opacity: 1 }, 7.043); tl.set("#c10", { opacity: 0 }, 7.523);
+      tl.set("#w10-0", { opacity: 0 }, 0); tl.set("#w10-0", { opacity: 1 }, 7.063);
+      tl.set("#w10-1", { opacity: 0 }, 0); tl.set("#w10-1", { opacity: 1 }, 7.143);
+      tl.set("#w10-2", { opacity: 0 }, 0); tl.set("#w10-2", { opacity: 1 }, 7.303);
+      tl.set("#c11", { opacity: 1 }, 7.523); tl.set("#c11", { opacity: 0 }, 8.323);
+      tl.set("#w11-0", { opacity: 0 }, 0); tl.set("#w11-0", { opacity: 1 }, 7.543);
+      tl.set("#w11-1", { opacity: 0 }, 0); tl.set("#w11-1", { opacity: 1 }, 7.623);
+      tl.set("#w11-2", { opacity: 0 }, 0); tl.set("#w11-2", { opacity: 1 }, 7.783);
+      tl.set("#w11-3", { opacity: 0 }, 0); tl.set("#w11-3", { opacity: 1 }, 7.943);
+      tl.set("#w11-4", { opacity: 0 }, 0); tl.set("#w11-4", { opacity: 1 }, 8.023);
+      tl.set("#w11-5", { opacity: 0 }, 0); tl.set("#w11-5", { opacity: 1 }, 8.183);
+      tl.set("#c12", { opacity: 1 }, 8.323); tl.set("#c12", { opacity: 0 }, 9.043);
+      tl.set("#w12-0", { opacity: 0 }, 0); tl.set("#w12-0", { opacity: 1 }, 8.343);
+      tl.set("#w12-1", { opacity: 0 }, 0); tl.set("#w12-1", { opacity: 1 }, 8.423);
+      tl.set("#w12-2", { opacity: 0 }, 0); tl.set("#w12-2", { opacity: 1 }, 8.583);
+      tl.set("#w12-3", { opacity: 0 }, 0); tl.set("#w12-3", { opacity: 1 }, 8.663);
+      tl.set("#w12-4", { opacity: 0 }, 0); tl.set("#w12-4", { opacity: 1 }, 8.903);
+      tl.set("#c13", { opacity: 1 }, 9.043); tl.set("#c13", { opacity: 0 }, 9.713);
+      tl.set("#w13-0", { opacity: 0 }, 0); tl.set("#w13-0", { opacity: 1 }, 9.063);
+      tl.set("#w13-1", { opacity: 0 }, 0); tl.set("#w13-1", { opacity: 1 }, 9.143);
+      tl.set("#c14", { opacity: 1 }, 9.713); tl.set("#c14", { opacity: 0 }, 10.273);
+      tl.set("#w14-0", { opacity: 0 }, 0); tl.set("#w14-0", { opacity: 1 }, 9.733);
+      tl.set("#w14-1", { opacity: 0 }, 0); tl.set("#w14-1", { opacity: 1 }, 9.893);
+      tl.set("#w14-2", { opacity: 0 }, 0); tl.set("#w14-2", { opacity: 1 }, 10.053);
+      tl.set("#w14-3", { opacity: 0 }, 0); tl.set("#w14-3", { opacity: 1 }, 10.213);
+      tl.set("#c15", { opacity: 1 }, 10.273); tl.set("#c15", { opacity: 0 }, 11.2);
+      tl.set("#w15-0", { opacity: 0 }, 0); tl.set("#w15-0", { opacity: 1 }, 10.293);
+      tl.set("#w15-1", { opacity: 0 }, 0); tl.set("#w15-1", { opacity: 1 }, 10.453);
+      tl.set("#c16", { opacity: 1 }, 11.2); tl.set("#c16", { opacity: 0 }, 11.6);
+      tl.set("#w16-0", { opacity: 0 }, 0); tl.set("#w16-0", { opacity: 1 }, 11.22);
+      tl.set("#w16-1", { opacity: 0 }, 0); tl.set("#w16-1", { opacity: 1 }, 11.3);
+      tl.set("#w16-2", { opacity: 0 }, 0); tl.set("#w16-2", { opacity: 1 }, 11.46);
+      tl.set("#c17", { opacity: 1 }, 11.6); tl.set("#c17", { opacity: 0 }, 12.48);
+      tl.set("#w17-0", { opacity: 0 }, 0); tl.set("#w17-0", { opacity: 1 }, 11.62);
+      tl.set("#w17-1", { opacity: 0 }, 0); tl.set("#w17-1", { opacity: 1 }, 12.26);
+      tl.set("#c18", { opacity: 1 }, 12.48); tl.set("#c18", { opacity: 0 }, 12.96);
+      tl.set("#w18-0", { opacity: 0 }, 0); tl.set("#w18-0", { opacity: 1 }, 12.5);
+      tl.set("#w18-1", { opacity: 0 }, 0); tl.set("#w18-1", { opacity: 1 }, 12.66);
+      tl.set("#w18-2", { opacity: 0 }, 0); tl.set("#w18-2", { opacity: 1 }, 12.74);
+      tl.set("#c19", { opacity: 1 }, 12.96); tl.set("#c19", { opacity: 0 }, 13.68);
+      tl.set("#w19-0", { opacity: 0 }, 0); tl.set("#w19-0", { opacity: 1 }, 12.98);
+      tl.set("#w19-1", { opacity: 0 }, 0); tl.set("#w19-1", { opacity: 1 }, 13.14);
+      tl.set("#w19-2", { opacity: 0 }, 0); tl.set("#w19-2", { opacity: 1 }, 13.22);
+      tl.set("#w19-3", { opacity: 0 }, 0); tl.set("#w19-3", { opacity: 1 }, 13.46);
+      tl.set("#c20", { opacity: 1 }, 13.68); tl.set("#c20", { opacity: 0 }, 14.56);
+      tl.set("#w20-0", { opacity: 0 }, 0); tl.set("#w20-0", { opacity: 1 }, 13.7);
+      tl.set("#w20-1", { opacity: 0 }, 0); tl.set("#w20-1", { opacity: 1 }, 13.86);
+      tl.set("#w20-2", { opacity: 0 }, 0); tl.set("#w20-2", { opacity: 1 }, 14.18);
+      tl.set("#w20-3", { opacity: 0 }, 0); tl.set("#w20-3", { opacity: 1 }, 14.26);
+      tl.set("#c21", { opacity: 1 }, 14.56); tl.set("#c21", { opacity: 0 }, 15.04);
+      tl.set("#w21-0", { opacity: 0 }, 0); tl.set("#w21-0", { opacity: 1 }, 14.58);
+      tl.set("#w21-1", { opacity: 0 }, 0); tl.set("#w21-1", { opacity: 1 }, 14.74);
+      tl.set("#c22", { opacity: 1 }, 15.04); tl.set("#c22", { opacity: 0 }, 15.92);
+      tl.set("#w22-0", { opacity: 0 }, 0); tl.set("#w22-0", { opacity: 1 }, 15.06);
+      tl.set("#w22-1", { opacity: 0 }, 0); tl.set("#w22-1", { opacity: 1 }, 15.22);
+      tl.set("#w22-2", { opacity: 0 }, 0); tl.set("#w22-2", { opacity: 1 }, 15.3);
+      tl.set("#w22-3", { opacity: 0 }, 0); tl.set("#w22-3", { opacity: 1 }, 15.38);
+      tl.set("#w22-4", { opacity: 0 }, 0); tl.set("#w22-4", { opacity: 1 }, 15.54);
+      tl.set("#w22-5", { opacity: 0 }, 0); tl.set("#w22-5", { opacity: 1 }, 15.62);
+      tl.set("#c23", { opacity: 1 }, 15.92); tl.set("#c23", { opacity: 0 }, 16.8);
+      tl.set("#w23-0", { opacity: 0 }, 0); tl.set("#w23-0", { opacity: 1 }, 15.94);
+      tl.set("#w23-1", { opacity: 0 }, 0); tl.set("#w23-1", { opacity: 1 }, 16.1);
+      tl.set("#w23-2", { opacity: 0 }, 0); tl.set("#w23-2", { opacity: 1 }, 16.26);
+      tl.set("#w23-3", { opacity: 0 }, 0); tl.set("#w23-3", { opacity: 1 }, 16.34);
+      tl.set("#w23-4", { opacity: 0 }, 0); tl.set("#w23-4", { opacity: 1 }, 16.42);
+      tl.set("#c24", { opacity: 1 }, 16.8); tl.set("#c24", { opacity: 0 }, 17.68);
+      tl.set("#w24-0", { opacity: 0 }, 0); tl.set("#w24-0", { opacity: 1 }, 16.82);
+      tl.set("#w24-1", { opacity: 0 }, 0); tl.set("#w24-1", { opacity: 1 }, 16.98);
+      tl.set("#w24-2", { opacity: 0 }, 0); tl.set("#w24-2", { opacity: 1 }, 17.22);
+      tl.set("#w24-3", { opacity: 0 }, 0); tl.set("#w24-3", { opacity: 1 }, 17.3);
+      tl.set("#c25", { opacity: 1 }, 17.68); tl.set("#c25", { opacity: 0 }, 18.287);
+      tl.set("#w25-0", { opacity: 0 }, 0); tl.set("#w25-0", { opacity: 1 }, 17.7);
+      tl.set("#w25-1", { opacity: 0 }, 0); tl.set("#w25-1", { opacity: 1 }, 17.78);
+      tl.set("#c26", { opacity: 1 }, 18.287); tl.set("#c26", { opacity: 0 }, 19.067);
+      tl.set("#w26-0", { opacity: 0 }, 0); tl.set("#w26-0", { opacity: 1 }, 18.307);
+      tl.set("#w26-1", { opacity: 0 }, 0); tl.set("#w26-1", { opacity: 1 }, 18.447);
+      tl.set("#w26-2", { opacity: 0 }, 0); tl.set("#w26-2", { opacity: 1 }, 18.607);
+      tl.set("#w26-3", { opacity: 0 }, 0); tl.set("#w26-3", { opacity: 1 }, 18.687);
+      tl.set("#w26-4", { opacity: 0 }, 0); tl.set("#w26-4", { opacity: 1 }, 18.767);
+      tl.set("#c27", { opacity: 1 }, 19.067); tl.set("#c27", { opacity: 0 }, 19.467);
+      tl.set("#w27-0", { opacity: 0 }, 0); tl.set("#w27-0", { opacity: 1 }, 19.087);
+      tl.set("#w27-1", { opacity: 0 }, 0); tl.set("#w27-1", { opacity: 1 }, 19.167);
+      tl.set("#w27-2", { opacity: 0 }, 0); tl.set("#w27-2", { opacity: 1 }, 19.247);
+      tl.set("#c28", { opacity: 1 }, 19.467); tl.set("#c28", { opacity: 0 }, 20.187);
+      tl.set("#w28-0", { opacity: 0 }, 0); tl.set("#w28-0", { opacity: 1 }, 19.487);
+      tl.set("#w28-1", { opacity: 0 }, 0); tl.set("#w28-1", { opacity: 1 }, 19.647);
+      tl.set("#w28-2", { opacity: 0 }, 0); tl.set("#w28-2", { opacity: 1 }, 19.727);
+      tl.set("#w28-3", { opacity: 0 }, 0); tl.set("#w28-3", { opacity: 1 }, 19.807);
+      tl.set("#c29", { opacity: 1 }, 20.187); tl.set("#c29", { opacity: 0 }, 21.147);
+      tl.set("#w29-0", { opacity: 0 }, 0); tl.set("#w29-0", { opacity: 1 }, 20.207);
+      tl.set("#w29-1", { opacity: 0 }, 0); tl.set("#w29-1", { opacity: 1 }, 20.287);
+      tl.set("#w29-2", { opacity: 0 }, 0); tl.set("#w29-2", { opacity: 1 }, 20.447);
+      tl.set("#w29-3", { opacity: 0 }, 0); tl.set("#w29-3", { opacity: 1 }, 20.607);
+      tl.set("#w29-4", { opacity: 0 }, 0); tl.set("#w29-4", { opacity: 1 }, 20.767);
+      tl.set("#c30", { opacity: 1 }, 21.147); tl.set("#c30", { opacity: 0 }, 21.787);
+      tl.set("#w30-0", { opacity: 0 }, 0); tl.set("#w30-0", { opacity: 1 }, 21.167);
+      tl.set("#w30-1", { opacity: 0 }, 0); tl.set("#w30-1", { opacity: 1 }, 21.327);
+      tl.set("#w30-2", { opacity: 0 }, 0); tl.set("#w30-2", { opacity: 1 }, 21.487);
+      tl.set("#c31", { opacity: 1 }, 21.787); tl.set("#c31", { opacity: 0 }, 22.987);
+      tl.set("#w31-0", { opacity: 0 }, 0); tl.set("#w31-0", { opacity: 1 }, 21.807);
+      tl.set("#w31-1", { opacity: 0 }, 0); tl.set("#w31-1", { opacity: 1 }, 22.047);
+      tl.set("#w31-2", { opacity: 0 }, 0); tl.set("#w31-2", { opacity: 1 }, 22.207);
+      tl.set("#w31-3", { opacity: 0 }, 0); tl.set("#w31-3", { opacity: 1 }, 22.367);
+      tl.set("#c32", { opacity: 1 }, 22.987); tl.set("#c32", { opacity: 0 }, 23.627);
+      tl.set("#w32-0", { opacity: 0 }, 0); tl.set("#w32-0", { opacity: 1 }, 23.007);
+      tl.set("#w32-1", { opacity: 0 }, 0); tl.set("#w32-1", { opacity: 1 }, 23.247);
+      tl.set("#c33", { opacity: 1 }, 23.627); tl.set("#c33", { opacity: 0 }, 24.427);
+      tl.set("#w33-0", { opacity: 0 }, 0); tl.set("#w33-0", { opacity: 1 }, 23.647);
+      tl.set("#w33-1", { opacity: 0 }, 0); tl.set("#w33-1", { opacity: 1 }, 23.727);
+      tl.set("#w33-2", { opacity: 0 }, 0); tl.set("#w33-2", { opacity: 1 }, 23.887);
+      tl.set("#c34", { opacity: 1 }, 24.427); tl.set("#c34", { opacity: 0 }, 25.297);
+      tl.set("#w34-0", { opacity: 0 }, 0); tl.set("#w34-0", { opacity: 1 }, 24.447);
+      tl.set("#w34-1", { opacity: 0 }, 0); tl.set("#w34-1", { opacity: 1 }, 24.607);
+      tl.set("#w34-2", { opacity: 0 }, 0); tl.set("#w34-2", { opacity: 1 }, 24.767);
+      tl.set("#c35", { opacity: 1 }, 25.297); tl.set("#c35", { opacity: 0 }, 26.017);
+      tl.set("#w35-0", { opacity: 0 }, 0); tl.set("#w35-0", { opacity: 1 }, 25.317);
+      tl.set("#w35-1", { opacity: 0 }, 0); tl.set("#w35-1", { opacity: 1 }, 25.477);
+      tl.set("#w35-2", { opacity: 0 }, 0); tl.set("#w35-2", { opacity: 1 }, 25.557);
+      tl.set("#w35-3", { opacity: 0 }, 0); tl.set("#w35-3", { opacity: 1 }, 25.637);
+      tl.set("#w35-4", { opacity: 0 }, 0); tl.set("#w35-4", { opacity: 1 }, 25.877);
+      tl.set("#c36", { opacity: 1 }, 26.017); tl.set("#c36", { opacity: 0 }, 26.737);
+      tl.set("#w36-0", { opacity: 0 }, 0); tl.set("#w36-0", { opacity: 1 }, 26.037);
+      tl.set("#w36-1", { opacity: 0 }, 0); tl.set("#w36-1", { opacity: 1 }, 26.117);
+      tl.set("#w36-2", { opacity: 0 }, 0); tl.set("#w36-2", { opacity: 1 }, 26.197);
+      tl.set("#c37", { opacity: 1 }, 26.737); tl.set("#c37", { opacity: 0 }, 27.617);
+      tl.set("#w37-0", { opacity: 0 }, 0); tl.set("#w37-0", { opacity: 1 }, 26.757);
+      tl.set("#w37-1", { opacity: 0 }, 0); tl.set("#w37-1", { opacity: 1 }, 26.997);
+      tl.set("#w37-2", { opacity: 0 }, 0); tl.set("#w37-2", { opacity: 1 }, 27.077);
+      tl.set("#w37-3", { opacity: 0 }, 0); tl.set("#w37-3", { opacity: 1 }, 27.237);
+      tl.set("#w37-4", { opacity: 0 }, 0); tl.set("#w37-4", { opacity: 1 }, 27.317);
+      tl.set("#c38", { opacity: 1 }, 27.617); tl.set("#c38", { opacity: 0 }, 28.49);
+      tl.set("#w38-0", { opacity: 0 }, 0); tl.set("#w38-0", { opacity: 1 }, 27.637);
+      tl.set("#w38-1", { opacity: 0 }, 0); tl.set("#w38-1", { opacity: 1 }, 27.79);
+      tl.set("#w38-2", { opacity: 0 }, 0); tl.set("#w38-2", { opacity: 1 }, 27.95);
+      tl.set("#w38-3", { opacity: 0 }, 0); tl.set("#w38-3", { opacity: 1 }, 28.19);
+      tl.set("#c39", { opacity: 1 }, 28.49); tl.set("#c39", { opacity: 0 }, 29.13);
+      tl.set("#w39-0", { opacity: 0 }, 0); tl.set("#w39-0", { opacity: 1 }, 28.51);
+      tl.set("#w39-1", { opacity: 0 }, 0); tl.set("#w39-1", { opacity: 1 }, 28.59);
+      tl.set("#w39-2", { opacity: 0 }, 0); tl.set("#w39-2", { opacity: 1 }, 28.67);
+      tl.set("#w39-3", { opacity: 0 }, 0); tl.set("#w39-3", { opacity: 1 }, 28.83);
+      tl.set("#c40", { opacity: 1 }, 29.13); tl.set("#c40", { opacity: 0 }, 29.77);
+      tl.set("#w40-0", { opacity: 0 }, 0); tl.set("#w40-0", { opacity: 1 }, 29.15);
+      tl.set("#w40-1", { opacity: 0 }, 0); tl.set("#w40-1", { opacity: 1 }, 29.31);
+      tl.set("#w40-2", { opacity: 0 }, 0); tl.set("#w40-2", { opacity: 1 }, 29.39);
+      tl.set("#w40-3", { opacity: 0 }, 0); tl.set("#w40-3", { opacity: 1 }, 29.47);
+      tl.set("#c41", { opacity: 1 }, 29.77); tl.set("#c41", { opacity: 0 }, 30.65);
+      tl.set("#w41-0", { opacity: 0 }, 0); tl.set("#w41-0", { opacity: 1 }, 29.79);
+      tl.set("#w41-1", { opacity: 0 }, 0); tl.set("#w41-1", { opacity: 1 }, 30.03);
+      tl.set("#c42", { opacity: 1 }, 30.65); tl.set("#c42", { opacity: 0 }, 31.45);
+      tl.set("#w42-0", { opacity: 0 }, 0); tl.set("#w42-0", { opacity: 1 }, 30.67);
+      tl.set("#w42-1", { opacity: 0 }, 0); tl.set("#w42-1", { opacity: 1 }, 30.83);
+      tl.set("#w42-2", { opacity: 0 }, 0); tl.set("#w42-2", { opacity: 1 }, 30.99);
+      tl.set("#w42-3", { opacity: 0 }, 0); tl.set("#w42-3", { opacity: 1 }, 31.23);
+      tl.set("#w42-4", { opacity: 0 }, 0); tl.set("#w42-4", { opacity: 1 }, 31.31);
+      tl.set("#c43", { opacity: 1 }, 31.45); tl.set("#c43", { opacity: 0 }, 32.363);
+      tl.set("#w43-0", { opacity: 0 }, 0); tl.set("#w43-0", { opacity: 1 }, 31.47);
+      tl.set("#w43-1", { opacity: 0 }, 0); tl.set("#w43-1", { opacity: 1 }, 31.55);
+      tl.set("#c44", { opacity: 1 }, 32.363); tl.set("#c44", { opacity: 0 }, 33.003);
+      tl.set("#w44-0", { opacity: 0 }, 0); tl.set("#w44-0", { opacity: 1 }, 32.383);
+      tl.set("#w44-1", { opacity: 0 }, 0); tl.set("#w44-1", { opacity: 1 }, 32.543);
+      tl.set("#c45", { opacity: 1 }, 33.003); tl.set("#c45", { opacity: 0 }, 34.223);
+      tl.set("#w45-0", { opacity: 0 }, 0); tl.set("#w45-0", { opacity: 1 }, 33.023);
+      tl.set("#w45-1", { opacity: 0 }, 0); tl.set("#w45-1", { opacity: 1 }, 33.263);
+      tl.set("#w45-2", { opacity: 0 }, 0); tl.set("#w45-2", { opacity: 1 }, 33.503);
+      tl.set("#w45-3", { opacity: 0 }, 0); tl.set("#w45-3", { opacity: 1 }, 33.743);
+      tl.set("#c46", { opacity: 1 }, 34.223); tl.set("#c46", { opacity: 0 }, 34.943);
+      tl.set("#w46-0", { opacity: 0 }, 0); tl.set("#w46-0", { opacity: 1 }, 34.243);
+      tl.set("#w46-1", { opacity: 0 }, 0); tl.set("#w46-1", { opacity: 1 }, 34.403);
+      tl.set("#w46-2", { opacity: 0 }, 0); tl.set("#w46-2", { opacity: 1 }, 34.563);
+      tl.set("#c47", { opacity: 1 }, 34.943); tl.set("#c47", { opacity: 0 }, 35.583);
+      tl.set("#w47-0", { opacity: 0 }, 0); tl.set("#w47-0", { opacity: 1 }, 34.963);
+      tl.set("#w47-1", { opacity: 0 }, 0); tl.set("#w47-1", { opacity: 1 }, 35.283);
+      tl.set("#c48", { opacity: 1 }, 35.583); tl.set("#c48", { opacity: 0 }, 36.943);
+      tl.set("#w48-0", { opacity: 0 }, 0); tl.set("#w48-0", { opacity: 1 }, 35.603);
+      tl.set("#w48-1", { opacity: 0 }, 0); tl.set("#w48-1", { opacity: 1 }, 35.843);
+      tl.set("#w48-2", { opacity: 0 }, 0); tl.set("#w48-2", { opacity: 1 }, 36.243);
+      tl.set("#w48-3", { opacity: 0 }, 0); tl.set("#w48-3", { opacity: 1 }, 36.483);
+      tl.set("#c49", { opacity: 1 }, 36.943); tl.set("#c49", { opacity: 0 }, 37.983);
+      tl.set("#w49-0", { opacity: 0 }, 0); tl.set("#w49-0", { opacity: 1 }, 36.963);
+      tl.set("#w49-1", { opacity: 0 }, 0); tl.set("#w49-1", { opacity: 1 }, 37.203);
+      tl.set("#c50", { opacity: 1 }, 37.983); tl.set("#c50", { opacity: 0 }, 38.687);
+      tl.set("#w50-0", { opacity: 0 }, 0); tl.set("#w50-0", { opacity: 1 }, 38.003);
+      tl.set("#w50-1", { opacity: 0 }, 0); tl.set("#w50-1", { opacity: 1 }, 38.227);
+      tl.set("#w50-2", { opacity: 0 }, 0); tl.set("#w50-2", { opacity: 1 }, 38.387);
+      tl.set("#c51", { opacity: 1 }, 38.687); tl.set("#c51", { opacity: 0 }, 39.007);
+      tl.set("#w51-0", { opacity: 0 }, 0); tl.set("#w51-0", { opacity: 1 }, 38.707);
+      tl.set("#w51-1", { opacity: 0 }, 0); tl.set("#w51-1", { opacity: 1 }, 38.867);
+      tl.set("#c52", { opacity: 1 }, 39.007); tl.set("#c52", { opacity: 0 }, 40.127);
+      tl.set("#w52-0", { opacity: 0 }, 0); tl.set("#w52-0", { opacity: 1 }, 39.027);
+      tl.set("#w52-1", { opacity: 0 }, 0); tl.set("#w52-1", { opacity: 1 }, 39.187);
+      tl.set("#w52-2", { opacity: 0 }, 0); tl.set("#w52-2", { opacity: 1 }, 39.347);
+      tl.set("#w52-3", { opacity: 0 }, 0); tl.set("#w52-3", { opacity: 1 }, 39.587);
+      tl.set("#w52-4", { opacity: 0 }, 0); tl.set("#w52-4", { opacity: 1 }, 39.747);
+      tl.set("#c53", { opacity: 1 }, 40.127); tl.set("#c53", { opacity: 0 }, 40.927);
+      tl.set("#w53-0", { opacity: 0 }, 0); tl.set("#w53-0", { opacity: 1 }, 40.147);
+      tl.set("#w53-1", { opacity: 0 }, 0); tl.set("#w53-1", { opacity: 1 }, 40.387);
+      tl.set("#w53-2", { opacity: 0 }, 0); tl.set("#w53-2", { opacity: 1 }, 40.627);
+      tl.set("#c54", { opacity: 1 }, 40.927); tl.set("#c54", { opacity: 0 }, 41.487);
+      tl.set("#w54-0", { opacity: 0 }, 0); tl.set("#w54-0", { opacity: 1 }, 40.947);
+      tl.set("#w54-1", { opacity: 0 }, 0); tl.set("#w54-1", { opacity: 1 }, 41.107);
+      tl.set("#c55", { opacity: 1 }, 41.487); tl.set("#c55", { opacity: 0 }, 42.047);
+      tl.set("#w55-0", { opacity: 0 }, 0); tl.set("#w55-0", { opacity: 1 }, 41.507);
+      tl.set("#w55-1", { opacity: 0 }, 0); tl.set("#w55-1", { opacity: 1 }, 41.667);
+      tl.set("#w55-2", { opacity: 0 }, 0); tl.set("#w55-2", { opacity: 1 }, 41.747);
+      tl.set("#c56", { opacity: 1 }, 42.047); tl.set("#c56", { opacity: 0 }, 43.007);
+      tl.set("#w56-0", { opacity: 0 }, 0); tl.set("#w56-0", { opacity: 1 }, 42.067);
+      tl.set("#w56-1", { opacity: 0 }, 0); tl.set("#w56-1", { opacity: 1 }, 42.467);
+      tl.set("#w56-2", { opacity: 0 }, 0); tl.set("#w56-2", { opacity: 1 }, 42.547);
+      tl.set("#c57", { opacity: 1 }, 43.007); tl.set("#c57", { opacity: 0 }, 43.727);
+      tl.set("#w57-0", { opacity: 0 }, 0); tl.set("#w57-0", { opacity: 1 }, 43.027);
+      tl.set("#w57-1", { opacity: 0 }, 0); tl.set("#w57-1", { opacity: 1 }, 43.427);
+      tl.set("#c58", { opacity: 1 }, 43.727); tl.set("#c58", { opacity: 0 }, 44.367);
+      tl.set("#w58-0", { opacity: 0 }, 0); tl.set("#w58-0", { opacity: 1 }, 43.747);
+      tl.set("#w58-1", { opacity: 0 }, 0); tl.set("#w58-1", { opacity: 1 }, 44.067);
+      tl.set("#c59", { opacity: 1 }, 44.367); tl.set("#c59", { opacity: 0 }, 44.993);
+      tl.set("#w59-0", { opacity: 0 }, 0); tl.set("#w59-0", { opacity: 1 }, 44.387);
+      tl.set("#w59-1", { opacity: 0 }, 0); tl.set("#w59-1", { opacity: 1 }, 44.467);
+      tl.set("#w59-2", { opacity: 0 }, 0); tl.set("#w59-2", { opacity: 1 }, 44.627);
+      tl.set("#c60", { opacity: 1 }, 44.993); tl.set("#c60", { opacity: 0 }, 45.553);
+      tl.set("#w60-0", { opacity: 0 }, 0); tl.set("#w60-0", { opacity: 1 }, 45.013);
+      tl.set("#w60-1", { opacity: 0 }, 0); tl.set("#w60-1", { opacity: 1 }, 45.173);
+      tl.set("#w60-2", { opacity: 0 }, 0); tl.set("#w60-2", { opacity: 1 }, 45.253);
+      tl.set("#w60-3", { opacity: 0 }, 0); tl.set("#w60-3", { opacity: 1 }, 45.333);
+      tl.set("#w60-4", { opacity: 0 }, 0); tl.set("#w60-4", { opacity: 1 }, 45.413);
+      tl.set("#c61", { opacity: 1 }, 45.553); tl.set("#c61", { opacity: 0 }, 46.753);
+      tl.set("#w61-0", { opacity: 0 }, 0); tl.set("#w61-0", { opacity: 1 }, 45.573);
+      tl.set("#w61-1", { opacity: 0 }, 0); tl.set("#w61-1", { opacity: 1 }, 45.733);
+      tl.set("#w61-2", { opacity: 0 }, 0); tl.set("#w61-2", { opacity: 1 }, 45.893);
+      tl.set("#w61-3", { opacity: 0 }, 0); tl.set("#w61-3", { opacity: 1 }, 46.213);
+      tl.set("#w61-4", { opacity: 0 }, 0); tl.set("#w61-4", { opacity: 1 }, 46.373);
+      tl.set("#c62", { opacity: 1 }, 46.753); tl.set("#c62", { opacity: 0 }, 47.313);
+      tl.set("#w62-0", { opacity: 0 }, 0); tl.set("#w62-0", { opacity: 1 }, 46.773);
+      tl.set("#w62-1", { opacity: 0 }, 0); tl.set("#w62-1", { opacity: 1 }, 46.933);
+      tl.set("#w62-2", { opacity: 0 }, 0); tl.set("#w62-2", { opacity: 1 }, 47.173);
+      tl.set("#c63", { opacity: 1 }, 47.313); tl.set("#c63", { opacity: 0 }, 48.193);
+      tl.set("#w63-0", { opacity: 0 }, 0); tl.set("#w63-0", { opacity: 1 }, 47.333);
+      tl.set("#w63-1", { opacity: 0 }, 0); tl.set("#w63-1", { opacity: 1 }, 47.493);
+      tl.set("#w63-2", { opacity: 0 }, 0); tl.set("#w63-2", { opacity: 1 }, 47.653);
+      tl.set("#c64", { opacity: 1 }, 48.193); tl.set("#c64", { opacity: 0 }, 48.913);
+      tl.set("#w64-0", { opacity: 0 }, 0); tl.set("#w64-0", { opacity: 1 }, 48.213);
+      tl.set("#w64-1", { opacity: 0 }, 0); tl.set("#w64-1", { opacity: 1 }, 48.453);
+      tl.set("#w64-2", { opacity: 0 }, 0); tl.set("#w64-2", { opacity: 1 }, 48.693);
+      tl.set("#c65", { opacity: 1 }, 48.913); tl.set("#c65", { opacity: 0 }, 49.667);
+      tl.set("#w65-0", { opacity: 0 }, 0); tl.set("#w65-0", { opacity: 1 }, 48.933);
+      tl.set("#w65-1", { opacity: 0 }, 0); tl.set("#w65-1", { opacity: 1 }, 49.093);
+      tl.set("#w65-2", { opacity: 0 }, 0); tl.set("#w65-2", { opacity: 1 }, 49.573);
+      tl.set({}, {}, 49.667);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

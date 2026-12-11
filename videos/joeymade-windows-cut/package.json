@@ -1,0 +1,11 @@
+{
+  "name": "joeymade-windows-cut",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.29 preview",
+    "check": "npx --yes hyperframes@0.10.29 check",
+    "render": "npx --yes hyperframes@0.10.29 render",
+    "publish": "npx --yes hyperframes@0.10.29 publish"
+  }
+}
