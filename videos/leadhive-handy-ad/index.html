@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>LeadHive Handy ad overlay</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1080px; height:1920px; overflow:hidden; background:transparent; }
+#root { position:relative; width:100%; height:100%; overflow:hidden; background:transparent; font-family:'Montserrat', sans-serif; }
+.zone { position:absolute; left:0; right:0; top:248px; display:flex; flex-direction:column; align-items:center; gap:14px; opacity:0; }
+.zone.abs { display:block; height:340px; }
+.row { display:flex; align-items:center; gap:18px; }
+.pill { font-weight:900; font-size:34px; letter-spacing:3px; color:#fff; background:linear-gradient(90deg,#7c3aed,#a855f7); padding:10px 30px; border-radius:999px;
+  border:4px solid #0a0a0f; box-shadow:0 8px 0 #0a0a0f, 0 0 30px rgba(168,85,247,.55); }
+.pill.bad { background:linear-gradient(90deg,#b91c1c,#ef4444); box-shadow:0 8px 0 #0a0a0f, 0 0 30px rgba(239,68,68,.5); }
+.pill.good { background:linear-gradient(90deg,#7c3aed,#a855f7); }
+.chip { position:relative; font-weight:900; font-size:44px; color:#fff; background:rgba(10,10,15,.92); border:4px solid #a855f7; border-radius:24px;
+  padding:12px 26px 14px; box-shadow:0 8px 0 #7c3aed, 0 14px 30px rgba(0,0,0,.35); white-space:nowrap; }
+.chip.big { font-size:64px; padding:10px 30px 14px; }
+.arr { width:90px; height:40px; opacity:0; }
+.arr path { fill:none; stroke:#0a0a0f; stroke-width:9; stroke-linecap:round; stroke-linejoin:round; }
+.card { position:relative; overflow:hidden; background:rgba(10,10,15,.93); border:4px solid #a855f7; border-radius:34px;
+  box-shadow:0 0 0 6px rgba(124,58,237,.28), 0 12px 0 #7c3aed, 0 24px 50px rgba(0,0,0,.4); }
+.shine { position:absolute; top:-20%; bottom:-20%; left:0; width:45%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);
+  transform:translateX(-120%); pointer-events:none; }
+.hero { display:flex; align-items:center; gap:28px; padding:6px 44px 10px; }
+.num { font-weight:900; font-size:140px; line-height:1; color:#2afff0; letter-spacing:-6px; text-shadow:0 0 30px rgba(42,255,240,.45); min-width:190px; text-align:center; }
+.lab { font-weight:900; font-size:48px; line-height:1.05; color:#fff; letter-spacing:1px; }
+.stamp { font-weight:900; font-size:72px; color:#fff; -webkit-text-stroke:10px #0a0a0f; paint-order:stroke fill; letter-spacing:-1px; }
+.grid { display:flex; flex-wrap:wrap; gap:12px 14px; justify-content:center; max-width:900px; }
+.chip.job { font-size:36px; padding:8px 22px 10px; display:flex; align-items:center; gap:12px; }
+.ic { font-size:36px; }
+.chip.dud { font-size:56px; border-color:#9ca3af; box-shadow:0 8px 0 #4b5563; }
+.slash { position:absolute; left:-4%; right:-4%; top:50%; height:14px; margin-top:-7px; background:#ef4444; border-radius:8px; transform-origin:left center; box-shadow:0 3px 0 #0a0a0f; }
+.line { font-weight:900; font-size:52px; color:#fff; -webkit-text-stroke:9px #0a0a0f; paint-order:stroke fill; }
+.line b { display:inline-block; color:#2afff0; }
+.list { padding:18px 40px 20px; display:flex; flex-direction:column; gap:10px; min-width:700px; }
+.ltitle { font-weight:900; font-size:34px; letter-spacing:3px; color:#a855f7; }
+.li { font-weight:900; font-size:50px; color:#fff; display:flex; align-items:center; gap:22px; }
+.box { width:54px; height:54px; border-radius:14px; border:4px solid #a855f7; background:rgba(124,58,237,.25); display:flex; align-items:center; justify-content:center; flex:none; }
+.ck { width:44px; height:44px; }
+.ck path { fill:none; stroke:#22c55e; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
+.rec { font-weight:800; font-size:38px; color:#fff; background:rgba(10,10,15,.92); border:3px solid #ef4444; border-radius:999px; padding:10px 28px; display:flex; align-items:center; gap:14px; }
+.rec b { color:#ef4444; letter-spacing:2px; }
+.dot { width:24px; height:24px; border-radius:50%; background:#ef4444; box-shadow:0 0 16px #ef4444; }
+#eCard { flex-direction:column; gap:0; padding:18px 70px 30px; }
+.elab { font-weight:900; font-size:44px; letter-spacing:8px; color:#a855f7; }
+.erow { display:flex; align-items:baseline; gap:18px; }
+.eper { font-weight:900; font-size:64px; color:#fff; }
+.bar { width:520px; height:24px; border-radius:12px; background:rgba(255,255,255,.12); overflow:hidden; margin-top:8px; }
+.fill { width:100%; height:100%; background:linear-gradient(90deg,#7c3aed,#2afff0); transform-origin:left center; }
+.fpill { position:absolute; top:0; left:50%; transform:translateX(-50%); }
+#fTag { left:0; right:0; margin:auto; width:max-content; transform:none; }
+.chart { position:absolute; top:84px; left:0; right:0; margin:auto; width:700px; height:200px; background:rgba(10,10,15,.9); border:4px solid #ef4444; border-radius:28px; padding:10px 30px; }
+.csvg { width:640px; height:150px; display:block; }
+.csvg .grid { stroke:rgba(255,255,255,.12); stroke-width:3; }
+.csvg .drop { fill:none; stroke:#ef4444; stroke-width:11; stroke-linecap:round; stroke-linejoin:round; }
+.csvg circle { fill:#ef4444; transform-origin:600px 152px; }
+.clab { position:absolute; left:0; right:0; bottom:-30px; margin:auto; width:max-content; font-weight:900; font-size:36px; color:#fff; background:#ef4444; border:4px solid #0a0a0f; border-radius:999px; padding:6px 24px; }
+.trow { position:absolute; top:110px; left:0; right:0; display:flex; justify-content:center; gap:18px; }
+.tr { font-size:96px; line-height:1; width:120px; text-align:center; }
+.gtitle { position:absolute; top:0; left:0; right:0; margin:auto; width:max-content; opacity:0; font-size:48px; }
+.region { position:absolute; top:255px; left:0; right:0; margin:auto; width:max-content; font-weight:900; font-size:64px; color:#fff; -webkit-text-stroke:10px #0a0a0f; paint-order:stroke fill; }
+.q { display:flex; align-items:center; gap:20px; padding:18px 40px; font-weight:900; font-size:54px; color:#fff; }
+.q b { color:#fff; }
+.pin { position:relative; font-size:60px; display:inline-flex; align-items:center; justify-content:center; width:70px; }
+.ring { position:absolute; left:50%; top:50%; width:70px; height:70px; margin:-35px 0 0 -35px; border-radius:50%; border:4px solid #2afff0; }
+.btn { position:relative; overflow:hidden; font-weight:900; font-size:50px; color:#fff; background:linear-gradient(90deg,#7c3aed,#a855f7); border:5px solid #0a0a0f;
+  border-radius:999px; padding:18px 44px; box-shadow:0 10px 0 #0a0a0f, 0 0 40px rgba(168,85,247,.7); white-space:nowrap; }
+.hand { display:inline-block; }
+.steps { gap:10px; }
+.chip.step { font-size:42px; }
+.chip.hot { border-color:#2afff0; box-shadow:0 8px 0 #0e9f96, 0 0 30px rgba(42,255,240,.45); }
+.chip.hot span { display:inline-block; }
+.arr.sm { width:70px; }
+.sub { position:absolute; left:40px; right:40px; top:1400px; height:160px; display:flex; align-items:center; justify-content:center; opacity:0; }
+.sub p { font-weight:900; font-size:66px; line-height:1.12; color:#fff; text-align:center; white-space:nowrap; -webkit-text-stroke:11px #000; paint-order:stroke fill; }
+</style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="35.333">
+      <div class="zone" id="sA">
+  <div class="pill" id="aTag">🔨 HANDYMEN</div>
+  <div class="row" id="aRow"><div class="chip big" id="aPrice"><span id="aP">$0</span></div><svg class="arr" id="aArr" viewBox="0 0 90 40"><path d="M4 20 H78 M62 6 L80 20 L62 34"/></svg><div class="chip big" id="aTime">3 months</div></div>
+  <div class="card hero" id="aHero"><div class="shine"></div><div class="num" id="aNum">0</div><div class="lab" id="aLab">QUALIFIED<br>INQUIRIES</div></div>
+</div>
+      <div class="zone" id="sB">
+  <div class="pill" id="bTag">QUALIFIED INQUIRY =</div>
+  <div class="stamp" id="bStamp">REAL JOBS ✅</div>
+  <div class="grid">
+    <div class="chip job" id="b1"><span class="ic">🏠</span>Renovations</div>
+    <div class="chip job" id="b2"><span class="ic">🪵</span>Decks</div>
+    <div class="chip job" id="b3"><span class="ic">🚧</span>Fences</div>
+    <div class="chip job" id="b4"><span class="ic">🚪</span>Wall &amp; door damage</div>
+  </div>
+</div>
+      <div class="zone" id="sC">
+  <div class="pill bad" id="cTag">DOESN'T COUNT</div>
+  <div class="row">
+    <div class="chip dud" id="c1">DIY jobs<span class="slash" id="cs1"></span></div>
+    <div class="chip dud" id="c2">Dead leads<span class="slash" id="cs2"></span></div>
+  </div>
+  <div class="line" id="cLine">❌ not towards your <b id="c90">90</b></div>
+</div>
+      <div class="zone" id="sD">
+  <div class="card list" id="dCard">
+    <div class="li" id="d1"><span class="box"><svg viewBox="0 0 40 40" class="ck"><path d="M9 21 L17 29 L32 12" /></svg></span>Landing page</div>
+    <div class="li" id="d2"><span class="box"><svg viewBox="0 0 40 40" class="ck"><path d="M9 21 L17 29 L32 12" /></svg></span>Google Ads</div>
+    <div class="li" id="d3"><span class="box"><svg viewBox="0 0 40 40" class="ck"><path d="M9 21 L17 29 L32 12" /></svg></span>Call tracking number</div>
+  </div>
+  <div class="rec" id="dRec"><span class="dot" id="dDot"></span><b>REC</b> every lead tracked &amp; recorded</div>
+</div>
+      <div class="zone" id="sE">
+  <div class="card hero" id="eCard"><div class="shine"></div>
+    <div class="elab">MINIMUM</div>
+    <div class="erow"><div class="num" id="eNum">0</div><div class="eper">/ month</div></div>
+    <div class="bar"><div class="fill" id="eFill"></div></div>
+  </div>
+</div>
+      <div class="zone abs" id="sF">
+  <div class="pill bad fpill" id="fTag">SHARED LEADS 👎</div>
+  <div class="chart" id="fChart">
+    <svg viewBox="0 0 640 170" class="csvg"><path class="grid" d="M0 40 H640 M0 90 H640 M0 140 H640"/>
+      <path class="drop" id="fLine" d="M14 22 L120 44 L200 32 L300 88 L380 74 L480 128 L600 152"/><circle id="fDot" cx="600" cy="152" r="14"/></svg>
+    <div class="clab" id="fLab">RACE TO THE BOTTOM 📉</div>
+  </div>
+  <div class="trow" id="fTr"><div class="tr" id="t0">👷</div><div class="tr" id="t1">👷</div><div class="tr" id="t2">👷</div><div class="tr" id="t3">👷</div><div class="tr" id="t4">👷</div></div>
+  <div class="pill good gtitle" id="gT">ONLY 1 HANDYMAN</div>
+  <div class="region" id="gR">📍 PER REGION 🔒</div>
+</div>
+      <div class="zone" id="sH">
+  <div class="card q" id="hQ"><span class="pin"><span class="ring" id="r1"></span><span class="ring" id="r2"></span>📍</span><span>Is your region <b id="hAv">available?</b></span></div>
+  <div class="btn" id="hBtn"><div class="shine"></div>TAP THE BUTTON BELOW <span class="hand" id="hHand">👇</span></div>
+  <div class="row steps">
+    <div class="chip step" id="h1">📝 Send details</div>
+    <svg class="arr sm" id="hArr" viewBox="0 0 90 40"><path d="M4 20 H78 M62 6 L80 20 L62 34"/></svg>
+    <div class="chip step hot" id="h2"><span id="hPh">📞</span> Quick call</div>
+  </div>
+</div>
+      <div class="sub" id="s0"><p>Handyman,</p></div>
+      <div class="sub" id="s1"><p>what if I told you for</p></div>
+      <div class="sub" id="s2"><p>$5,000</p></div>
+      <div class="sub" id="s3"><p>over the next 3 months</p></div>
+      <div class="sub" id="s4"><p>I could get you</p></div>
+      <div class="sub" id="s5"><p>90 qualified</p></div>
+      <div class="sub" id="s6"><p>inquiries?</p></div>
+      <div class="sub" id="s7"><p>By qualified inquiries</p></div>
+      <div class="sub" id="s8"><p>I&#x27;m talking real jobs,</p></div>
+      <div class="sub" id="s9"><p>renovations,</p></div>
+      <div class="sub" id="s10"><p>decks, fences,</p></div>
+      <div class="sub" id="s11"><p>internal wall</p></div>
+      <div class="sub" id="s12"><p>and door damage.</p></div>
+      <div class="sub" id="s13"><p>Any DIY inquiries</p></div>
+      <div class="sub" id="s14"><p>or dead leads</p></div>
+      <div class="sub" id="s15"><p>will not go</p></div>
+      <div class="sub" id="s16"><p>towards your 90.</p></div>
+      <div class="sub" id="s17"><p>I create the</p></div>
+      <div class="sub" id="s18"><p>landing page,</p></div>
+      <div class="sub" id="s19"><p>set up your</p></div>
+      <div class="sub" id="s20"><p>Google Ads,</p></div>
+      <div class="sub" id="s21"><p>set up your call</p></div>
+      <div class="sub" id="s22"><p>tracking number</p></div>
+      <div class="sub" id="s23"><p>so every lead</p></div>
+      <div class="sub" id="s24"><p>is tracked</p></div>
+      <div class="sub" id="s25"><p>and recorded.</p></div>
+      <div class="sub" id="s26"><p>A minimum of</p></div>
+      <div class="sub" id="s27"><p>30 a month.</p></div>
+      <div class="sub" id="s28"><p>And it&#x27;s not like</p></div>
+      <div class="sub" id="s29"><p>Builders Crack where</p></div>
+      <div class="sub" id="s30"><p>it&#x27;s a race</p></div>
+      <div class="sub" id="s31"><p>to the bottom</p></div>
+      <div class="sub" id="s32"><p>and you&#x27;re competing</p></div>
+      <div class="sub" id="s33"><p>with multiple tradies.</p></div>
+      <div class="sub" id="s34"><p>I only work with one</p></div>
+      <div class="sub" id="s35"><p>handyman</p></div>
+      <div class="sub" id="s36"><p>per region.</p></div>
+      <div class="sub" id="s37"><p>To see if your</p></div>
+      <div class="sub" id="s38"><p>region&#x27;s available,</p></div>
+      <div class="sub" id="s39"><p>tap the button below,</p></div>
+      <div class="sub" id="s40"><p>send me your details</p></div>
+      <div class="sub" id="s41"><p>and I&#x27;ll give you</p></div>
+      <div class="sub" id="s42"><p>a quick call.</p></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#sA", { opacity: 1 }, 0);
+      tl.set("#aTag", { opacity: 0, scale: 0.4, y: 0 }, 0);
+      tl.to("#aTag", { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(3)" }, 0.100);
+      tl.set("#aPrice", { opacity: 0, scale: 0.5, y: 0 }, 0);
+      tl.to("#aPrice", { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: "back.out(2.2)" }, 1.500);
+      tl.set("#aP", { textContent: "$0" }, 0);
+      (() => { const o = { v: 0 }; tl.to(o, { v: 5000, duration: 0.75, ease: "power2.out", onUpdate: () => { document.getElementById("aP").textContent = "$" + Math.round(o.v).toLocaleString("en-US"); } }, 1.550); })();
+      tl.set("#aArr path", { strokeDasharray: 140, strokeDashoffset: 140 }, 0);
+      tl.to("#aArr path", { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, 2.590);
+      tl.set("#aArr", { opacity: 1 }, 0);
+      tl.set("#aTime", { opacity: 0, scale: 0.5, y: 0 }, 0);
+      tl.to("#aTime", { opacity: 1, scale: 1, y: 0, duration: 0.36, ease: "back.out(2.2)" }, 3.020);
+      tl.set("#aHero", { opacity: 0, scale: 0.5, y: 0 }, 0);
+      tl.to("#aHero", { opacity: 1, scale: 1, y: 0, duration: 0.42, ease: "back.out(2)" }, 4.090);
+      tl.set("#aNum", { textContent: "0" }, 0);
+      (() => { const o = { v: 0 }; tl.to(o, { v: 90, duration: 0.8, ease: "power2.out", onUpdate: () => { document.getElementById("aNum").textContent = Math.round(o.v); } }, 4.160); })();
+      tl.set("#aLab", { opacity: 0, x: 60 }, 0);
+      tl.to("#aLab", { opacity: 1, x: 0, duration: 0.32, ease: "back.out(1.8)" }, 4.740);
+      tl.set("#aHero .shine", { xPercent: -120 }, 0);
+      tl.to("#aHero .shine", { xPercent: 220, duration: 0.7, ease: "power2.inOut" }, 5.470);
+      tl.to("#aNum", { scale: 1.15, duration: 0.14, yoyo: true, repeat: 1, ease: "power1.inOut" }, 5.570);
+      tl.to("#sA", { opacity: 0, scale: 0.9, y: -20, duration: 0.22, ease: "power2.in" }, 6.320);
+      tl.set("#sA", { visibility: "hidden" }, 6.540);
+      tl.set("#sB", { opacity: 1 }, 0);
+      tl.set("#bTag", { opacity: 0, scale: 0.5, y: 0 }, 0);
+      tl.to("#bTag", { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: "back.out(2.2)" }, 6.520);
+      tl.set("#bStamp", { opacity: 0, scale: 2.4, rotation: -10 }, 0);
+      tl.to("#bStamp", { opacity: 1, scale: 1, rotation: -3, duration: 0.3, ease: "power4.in" }, 8.200);
+      tl.to("#bStamp", { y: 6, duration: 0.06, yoyo: true, repeat: 1 }, 8.500);
+      tl.set("#b1", { opacity: 0, scale: 0.3, y: 30 }, 0);
+      tl.to("#b1", { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(2.6)" }, 9.360);
+      tl.set("#b2", { opacity: 0, scale: 0.3, y: 30 }, 0);
+      tl.to("#b2", { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(2.6)" }, 10.240);
+      tl.set("#b3", { opacity: 0, scale: 0.3, y: 30 }, 0);
+      tl.to("#b3", { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(2.6)" }, 10.800);
+      tl.set("#b4", { opacity: 0, scale: 0.3, y: 30 }, 0);
+      tl.to("#b4", { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(2.6)" }, 11.360);
+      tl.to("#sB", { opacity: 0, scale: 0.9, y: -20, duration: 0.22, ease: "power2.in" }, 12.640);
+      tl.set("#sB", { visibility: "hidden" }, 12.860);
+      tl.set("#sC", { opacity: 1 }, 0);
+      tl.set("#cTag", { opacity: 0, scale: 0.5, y: 0 }, 0);
+      tl.to("#cTag", { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(2.2)" }, 12.840);
+      tl.set("#c1", { opacity: 0, scale: 0.4, y: 0 }, 0);
+      tl.to("#c1", { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(2.2)" }, 13.020);
+      tl.set("#c2", { opacity: 0, scale: 0.4, y: 0 }, 0);
+      tl.to("#c2", { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(2.2)" }, 14.220);
+      tl.set("#cs1", { scaleX: 0, rotation: -5 }, 0);
+      tl.to("#cs1", { scaleX: 1, duration: 0.2, ease: "power3.out" }, 15.180);
+      tl.to("#c1", { opacity: 0.55, duration: 0.25 }, 15.380);
+      tl.to("#c1", { x: 10, duration: 0.05, yoyo: true, repeat: 3, ease: "none" }, 15.360);
+      tl.set("#cs2", { scaleX: 0, rotation: -5 }, 0);
+      tl.to("#cs2", { scaleX: 1, duration: 0.2, ease: "power3.out" }, 15.300);
+      tl.to("#c2", { opacity: 0.55, duration: 0.25 }, 15.500);
+      tl.to("#c2", { x: 10, duration: 0.05, yoyo: true, repeat: 3, ease: "none" }, 15.480);
+      tl.set("#cLine", { opacity: 0, scale: 0.6, y: 0 }, 0);
+      tl.to("#cLine", { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(2.2)" }, 15.390);
+      tl.to("#c90", { scale: 1.35, duration: 0.15, yoyo: true, repeat: 1 }, 16.140);
+      tl.to("#sC", { opacity: 0, scale: 0.9, y: -20, duration: 0.22, ease: "power2.in" }, 16.580);
+      tl.set("#sC", { visibility: "hidden" }, 16.800);
+      tl.set("#sD", { opacity: 1 }, 0);
+      tl.set("#dCard", { opacity: 0, scale: 0.6, y: 0 }, 0);
+      tl.to("#dCard", { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: "back.out(2.2)" }, 16.860);
+      tl.set("#d1", { opacity: 0, x: -70 }, 0);
+      tl.to("#d1", { opacity: 1, x: 0, duration: 0.32, ease: "back.out(1.8)" }, 17.130);
+      tl.set("#d1 .ck path", { strokeDasharray: 60, strokeDashoffset: 60 }, 0);
+      tl.to("#d1 .ck path", { strokeDashoffset: 0, duration: 0.28, ease: "power2.out" }, 17.430);
+      tl.fromTo("#d1 .box", { scale: 1 }, { scale: 1.25, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 17.430);
+      tl.set("#d2", { opacity: 0, x: -70 }, 0);
+      tl.to("#d2", { opacity: 1, x: 0, duration: 0.32, ease: "back.out(1.8)" }, 18.250);
+      tl.set("#d2 .ck path", { strokeDasharray: 60, strokeDashoffset: 60 }, 0);
+      tl.to("#d2 .ck path", { strokeDashoffset: 0, duration: 0.28, ease: "power2.out" }, 18.550);
+      tl.fromTo("#d2 .box", { scale: 1 }, { scale: 1.25, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 18.550);
+      tl.set("#d3", { opacity: 0, x: -70 }, 0);
+      tl.to("#d3", { opacity: 1, x: 0, duration: 0.32, ease: "back.out(1.8)" }, 19.450);
+      tl.set("#d3 .ck path", { strokeDasharray: 60, strokeDashoffset: 60 }, 0);
+      tl.to("#d3 .ck path", { strokeDashoffset: 0, duration: 0.28, ease: "power2.out" }, 19.750);
+      tl.fromTo("#d3 .box", { scale: 1 }, { scale: 1.25, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 19.750);
+      tl.set("#dRec", { opacity: 0, scale: 0.5, y: 0 }, 0);
+      tl.to("#dRec", { opacity: 1, scale: 1, y: 0, duration: 0.36, ease: "back.out(2.2)" }, 20.720);
+      tl.to("#dDot", { opacity: 0.15, duration: 0.3, yoyo: true, repeat: 5, ease: "power1.inOut" }, 21.020);
+      tl.to("#sD", { opacity: 0, scale: 0.9, y: -20, duration: 0.22, ease: "power2.in" }, 22.740);
+      tl.set("#sD", { visibility: "hidden" }, 22.960);
+      tl.set("#sE", { opacity: 1 }, 0);
+      tl.set("#eCard", { opacity: 0, scale: 0.6, y: 0 }, 0);
+      tl.to("#eCard", { opacity: 1, scale: 1, y: 0, duration: 0.36, ease: "back.out(2.2)" }, 22.940);
+      tl.set("#eNum", { textContent: "0" }, 0);
+      (() => { const o = { v: 0 }; tl.to(o, { v: 30, duration: 0.6, ease: "power2.out", onUpdate: () => { document.getElementById("eNum").textContent = Math.round(o.v); } }, 23.580); })();
+      tl.set("#eFill", { scaleX: 0 }, 0);
+      tl.to("#eFill", { scaleX: 1, duration: 0.9, ease: "power2.out" }, 23.580);
+      tl.set("#eCard .shine", { xPercent: -120 }, 0);
+      tl.to("#eCard .shine", { xPercent: 220, duration: 0.6, ease: "power2.inOut" }, 24.240);
+      tl.to("#sE", { opacity: 0, scale: 0.9, y: -20, duration: 0.22, ease: "power2.in" }, 24.500);
+      tl.set("#sE", { visibility: "hidden" }, 24.720);
+      tl.set("#sF", { opacity: 1 }, 0);
+      tl.set("#fTag", { opacity: 0, scale: 0.5, y: 0 }, 0);
+      tl.to("#fTag", { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(2.2)" }, 24.860);
+      tl.set("#fChart", { opacity: 0, scale: 0.8, y: 0 }, 0);
+      tl.to("#fChart", { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(2.2)" }, 25.860);
+      tl.set("#fLine", { strokeDasharray: 760, strokeDashoffset: 760 }, 0);
+      tl.to("#fLine", { strokeDashoffset: 0, duration: 0.75, ease: "power2.out" }, 26.060);
+      tl.set("#fDot", { opacity: 0, scale: 0.2, y: 0 }, 0);
+      tl.to("#fDot", { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "back.out(3)" }, 26.710);
+      tl.set("#fLab", { opacity: 0, scale: 0.7, y: 0 }, 0);
+      tl.to("#fLab", { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(2.2)" }, 26.560);
+      tl.to("#fChart", { opacity: 0, scale: 0.85, duration: 0.22, ease: "power2.in" }, 27.190);
+      tl.set("#t0", { opacity: 0, scale: 0.2, y: 40 }, 0);
+      tl.to("#t0", { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(3)" }, 27.500);
+      tl.to("#t0", { y: -8, duration: 0.18, yoyo: true, repeat: 3, ease: "sine.inOut" }, 27.920);
+      tl.set("#t1", { opacity: 0, scale: 0.2, y: 40 }, 0);
+      tl.to("#t1", { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(3)" }, 27.580);
+      tl.to("#t1", { y: -8, duration: 0.18, yoyo: true, repeat: 3, ease: "sine.inOut" }, 27.970);
+      tl.set("#t2", { opacity: 0, scale: 0.2, y: 40 }, 0);
+      tl.to("#t2", { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(3)" }, 27.660);
+      tl.to("#t2", { y: -8, duration: 0.18, yoyo: true, repeat: 3, ease: "sine.inOut" }, 28.020);
+      tl.set("#t3", { opacity: 0, scale: 0.2, y: 40 }, 0);
+      tl.to("#t3", { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(3)" }, 27.740);
+      tl.to("#t3", { y: -8, duration: 0.18, yoyo: true, repeat: 3, ease: "sine.inOut" }, 28.070);
+      tl.set("#t4", { opacity: 0, scale: 0.2, y: 40 }, 0);
+      tl.to("#t4", { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(3)" }, 27.820);
+      tl.to("#t4", { y: -8, duration: 0.18, yoyo: true, repeat: 3, ease: "sine.inOut" }, 28.120);
+      tl.to("#fTag", { opacity: 0, y: -30, duration: 0.25, ease: "power2.in" }, 28.530);
+      tl.to("#t0", { y: 160, x: -60, rotation: -35, opacity: 0, duration: 0.45, ease: "power2.in" }, 29.220);
+      tl.to("#t1", { y: 160, x: -60, rotation: -35, opacity: 0, duration: 0.45, ease: "power2.in" }, 29.170);
+      tl.to("#t3", { y: 160, x: 60, rotation: 35, opacity: 0, duration: 0.45, ease: "power2.in" }, 29.170);
+      tl.to("#t4", { y: 160, x: 60, rotation: 35, opacity: 0, duration: 0.45, ease: "power2.in" }, 29.220);
+      tl.to("#t2", { scale: 1.7, duration: 0.4, ease: "back.out(2)" }, 29.270);
+      tl.to("#t2", { filter: "drop-shadow(0 0 22px #a855f7)", duration: 0.3 }, 29.270);
+      tl.set("#gT", { opacity: 0, scale: 0.5, y: 0 }, 0);
+      tl.to("#gT", { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(2.2)" }, 28.680);
+      tl.set("#gR", { opacity: 0, scale: 2.2, rotation: 6 }, 0);
+      tl.to("#gR", { opacity: 1, scale: 1, rotation: 0, duration: 0.28, ease: "power4.in" }, 30.060);
+      tl.to("#sF", { opacity: 0, scale: 0.9, y: -20, duration: 0.22, ease: "power2.in" }, 30.500);
+      tl.set("#sF", { visibility: "hidden" }, 30.720);
+      tl.set("#sH", { opacity: 1 }, 0);
+      tl.set("#hQ", { opacity: 0, scale: 0.6, y: 0 }, 0);
+      tl.to("#hQ", { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: "back.out(2.2)" }, 30.680);
+      tl.set("#r1", { scale: 0.4, opacity: 0 }, 0);
+      tl.to("#r1", { keyframes: [{ opacity: 0.9, scale: 0.6, duration: 0.05 }, { opacity: 0, scale: 2.4, duration: 0.95 }], repeat: 3, ease: "power1.out" }, 30.940);
+      tl.set("#r2", { scale: 0.4, opacity: 0 }, 0);
+      tl.to("#r2", { keyframes: [{ opacity: 0.9, scale: 0.6, duration: 0.05 }, { opacity: 0, scale: 2.4, duration: 0.95 }], repeat: 3, ease: "power1.out" }, 31.440);
+      tl.to("#hAv", { color: "#2afff0", duration: 0.2 }, 31.570);
+      tl.set("#hBtn", { opacity: 0, scale: 0.4, y: 0 }, 0);
+      tl.to("#hBtn", { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(2.6)" }, 32.000);
+      tl.to("#hBtn", { scale: 1.06, duration: 0.35, yoyo: true, repeat: 7, ease: "sine.inOut" }, 32.450);
+      tl.to("#hHand", { y: 14, duration: 0.25, yoyo: true, repeat: 11, ease: "sine.inOut" }, 32.400);
+      tl.set("#hBtn .shine", { xPercent: -120 }, 0);
+      tl.to("#hBtn .shine", { xPercent: 220, duration: 0.7, ease: "power2.inOut" }, 32.690);
+      tl.set("#h1", { opacity: 0, scale: 0.5, y: 0 }, 0);
+      tl.to("#h1", { opacity: 1, scale: 1, y: 0, duration: 0.32, ease: "back.out(2.2)" }, 33.140);
+      tl.set("#hArr path", { strokeDasharray: 140, strokeDashoffset: 140 }, 0);
+      tl.to("#hArr path", { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, 33.800);
+      tl.set("#hArr", { opacity: 1 }, 0);
+      tl.set("#h2", { opacity: 0, scale: 0.4, y: 0 }, 0);
+      tl.to("#h2", { opacity: 1, scale: 1, y: 0, duration: 0.36, ease: "back.out(3)" }, 34.510);
+      tl.to("#hPh", { rotation: 18, duration: 0.07, yoyo: true, repeat: 7, ease: "none" }, 34.950);
+      tl.set("#s0", { opacity: 0 }, 0); tl.set("#s0", { opacity: 1 }, 0.040); tl.set("#s0", { opacity: 0 }, 0.760);
+      tl.set("#s1", { opacity: 0 }, 0); tl.set("#s1", { opacity: 1 }, 0.760); tl.set("#s1", { opacity: 0 }, 1.560);
+      tl.set("#s2", { opacity: 0 }, 0); tl.set("#s2", { opacity: 1 }, 1.560); tl.set("#s2", { opacity: 0 }, 2.500);
+      tl.set("#s3", { opacity: 0 }, 0); tl.set("#s3", { opacity: 1 }, 2.600); tl.set("#s3", { opacity: 0 }, 3.640);
+      tl.set("#s4", { opacity: 0 }, 0); tl.set("#s4", { opacity: 1 }, 3.640); tl.set("#s4", { opacity: 0 }, 4.200);
+      tl.set("#s5", { opacity: 0 }, 0); tl.set("#s5", { opacity: 1 }, 4.200); tl.set("#s5", { opacity: 0 }, 5.480);
+      tl.set("#s6", { opacity: 0 }, 0); tl.set("#s6", { opacity: 1 }, 5.480); tl.set("#s6", { opacity: 0 }, 6.420);
+      tl.set("#s7", { opacity: 0 }, 0); tl.set("#s7", { opacity: 1 }, 6.520); tl.set("#s7", { opacity: 0 }, 7.800);
+      tl.set("#s8", { opacity: 0 }, 0); tl.set("#s8", { opacity: 1 }, 7.800); tl.set("#s8", { opacity: 0 }, 9.400);
+      tl.set("#s9", { opacity: 0 }, 0); tl.set("#s9", { opacity: 1 }, 9.400); tl.set("#s9", { opacity: 0 }, 10.280);
+      tl.set("#s10", { opacity: 0 }, 0); tl.set("#s10", { opacity: 1 }, 10.280); tl.set("#s10", { opacity: 0 }, 11.400);
+      tl.set("#s11", { opacity: 0 }, 0); tl.set("#s11", { opacity: 1 }, 11.400); tl.set("#s11", { opacity: 0 }, 12.040);
+      tl.set("#s12", { opacity: 0 }, 0); tl.set("#s12", { opacity: 1 }, 12.040); tl.set("#s12", { opacity: 0 }, 12.840);
+      tl.set("#s13", { opacity: 0 }, 0); tl.set("#s13", { opacity: 1 }, 12.840); tl.set("#s13", { opacity: 0 }, 14.120);
+      tl.set("#s14", { opacity: 0 }, 0); tl.set("#s14", { opacity: 1 }, 14.120); tl.set("#s14", { opacity: 0 }, 15.000);
+      tl.set("#s15", { opacity: 0 }, 0); tl.set("#s15", { opacity: 1 }, 15.000); tl.set("#s15", { opacity: 0 }, 15.560);
+      tl.set("#s16", { opacity: 0 }, 0); tl.set("#s16", { opacity: 1 }, 15.560); tl.set("#s16", { opacity: 0 }, 16.780);
+      tl.set("#s17", { opacity: 0 }, 0); tl.set("#s17", { opacity: 1 }, 16.780); tl.set("#s17", { opacity: 0 }, 17.340);
+      tl.set("#s18", { opacity: 0 }, 0); tl.set("#s18", { opacity: 1 }, 17.340); tl.set("#s18", { opacity: 0 }, 18.060);
+      tl.set("#s19", { opacity: 0 }, 0); tl.set("#s19", { opacity: 1 }, 18.060); tl.set("#s19", { opacity: 0 }, 18.460);
+      tl.set("#s20", { opacity: 0 }, 0); tl.set("#s20", { opacity: 1 }, 18.460); tl.set("#s20", { opacity: 0 }, 19.260);
+      tl.set("#s21", { opacity: 0 }, 0); tl.set("#s21", { opacity: 1 }, 19.260); tl.set("#s21", { opacity: 0 }, 19.900);
+      tl.set("#s22", { opacity: 0 }, 0); tl.set("#s22", { opacity: 1 }, 19.900); tl.set("#s22", { opacity: 0 }, 20.540);
+      tl.set("#s23", { opacity: 0 }, 0); tl.set("#s23", { opacity: 1 }, 20.540); tl.set("#s23", { opacity: 0 }, 21.580);
+      tl.set("#s24", { opacity: 0 }, 0); tl.set("#s24", { opacity: 1 }, 21.580); tl.set("#s24", { opacity: 0 }, 22.220);
+      tl.set("#s25", { opacity: 0 }, 0); tl.set("#s25", { opacity: 1 }, 22.220); tl.set("#s25", { opacity: 0 }, 22.940);
+      tl.set("#s26", { opacity: 0 }, 0); tl.set("#s26", { opacity: 1 }, 22.940); tl.set("#s26", { opacity: 0 }, 23.660);
+      tl.set("#s27", { opacity: 0 }, 0); tl.set("#s27", { opacity: 1 }, 23.660); tl.set("#s27", { opacity: 0 }, 24.700);
+      tl.set("#s28", { opacity: 0 }, 0); tl.set("#s28", { opacity: 1 }, 24.700); tl.set("#s28", { opacity: 0 }, 25.260);
+      tl.set("#s29", { opacity: 0 }, 0); tl.set("#s29", { opacity: 1 }, 25.260); tl.set("#s29", { opacity: 0 }, 25.980);
+      tl.set("#s30", { opacity: 0 }, 0); tl.set("#s30", { opacity: 1 }, 25.980); tl.set("#s30", { opacity: 0 }, 26.460);
+      tl.set("#s31", { opacity: 0 }, 0); tl.set("#s31", { opacity: 1 }, 26.460); tl.set("#s31", { opacity: 0 }, 26.860);
+      tl.set("#s32", { opacity: 0 }, 0); tl.set("#s32", { opacity: 1 }, 26.860); tl.set("#s32", { opacity: 0 }, 27.420);
+      tl.set("#s33", { opacity: 0 }, 0); tl.set("#s33", { opacity: 1 }, 27.420); tl.set("#s33", { opacity: 0 }, 28.540);
+      tl.set("#s34", { opacity: 0 }, 0); tl.set("#s34", { opacity: 1 }, 28.540); tl.set("#s34", { opacity: 0 }, 29.420);
+      tl.set("#s35", { opacity: 0 }, 0); tl.set("#s35", { opacity: 1 }, 29.420); tl.set("#s35", { opacity: 0 }, 30.060);
+      tl.set("#s36", { opacity: 0 }, 0); tl.set("#s36", { opacity: 1 }, 30.060); tl.set("#s36", { opacity: 0 }, 30.700);
+      tl.set("#s37", { opacity: 0 }, 0); tl.set("#s37", { opacity: 1 }, 30.700); tl.set("#s37", { opacity: 0 }, 31.180);
+      tl.set("#s38", { opacity: 0 }, 0); tl.set("#s38", { opacity: 1 }, 31.180); tl.set("#s38", { opacity: 0 }, 32.060);
+      tl.set("#s39", { opacity: 0 }, 0); tl.set("#s39", { opacity: 1 }, 32.060); tl.set("#s39", { opacity: 0 }, 33.180);
+      tl.set("#s40", { opacity: 0 }, 0); tl.set("#s40", { opacity: 1 }, 33.180); tl.set("#s40", { opacity: 0 }, 34.060);
+      tl.set("#s41", { opacity: 0 }, 0); tl.set("#s41", { opacity: 1 }, 34.060); tl.set("#s41", { opacity: 0 }, 34.540);
+      tl.set("#s42", { opacity: 0 }, 0); tl.set("#s42", { opacity: 1 }, 34.540); tl.set("#s42", { opacity: 0 }, 35.333);
+      tl.set({}, {}, 35.333);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
