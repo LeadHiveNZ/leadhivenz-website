@@ -12,6 +12,19 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:transparen
 .tag { position:absolute; top:150px; left:0; right:0; margin:auto; width:max-content; font-weight:900; font-size:44px; letter-spacing:2px; color:#000;
   background:#fff; border:6px solid #000; border-radius:999px; padding:12px 36px; box-shadow:0 10px 0 #000; opacity:0; }
 .tag.big { font-size:60px; top:170px; }
+.sheet { position:absolute; top:40px; left:0; right:0; margin:auto; width:960px; background:#fff; border:5px solid #000; border-radius:22px; overflow:hidden;
+  box-shadow:0 10px 0 #000, 0 18px 40px rgba(0,0,0,.3); opacity:0; }
+.shead { position:relative; display:flex; align-items:center; gap:12px; background:#188038; color:#fff; font-weight:900; font-size:30px; padding:10px 18px; }
+.sic { font-size:30px; }
+.badge { position:absolute; right:12px; top:7px; display:inline-block; background:#fff; color:#188038; border:4px solid #000; border-radius:999px; padding:2px 18px; font-size:30px; }
+.cols, .row { display:grid; grid-template-columns:34px 1fr 118px; }
+.cols { grid-template-columns:34px 1fr 118px 34px 1fr 118px; background:#f1f3f4; border-bottom:2px solid #dadce0; font-weight:800; font-size:17px; color:#5f6368; }
+.cols span, .row span { padding:3px 8px; border-right:1px solid #dadce0; white-space:nowrap; overflow:hidden; }
+.sgrid { display:grid; grid-template-columns:1fr 1fr; grid-auto-flow:column; grid-template-rows:repeat(6, 31px); }
+.row { font-size:20px; font-weight:700; color:#202124; border-bottom:1px solid #e8eaed; align-items:center; }
+.row .rn, .cols .rn { color:#5f6368; text-align:center; background:#f8f9fa; }
+.row .rs { color:#5f6368; font-weight:600; }
+.perday { position:absolute; right:16px; bottom:14px; font-weight:900; font-size:34px; color:#fff; background:#7c3aed; border:4px solid #000; border-radius:999px; padding:4px 20px; box-shadow:0 5px 0 #000; }
 .sub { position:absolute; left:40px; right:40px; top:1190px; height:160px; display:flex; align-items:center; justify-content:center; opacity:0; }
 .sub p { font-weight:900; font-size:66px; line-height:1.12; color:#fff; text-align:center; white-space:nowrap; -webkit-text-stroke:11px #000; paint-order:stroke fill; }
 </style>
@@ -20,6 +33,12 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:transparen
     <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="70.533">
       <div class="tag" id="tag">📖 STORY TIME · PART 1</div>
       <div class="tag big" id="p2">PART 2 COMING 👀</div>
+      <div class="sheet" id="sheet">
+  <div class="shead"><span class="sic">▦</span>Christchurch plumbing leads<span class="badge" id="cnt">0 LEADS</span></div>
+  <div class="cols"><span class="rn">#</span><span class="rj">Job</span><span class="rs">Suburb</span><span class="rn">#</span><span class="rj">Job</span><span class="rs">Suburb</span></div>
+  <div class="sgrid"><div class="row" id="r0"><span class="rn">1</span><span class="rj">Blocked drain</span><span class="rs">Riccarton</span></div><div class="row" id="r1"><span class="rn">2</span><span class="rj">Leaking tap</span><span class="rs">Papanui</span></div><div class="row" id="r2"><span class="rn">3</span><span class="rj">Hot water cylinder</span><span class="rs">Halswell</span></div><div class="row" id="r3"><span class="rn">4</span><span class="rj">Burst pipe</span><span class="rs">Sumner</span></div><div class="row" id="r4"><span class="rn">5</span><span class="rj">Toilet won&#x27;t flush</span><span class="rs">Hornby</span></div><div class="row" id="r5"><span class="rn">6</span><span class="rj">Blocked drain</span><span class="rs">Rolleston</span></div><div class="row" id="r6"><span class="rn">7</span><span class="rj">Leak under sink</span><span class="rs">Merivale</span></div><div class="row" id="r7"><span class="rn">8</span><span class="rj">Burst pipe</span><span class="rs">Fendalton</span></div><div class="row" id="r8"><span class="rn">9</span><span class="rj">Shower leak</span><span class="rs">Linwood</span></div><div class="row" id="r9"><span class="rn">10</span><span class="rj">No hot water</span><span class="rs">Burnside</span></div><div class="row" id="r10"><span class="rn">11</span><span class="rj">Blocked toilet</span><span class="rs">Avonhead</span></div><div class="row" id="r11"><span class="rn">12</span><span class="rj">Leaking roof pipe</span><span class="rs">St Albans</span></div></div>
+  <div class="perday" id="perday">📈 1 a day</div>
+</div>
       <div class="sub" id="s0"><p>This is a story time</p></div>
       <div class="sub" id="s1"><p>on how I created</p></div>
       <div class="sub" id="s2"><p>my marketing agency,</p></div>
@@ -125,6 +144,66 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:transparen
       tl.to("#tag", { opacity: 0, y: -30, duration: 0.25, ease: "power2.in" }, 5.9);
       tl.set("#p2", { opacity: 0, scale: 0.5 }, 0);
       tl.to("#p2", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(3)" }, 69.560);
+      tl.set("#sheet", { opacity: 0, y: -40, scale: 0.85 }, 0); tl.set("#perday", { opacity: 0, scale: 0.5 }, 0);
+      tl.set("#r0", { opacity: 0, x: -24 }, 0);
+      tl.set("#r1", { opacity: 0, x: -24 }, 0);
+      tl.set("#r2", { opacity: 0, x: -24 }, 0);
+      tl.set("#r3", { opacity: 0, x: -24 }, 0);
+      tl.set("#r4", { opacity: 0, x: -24 }, 0);
+      tl.set("#r5", { opacity: 0, x: -24 }, 0);
+      tl.set("#r6", { opacity: 0, x: -24 }, 0);
+      tl.set("#r7", { opacity: 0, x: -24 }, 0);
+      tl.set("#r8", { opacity: 0, x: -24 }, 0);
+      tl.set("#r9", { opacity: 0, x: -24 }, 0);
+      tl.set("#r10", { opacity: 0, x: -24 }, 0);
+      tl.set("#r11", { opacity: 0, x: -24 }, 0);
+      tl.to("#sheet", { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(2)" }, 29.450);
+      tl.to("#r0", { opacity: 1, x: 0, duration: 0.16, ease: "power2.out" }, 29.750);
+      tl.set("#cnt", { textContent: "1 LEAD" }, 29.750);
+      tl.fromTo("#r0", { backgroundColor: "rgba(34,197,94,.35)" }, { backgroundColor: "rgba(34,197,94,0)", duration: 0.5, immediateRender: false }, 29.750);
+      tl.to("#r1", { opacity: 1, x: 0, duration: 0.16, ease: "power2.out" }, 30.150);
+      tl.set("#cnt", { textContent: "2 LEADS" }, 30.150);
+      tl.fromTo("#r1", { backgroundColor: "rgba(34,197,94,.35)" }, { backgroundColor: "rgba(34,197,94,0)", duration: 0.5, immediateRender: false }, 30.150);
+      tl.to("#r2", { opacity: 1, x: 0, duration: 0.16, ease: "power2.out" }, 30.600);
+      tl.set("#cnt", { textContent: "3 LEADS" }, 30.600);
+      tl.fromTo("#r2", { backgroundColor: "rgba(34,197,94,.35)" }, { backgroundColor: "rgba(34,197,94,0)", duration: 0.5, immediateRender: false }, 30.600);
+      tl.to("#r3", { opacity: 1, x: 0, duration: 0.16, ease: "power2.out" }, 32.350);
+      tl.set("#cnt", { textContent: "4 LEADS" }, 32.350);
+      tl.fromTo("#r3", { backgroundColor: "rgba(34,197,94,.35)" }, { backgroundColor: "rgba(34,197,94,0)", duration: 0.5, immediateRender: false }, 32.350);
+      tl.to("#r4", { opacity: 1, x: 0, duration: 0.16, ease: "power2.out" }, 32.550);
+      tl.set("#cnt", { textContent: "5 LEADS" }, 32.550);
+      tl.fromTo("#r4", { backgroundColor: "rgba(34,197,94,.35)" }, { backgroundColor: "rgba(34,197,94,0)", duration: 0.5, immediateRender: false }, 32.550);
+      tl.to("#r5", { opacity: 1, x: 0, duration: 0.16, ease: "power2.out" }, 32.720);
+      tl.set("#cnt", { textContent: "6 LEADS" }, 32.720);
+      tl.fromTo("#r5", { backgroundColor: "rgba(34,197,94,.35)" }, { backgroundColor: "rgba(34,197,94,0)", duration: 0.5, immediateRender: false }, 32.720);
+      tl.to("#r6", { opacity: 1, x: 0, duration: 0.16, ease: "power2.out" }, 32.880);
+      tl.set("#cnt", { textContent: "7 LEADS" }, 32.880);
+      tl.fromTo("#r6", { backgroundColor: "rgba(34,197,94,.35)" }, { backgroundColor: "rgba(34,197,94,0)", duration: 0.5, immediateRender: false }, 32.880);
+      tl.to("#perday", { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(3)" }, 34.4);
+      tl.to("#perday", { opacity: 0, duration: 0.15 }, 35.3);
+      tl.to("#sheet", { opacity: 0, y: -30, scale: 0.92, duration: 0.2, ease: "power2.in" }, 35.350);
+      tl.to("#sheet", { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(2)" }, 43.150);
+      tl.to("#r7", { opacity: 1, x: 0, duration: 0.16, ease: "power2.out" }, 43.450);
+      tl.set("#cnt", { textContent: "8 LEADS" }, 43.450);
+      tl.fromTo("#r7", { backgroundColor: "rgba(34,197,94,.35)" }, { backgroundColor: "rgba(34,197,94,0)", duration: 0.5, immediateRender: false }, 43.450);
+      tl.to("#r8", { opacity: 1, x: 0, duration: 0.16, ease: "power2.out" }, 43.560);
+      tl.set("#cnt", { textContent: "9 LEADS" }, 43.560);
+      tl.fromTo("#r8", { backgroundColor: "rgba(34,197,94,.35)" }, { backgroundColor: "rgba(34,197,94,0)", duration: 0.5, immediateRender: false }, 43.560);
+      tl.to("#r9", { opacity: 1, x: 0, duration: 0.16, ease: "power2.out" }, 43.670);
+      tl.set("#cnt", { textContent: "10 LEADS" }, 43.670);
+      tl.fromTo("#r9", { backgroundColor: "rgba(34,197,94,.35)" }, { backgroundColor: "rgba(34,197,94,0)", duration: 0.5, immediateRender: false }, 43.670);
+      tl.to("#r10", { opacity: 1, x: 0, duration: 0.16, ease: "power2.out" }, 43.780);
+      tl.set("#cnt", { textContent: "11 LEADS" }, 43.780);
+      tl.fromTo("#r10", { backgroundColor: "rgba(34,197,94,.35)" }, { backgroundColor: "rgba(34,197,94,0)", duration: 0.5, immediateRender: false }, 43.780);
+      tl.to("#r11", { opacity: 1, x: 0, duration: 0.16, ease: "power2.out" }, 43.890);
+      tl.set("#cnt", { textContent: "12 LEADS" }, 43.890);
+      tl.fromTo("#r11", { backgroundColor: "rgba(34,197,94,.35)" }, { backgroundColor: "rgba(34,197,94,0)", duration: 0.5, immediateRender: false }, 43.890);
+      tl.to("#cnt", { scale: 1.25, duration: 0.14, yoyo: true, repeat: 1, ease: "power1.inOut" }, 43.950);
+      tl.to("#sheet", { opacity: 0, y: -30, scale: 0.92, duration: 0.2, ease: "power2.in" }, 45.350);
+      tl.to("#sheet", { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(2)" }, 58.200);
+      tl.to("#cnt", { scale: 1.25, duration: 0.14, yoyo: true, repeat: 1, ease: "power1.inOut" }, 58.800);
+      tl.to("#cnt", { scale: 1.25, duration: 0.14, yoyo: true, repeat: 1, ease: "power1.inOut" }, 59.100);
+      tl.to("#sheet", { opacity: 0, y: -30, scale: 0.92, duration: 0.2, ease: "power2.in" }, 59.300);
       tl.set("#s0", { opacity: 0 }, 0); tl.set("#s0", { opacity: 1 }, 0.280); tl.set("#s0", { opacity: 0 }, 1.320);
       tl.set("#s1", { opacity: 0 }, 0); tl.set("#s1", { opacity: 1 }, 1.320); tl.set("#s1", { opacity: 0 }, 1.960);
       tl.set("#s2", { opacity: 0 }, 0); tl.set("#s2", { opacity: 1 }, 1.960); tl.set("#s2", { opacity: 0 }, 3.360);
