@@ -332,3 +332,29 @@ Handyman area checks by region, 9 to 11 Dec: Auckland 16, Wellington 4, Hawke's 
 Active daily caps: Handyman $30, Sparky $10, HostFix Owners $20, Workshop $200, Roofers $40 = $300/day.
 
 **11 Dec 2026, paused on Joe's instruction:** HostFix Owners + Property Managers campaign (120252060087470026) and LeadHive AU Roofer Partners campaign (120252209146800026). Both reversible with `enable_campaign`. Running now: Handyman ($30/day), Sparky ($10/day), Workshop ($200/day).
+
+## Price-first handyman ad built 14 Dec 2026 (all PAUSED)
+
+Joe's price-first test: the "$5,000, 3 months, qualified inquiries" to-camera video (`handy-ad.mp4`, 35 s, 1080x1920) sold as a **one-off $5,000 for 90 qualified enquiries over 3 months**, not a monthly plan. The offer is the one made to Tom's Glass and Glazing: 30 enquiries a month, and the client does not pay for any enquiries missed.
+
+| Piece | ID / value |
+|---|---|
+| Campaign | `120252276350260026` "LeadHive Handyman \| Price-first $5k offer \| NZ-wide", OUTCOME_LEADS, **$20/day campaign budget (placeholder, Joe has not set one)**, PAUSED |
+| Ad set | `120252276354330026`, NZ country-wide, ages 25 to 65, Advantage+ audience on, OFFSITE_CONVERSIONS on pixel 1592643136002904 event LEAD, PAUSED |
+| Ad | `120252276360580026` "Handymen - Price-first $5k video \| Sign-up page", page 1232945516571020, LEARN_MORE, PAUSED |
+| Video | Meta video `1891990955134374`, re-encoded to H.264 (12 MB), hosted on the leadhivenz.com asset CDN `/__l5e/assets-v1/07eb229c-d247-4abf-9f4c-954d1be9d4b4/handy-ad.mp4` (public path `/ads/handy-ad.mp4` after publish) |
+| Thumbnail | `/__l5e/assets-v1/42d0d0e2-3f21-4cc4-941c-96a7ba9b9246/handy-ad-thumb.jpg` |
+| Link | `https://leadhivenz.com/handyman-offer?utm_source=facebook&utm_medium=paid&utm_campaign=handyman-price-first&utm_content=handy-ad-video` |
+
+Copy: headline "$5,000 for 90 guaranteed enquiries", description "One handyman per region". Primary text leads with "$5,000 for 90 qualified enquiries. Guaranteed." and "You don't pay for any enquiries I miss."
+
+Landing pages (Lovable project ec2c7f2f, standalone noindex routes, none in the sitemap):
+- `/handyman-offer`: full sign-up form, **no Loom video** (the Loom sells monthly plans). Collects business, name, mobile, email, trade, region, suburbs covered, main jobs, years in business, team size, average job value, monthly capacity, where work comes from, website, start date, best call time, NZBN and a free-text note. Extra answers are saved in `area_check_enquiries.details` (jsonb) and emailed to hello@ as "Offer sign-up". No automatic welcome email or starter deck is sent, because the deck describes monthly plans.
+- `/tradesman-offer`: all-trades version for a future all-trades ad. Keeps the How It Works Loom and the standard area-check email, with the trade select starting empty.
+
+Both fire pixel `ViewContent` and `Lead` only after the row is saved (content names "Handyman price-first offer" and "Tradesman offer").
+
+Notes:
+- NZ-wide targeting will deliver to regions that are already taken (Auckland handyman is sold, South Auckland is Tom's). The region field is the filter; sort sign-ups by region before ringing.
+- The guarantee wording is public on the page and in the ad. Refund exposure is about $64 incl. GST per enquiry short of 90, so only enable it if Joe is comfortable with that.
+- The video was not transcribed (no speech-to-text available here); copy was matched to the on-screen captions. Joe should confirm the video says 90 enquiries.
