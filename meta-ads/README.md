@@ -340,7 +340,7 @@ Joe's price-first test: the "$5,000, 3 months, qualified inquiries" to-camera vi
 | Piece | ID / value |
 |---|---|
 | Campaign | `120252276350260026` "LeadHive Handyman \| Price-first $5k offer \| NZ-wide", OUTCOME_LEADS, **$20/day campaign budget (placeholder, Joe has not set one)**, PAUSED |
-| Ad set | `120252276354330026`, NZ country-wide, ages 25 to 65, Advantage+ audience on, OFFSITE_CONVERSIONS on pixel 1592643136002904 event LEAD, PAUSED |
+| Ad set | `120252276354330026`, NZ country-wide, ages 25 to 65, OFFSITE_CONVERSIONS on pixel 1592643136002904 event LEAD, PAUSED. **Tradie filter added 14 Dec, Advantage+ audience off** (see "Audience filter" below) |
 | Ad | `120252276360580026` "Handymen - Price-first $5k video \| Sign-up page", page 1232945516571020, LEARN_MORE, PAUSED |
 | Video | Meta video `1891990955134374`, re-encoded to H.264 (12 MB), hosted on the leadhivenz.com asset CDN `/__l5e/assets-v1/07eb229c-d247-4abf-9f4c-954d1be9d4b4/handy-ad.mp4` (public path `/ads/handy-ad.mp4` after publish) |
 | Thumbnail | `/__l5e/assets-v1/42d0d0e2-3f21-4cc4-941c-96a7ba9b9246/handy-ad-thumb.jpg` |
@@ -360,3 +360,31 @@ Notes:
 - NZ-wide targeting will deliver to regions that are already taken (Auckland handyman is sold, South Auckland is Tom's). The region field is the filter; sort sign-ups by region before ringing.
 - The guarantee wording is public on the page and in the ad. Refund exposure is about $64 incl. GST per enquiry short of 90, so only enable it if Joe is comfortable with that.
 - The video was not transcribed (no speech-to-text available here); copy was matched to the on-screen captions. Joe should confirm the video says 90 enquiries.
+
+### Audience filter on the two new NZ-wide ad sets (14 Dec 2026)
+
+Both ad sets were first built broad (NZ, 25 to 65, Advantage+ audience), which would show a $5,000 tradie offer to the general public. Joe asked for a filter, so both ad sets now use `flexible_spec` (any one match qualifies) with Advantage+ audience **off** so it is a hard filter:
+- Behaviours: Small business owners `6002714898572`, Business page admins `6020530281783`
+- Employers: SELF EMPLOYED CONTRACTOR `461914397236920`, self employed builder `114842485193327`, Self Employed Entreprenur `119820421372934`
+- Job titles: Plumber `108176195869636`, Master Plumber `438008263017831`, Electrician `103765306328239`, Master electrician `103779272993442`
+
+Not yet checked: the resulting NZ audience size, and delivery. A hard filter in a small market can raise cost per lead, so watch the first two days and loosen it (for example by turning Advantage+ audience back on with these as suggestions) if it starves. The live Handyman LP ad set is unchanged.
+
+## All-trades ad built 14 Dec 2026 (PAUSED, video NOT yet attached)
+
+Joe's all-trades video (`alltrades-ad.mp4`, 45 s, 1080x1920, no price in the video, sells the monthly model): "one plumber, sparky, roofer per region", points to a landing page, call tracking and Google Ads demo.
+
+| Piece | ID / value |
+|---|---|
+| Campaign | `120252276761350026` "LeadHive All Trades \| Tradesman offer \| NZ-wide", OUTCOME_LEADS, **$20/day placeholder**, PAUSED |
+| Ad set | `120252276761570026`, same NZ-wide setup and tradie filter as the handyman ad set, PAUSED |
+| Ad | **Not created yet.** Blocked on the video upload (below) |
+| Video files on the asset CDN (all byte-identical to the local files) | 1080x1920 16.3 MB `/__l5e/assets-v1/d46be360-6750-41a4-9933-009c189a5947/alltrades-ad.mp4`; 1080x1920 8.3 MB `/__l5e/assets-v1/9c7a2aad-274d-4a67-850e-fdfd686f55e7/alltrades-ad-small.mp4`; 720x1280 5.0 MB `/__l5e/assets-v1/aece731f-8818-4ef2-8df0-f413c8e3fd8d/alltrades-ad-720.mp4` (not wanted, Joe asked for 1080) |
+| Thumbnail | `/__l5e/assets-v1/81cc6930-7f7b-4b6b-88ca-719c5adf475b/alltrades-ad-thumb.jpg` |
+| Link | `https://leadhivenz.com/tradesman-offer?utm_source=facebook&utm_medium=paid&utm_campaign=alltrades&utm_content=alltrades-ad-video` |
+
+Planned copy: headline "One tradie per region gets the leads", description "Is your region still open?", CTA LEARN_MORE, page 1232945516571020. Primary text: "Tradies: just started a business, or gone quiet after winter? ... I only work with one plumber, one sparky, one roofer per region. Is your region still open? Tap below, watch how it works and fill in the form."
+
+**Video upload problem:** Windsor `create_ad_video` timed out ("graph.facebook.com read timed out, 45 s") on every attempt on 14 Dec, about 9 in all, with the 16 MB, 8 MB and 5 MB files. Re-uploading the handyman video that worked at 03:37 also timed out, so it is Meta/Windsor video processing being slow, not the file or the CDN (a CDN download takes about 1 s). Quick Meta calls (targeting, audiences) work normally. The timed-out uploads may have created unused videos in the ad account library. Retry later; do not spam it, as each attempt may queue another Meta transcode.
+
+Open before enabling either campaign: Joe's go, a real daily budget for each, and the filter check above.
