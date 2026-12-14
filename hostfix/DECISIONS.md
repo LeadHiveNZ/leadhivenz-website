@@ -9,6 +9,30 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-14 — Tradies keep Fergus and Xero: their copy of each invoice, a Xero download, and extra time before Job done
+
+Tradies asked how they invoice HostFix when their parts and invoicing run through Fergus and Xero. They don't: HostFix
+already issues the owner's invoice in the tradie's name as their agent (2026-11-24, fourth entry) and pays them through
+Stripe. No buyer-created invoice (that only fits HostFix as principal) and no uploading their own invoice (two invoices
+for one job). The founder chose to make the existing model easy for a tradie's books, and emailed the 15 signed-up
+tradies on 14 Dec 2026 promising the first two items "before your first job".
+
+- **The tradie's copy of each invoice** (`tradieJobInvoice` in `src/lib/billing/invoices.ts`,
+  `/tradie/jobs/[id]/invoice`, `InvoiceView` shared with the owner's page). The same document the owner gets, linked
+  from the finished job and each line of the Pay statement. It tells them not to send their own invoice and, in
+  Fergus, to mark the job as invoiced through HostFix.
+- **Xero download** on the Pay page (`src/lib/billing/xero.ts`, `/tradie/pay/xero?month=&kind=sales|fees`), in Xero's
+  own import layout. Sales: one invoice per job, same number and lines as the owner's, tax inclusive, "15% GST on Income"
+  for a GST-registered tradie with a number on file, else "No GST"; a refund is a minus line. Fees: one bill per job
+  from HostFix, "No GST" while HostFix is not registered (`FEE_TAX_TYPE`: change it the day HostFix registers). Both
+  keyed by the date the owner paid, so a job is in one month only. Account codes 200 and 429 (Xero defaults).
+- **GST on the full price.** A GST-registered tradie owes GST on what the owner paid, not on the payout; the Pay page
+  says so beside the downloads. (The "Includes GST of" note on the Paid stat is still worked out from the payout; left
+  as it was.)
+- **Time went over:** a quote can already be sent any time on site before Job done. The Finish card now says so ("Took
+  longer than you quoted, or found more?"). No change to how quotes are approved.
+- Still open: the founder's accountant confirming the agent model (unchanged since 2026-11-24).
+
 ## 2026-12-09 — The privacy statement names HOSTFIX LIMITED and says how verification documents are held
 
 HOSTFIX LIMITED was incorporated on 3 December 2026 (company 9476293, NZBN 9429054128989, registered office 5 Bovett

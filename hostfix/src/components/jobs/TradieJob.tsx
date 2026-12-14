@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { arrived, finishJob, noAccess, onMyWay, reportHazardAction, sendNotDescribed, sendQuote } from "@/app/actions/tradie";
 import { isFreeQuoteTrade } from "@config/trades";
 import { HOURLY_LIMIT_CENTS } from "@/lib/jobs/rates";
@@ -156,6 +157,14 @@ export function TradieJob({ view, now, code, flash = {}, propertyPhotos, priceLi
             {paid.text}
           </p>
         )}
+        {job.status === "completed" && !code && view.money.payment?.paidAt && ["succeeded", "part_refunded", "refunded"].includes(view.money.payment.status) && (
+          <p className="mt-3 text-sm text-muted">
+            We sent the owner the invoice in your name, so there is nothing to invoice.{" "}
+            <Link href={`/tradie/jobs/${job.id}/invoice`} className="font-semibold text-ink underline underline-offset-2">
+              See your copy
+            </Link>
+          </p>
+        )}
         {job.status === "cancelled" && <p className="mt-3 text-muted">This job was cancelled. There is nothing more to do.</p>}
       </Card>
 
@@ -268,6 +277,12 @@ export function TradieJob({ view, now, code, flash = {}, propertyPhotos, priceLi
 
           <Card className="border-brand/30 sm:p-6">
             <SectionTitle>{job.offMenu && !hasApprovedWork ? "Finish (call-out only)" : "Finish the job"}</SectionTitle>
+            {job.status === "on_site" && (hasApprovedWork || !job.offMenu) && (
+              <p className="mb-4 rounded-xl bg-tint px-4 py-3 text-sm text-ink">
+                <strong>Took longer than you quoted, or found more?</strong> Send a quote for the extra time above before you tap Job done. Once you tap Job done the
+                owner is charged and the price can&rsquo;t change.
+              </p>
+            )}
             <ActionForm action={finishJob} className="space-y-4">
               {which}
               <PhotoUploader kind="completion" label="After photos: the finished work (at least one)" offer={code} max={8} camera stamp />

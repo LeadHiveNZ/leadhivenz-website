@@ -19,6 +19,8 @@ export type JobInvoice = {
   timezone: string;
   currency: string;
   taxName: string;
+  /** The market's GST rate, e.g. 0.15. */
+  taxRate: number;
   /** True when the tradie is GST-registered: the document is a tax invoice and shows the GST. */
   taxInvoice: boolean;
   supplier: { name: string; businessName: string; taxNumber: string | null };
@@ -38,6 +40,20 @@ export function supplierTax(cents: number, taxRate: number, tradie: { gstRegiste
 
 /** The invoice for one of this owner's jobs, or null until the job has been charged (or for a job that is not theirs). */
 export async function jobInvoice(db: Db, ownerId: string, jobId: string): Promise<JobInvoice | null> {
+  return loadInvoice(db, jobId, { ownerId });
+}
+
+/**
+ * The tradie's copy of the invoice issued in their name for one of their jobs (DECISIONS.md, 2026-12-14). The same
+ * document the owner gets: the tradie keeps it for their own books (Xero, Fergus) and never issues a second one.
+ * Null until the job has been charged, or for a job that is not theirs.
+ */
+export async function tradieJobInvoice(db: Db, tradieId: string, jobId: string): Promise<JobInvoice | null> {
+  return loadInvoice(db, jobId, { tradieId });
+}
+
+async function loadInvoice(db: Db, jobId: string, who: { ownerId: string } | { tradieId: string }): Promise<JobInvoice | null> {
+  const ownerSide = "ownerId" in who;
   const rows = await db.query<{
     number: number; title: string; currency: string; paid_at: Date | null; amount_cents: number; refunded_cents: number; status: string;
     tax_rate: string | number; tax_name: string; timezone: string; owner_name: string; property: string; address_line1: string; address_line2: string | null;
@@ -54,10 +70,10 @@ export async function jobInvoice(db: Db, ownerId: string, jobId: string): Promis
        join public.payments pay on pay.job_id = j.id
        left join public.tradies t on t.id = j.tradie_id
        left join public.users tu on tu.id = t.user_id
-      where j.id = $1::uuid and p.owner_id = $2::uuid
+      where j.id = $1::uuid and ${ownerSide ? "p.owner_id" : "j.tradie_id"} = $2::uuid
       order by pay.created_at desc
       limit 1`,
-    [jobId, ownerId],
+    [jobId, ownerSide ? who.ownerId : who.tradieId],
   );
   const row = rows[0];
   if (!row || !row.paid_at || !row.tradie_name || !["succeeded", "part_refunded", "refunded"].includes(row.status)) return null;
@@ -76,6 +92,7 @@ export async function jobInvoice(db: Db, ownerId: string, jobId: string): Promis
     timezone: row.timezone,
     currency: row.currency,
     taxName: row.tax_name,
+    taxRate: Number(row.tax_rate),
     taxInvoice,
     supplier: { name: row.tradie_name, businessName: row.business_name ?? row.tradie_name, taxNumber: taxInvoice ? tradie.gstNumber : null },
     recipient: {
