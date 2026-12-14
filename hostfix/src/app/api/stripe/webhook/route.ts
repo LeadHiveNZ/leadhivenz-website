@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { handleStripeMessage, verifyStripeWebhook } from "@/lib/payments/deposit";
 import { handleProductMessage } from "@/lib/payments/product-events";
 import { configuredStripeAccounts } from "@/lib/payments/stripe";
+import { reportFailure } from "@/lib/ops/failures";
 import { getStore } from "@/lib/store";
 
 /**
@@ -32,7 +33,15 @@ export async function POST(request: Request) {
   // The signature covers the exact bytes Stripe sent, so read the raw text.
   const rawBody = await request.text();
   const verified = verifyStripeWebhook(rawBody, signature, accounts);
-  if (!verified) return Response.json({ error: "Signature check failed." }, { status: 400 });
+  if (!verified) {
+    // Usually a wrong STRIPE_WEBHOOK_SECRET: every payment message is then refused (DECISIONS.md, 2026-12-15).
+    await reportFailure({
+      area: "Payments",
+      what: "A Stripe message failed the signature check",
+      effect: "If this keeps happening, the app is not hearing about payments. Check the webhook signing secret in Vercel matches the one in Stripe.",
+    });
+    return Response.json({ error: "Signature check failed." }, { status: 400 });
+  }
 
   const { message } = verified;
   const label = message.kind === "snapshot" ? `${message.event.type} (${message.event.id})` : `${message.type} (${message.id})`;
@@ -47,7 +56,13 @@ export async function POST(request: Request) {
     const result = await handleStripeMessage(message, verified.account, { store: getStore(), defer: after });
     return Response.json({ received: true, outcome: result.outcome });
   } catch (error) {
-    console.error(`[stripe] could not process ${label}:`, error instanceof Error ? error.message : error);
+    await reportFailure({
+      area: "Payments",
+      what: "A Stripe payment message could not be processed",
+      effect: "The app did not record something that happened in Stripe (a payment, a failed card, a refund). Stripe sends it again for up to 3 days.",
+      error,
+      details: [{ label: "Stripe event", value: label }],
+    });
     return Response.json({ error: "Could not process this event. Please retry." }, { status: 500 });
   }
 }

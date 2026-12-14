@@ -2,6 +2,7 @@ import { runTimer } from "@/lib/after";
 import { safeEqual } from "@/lib/auth/signing";
 import { getDb } from "@/lib/db";
 import { env } from "@/lib/env";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * THE TIMER. Vercel calls this address once a minute (see vercel.json). It
@@ -25,7 +26,12 @@ export async function GET(request: Request) {
     const report = await runTimer(await getDb());
     return Response.json({ ok: true, report }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("[tick] the timer failed:", error instanceof Error ? error.message : error);
+    await reportFailure({
+      area: "The timer",
+      what: "The timer could not run",
+      effect: "Offers are not moving on to the next tradie, and reminders, charges and payouts are not happening, until it runs again.",
+      error,
+    });
     return Response.json({ error: "The timer could not run." }, { status: 500 });
   }
 }
