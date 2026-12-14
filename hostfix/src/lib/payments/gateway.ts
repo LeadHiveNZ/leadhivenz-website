@@ -106,6 +106,15 @@ export class TransferRefused extends Error {
   }
 }
 
+/**
+ * True when the payment company says the thing asked about does not exist on this account. The usual cause is
+ * the switch from Stripe's test area to live (DECISIONS.md, 2026-12-15): a payout account or customer made with
+ * the test key is unknown to the live key ("No such account ... a similar object exists in test mode").
+ */
+export function missingAtProvider(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "resource_missing";
+}
+
 export type TierForBilling = { id: string; key: string; name: string; priceCents: number; providerProductId: string | null };
 
 export interface PaymentsGateway {
