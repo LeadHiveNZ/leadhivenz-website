@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import { brand } from "@config/brand";
 import type { Market } from "@config/markets";
 import { formatMoney } from "@/lib/money";
-import { PlatformBalanceTooLow, TransferRefused, type BankSummary, type CaptureResult, type DebitResult, type CardSummary, type ChargeResult, type HoldResult, type InvoiceSummary, type MembershipStart, type PaymentsGateway, type TierForBilling } from "./gateway";
+import { missingAtProvider, PlatformBalanceTooLow, TransferRefused, type BankSummary, type CaptureResult, type DebitResult, type CardSummary, type ChargeResult, type HoldResult, type InvoiceSummary, type MembershipStart, type PaymentsGateway, type TierForBilling } from "./gateway";
 import { stripeClient, type StripeAccount } from "./stripe";
 
 /**
@@ -336,7 +336,16 @@ export function createStripeGateway(account: StripeAccount): PaymentsGateway {
     country: account.country,
 
     async ensureCustomer(input) {
-      if (input.existingCustomerId) return input.existingCustomerId;
+      if (input.existingCustomerId) {
+        // A customer made in Stripe's test area is unknown to the live key, and a deleted one cannot take a card:
+        // either way a new one is made (DECISIONS.md, 2026-12-15). Any other error is passed on.
+        try {
+          const found = await stripe.customers.retrieve(input.existingCustomerId);
+          if (!("deleted" in found && found.deleted)) return input.existingCustomerId;
+        } catch (error) {
+          if (!missingAtProvider(error)) throw error;
+        }
+      }
       const customer = await stripe.customers.create(
         { name: input.name, email: input.email ?? undefined, phone: input.phone ?? undefined, metadata: { hostfix_owner: input.ownerId } },
         { idempotencyKey: `hostfix-customer-${input.ownerId}` },

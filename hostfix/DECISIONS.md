@@ -9,6 +9,28 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-15 — Switching Stripe from test to live: test-area leftovers are replaced, not used
+
+Stripe goes live on a **new Stripe account in HOSTFIX LIMITED's name** (not the founder's LeadHive account). The test key
+and the live key see different objects, so anything the app saved while in test mode is unknown to the live key:
+"No such account/customer ... a similar object exists in test mode" (`resource_missing`). Before this change a tradie
+who had opened the test bank-details page (Ohmwards did, 14 Dec) would get "The bank details page could not be
+opened" forever after the switch.
+
+- **Tradie bank details** (`setUpPayouts`): a saved payout account Stripe says is missing is dropped and a new one made.
+  Any other error is passed on, so an outage or a wrong key never forgets a real account.
+- **Owner's customer** (`ensureCustomer`): a saved customer Stripe says is missing, or that was deleted, is replaced.
+  The card page then saves the new card against the new customer.
+- **Not automatic:** a tradie whose test bank details were finished ("can be paid" in Admin) before the switch stays
+  marked as payable, and an owner with a test card saved keeps it. Check both at the switch. Pre-launch keeps no
+  owner card, and no tradie had finished the test page by 15 Dec as far as is known.
+- The cut-over steps (account, Connect, webhook, keys, first real job) are in `SETUP.md` step 6 and
+  `docs/STRIPE-TEST-CHECKLIST.md` section C.
+
+Tests: `tests/unit/stripe-sandbox.test.ts` ("switching Stripe from test to live").
+
+---
+
 ## 2026-12-09 — The privacy statement names HOSTFIX LIMITED and says how verification documents are held
 
 HOSTFIX LIMITED was incorporated on 3 December 2026 (company 9476293, NZBN 9429054128989, registered office 5 Bovett
