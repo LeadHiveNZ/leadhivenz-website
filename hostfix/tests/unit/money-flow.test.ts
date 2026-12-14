@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { addGoodwillCredit, applyPendingCredits, chargeDuePayments, chargeJob, flagAtRisk, markMissedWindows, MAX_CHARGE_ATTEMPTS, raiseDispute, releaseDuePayouts, resolveDispute, retryPayout } from "@/lib/billing/settle";
-import { jobInvoice } from "@/lib/billing/invoices";
+import { jobInvoice, tradieJobInvoice } from "@/lib/billing/invoices";
+import { feeRows, salesRows, XERO_HEADER, xeroJobs } from "@/lib/billing/xero";
 import { ownerStatement } from "@/lib/billing/statements";
 import { addHours, addMinutes, setTestNow } from "@/lib/clock";
 import { getMarket } from "@/lib/markets/store";
@@ -880,6 +881,44 @@ describe("when the tradie cannot get in", () => {
     // Another owner never sees it.
     const other = await makeOwner(t.db, { card: "ok" });
     expect(await jobInvoice(t.db, other.ownerId, job.id)).toBeNull();
+  });
+
+  it("gives the tradie their own copy and a month of Xero rows: sales at the full price with GST, our fee as a bill (DECISIONS.md, 2026-12-14)", async () => {
+    const s = await setup();
+    const job = await onSite(s, { code: "PL-01" });
+    expect(await tradieJobInvoice(t.db, s.tradie.tradieId, job.id)).toBeNull(); // nothing until the job is charged
+    setTestNow(addMinutes(MONDAY_10AM, 90));
+    await finish(s, job.id);
+    expect(await chargeJob(t.db, gatewayFor(t.db), job.id)).toBe("succeeded");
+    await t.db.query("update public.tradies set gst_registered = true, gst_number = '123-456-789' where id = $1::uuid", [s.tradie.tradieId]);
+
+    // The same document the owner got.
+    const copy = await tradieJobInvoice(t.db, s.tradie.tradieId, job.id);
+    expect(copy).toEqual(await jobInvoice(t.db, s.owner.ownerId, job.id));
+    // Another tradie never sees it.
+    const other = await makeTradie(t.db, { trades: ["plumber"] });
+    expect(await tradieJobInvoice(t.db, other.tradieId, job.id)).toBeNull();
+
+    const jobs = await xeroJobs(t.db, s.tradie.tradieId, "2026-11", "Pacific/Auckland");
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0]!.feeCents).toBe(3500);
+    const at = (name: (typeof XERO_HEADER)[number]) => XERO_HEADER.indexOf(name);
+    const sales = salesRows(jobs);
+    expect(sales.reduce((sum, row) => sum + Math.round(Number(row[at("*UnitAmount")]) * 100), 0)).toBe(22500);
+    const first = sales[0]!;
+    expect(first[at("*InvoiceNumber")]).toBe(`HF-${job.number}`);
+    expect(first[at("*TaxType")]).toBe("15% GST on Income");
+    expect(String(first[at("*InvoiceDate")])).toMatch(/^\d{2}\/11\/2026$/);
+    const fees = feeRows(jobs);
+    expect(fees).toHaveLength(1);
+    expect(fees[0]![at("*UnitAmount")]).toBe("35.00");
+    expect(fees[0]![at("*TaxType")]).toBe("No GST");
+
+    // Not registered: the sales rows carry no GST.
+    await t.db.query("update public.tradies set gst_registered = false where id = $1::uuid", [s.tradie.tradieId]);
+    expect(salesRows(await xeroJobs(t.db, s.tradie.tradieId, "2026-11", "Pacific/Auckland"))[0]![at("*TaxType")]).toBe("No GST");
+    // Another month is empty.
+    expect(await xeroJobs(t.db, s.tradie.tradieId, "2026-12", "Pacific/Auckland")).toEqual([]);
   });
 
   it("charges the call-out fee instead of the job", async () => {
