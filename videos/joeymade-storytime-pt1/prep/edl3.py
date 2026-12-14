@@ -22,7 +22,6 @@ P = [("7717", 0.32, 6.16),    # This is a story time ... only one of its kind in
      ("7718", 37.00, 41.95),  # Which is crazy because surely after having over 30 clients ... changed your offer.
      ("7718", 42.75, 43.07),  # But no,
      ("7718", 47.07, 49.39),  # it's still the exact same as when I had 12 leads.
-     ("7718", 76.26, 76.90),  # So then I went to Australia,   (trial: Part 2 tease straight after)
      ("7718", 102.57, 103.21)] # Part two coming.
 START = {}
 E, W = {}, {}
