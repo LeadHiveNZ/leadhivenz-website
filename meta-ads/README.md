@@ -388,3 +388,11 @@ Planned copy: headline "One tradie per region gets the leads", description "Is y
 **Video upload problem:** Windsor `create_ad_video` timed out ("graph.facebook.com read timed out, 45 s") on every attempt on 14 Dec, about 9 in all, with the 16 MB, 8 MB and 5 MB files. Re-uploading the handyman video that worked at 03:37 also timed out, so it is Meta/Windsor video processing being slow, not the file or the CDN (a CDN download takes about 1 s). Quick Meta calls (targeting, audiences) work normally. The timed-out uploads may have created unused videos in the ad account library. Retry later; do not spam it, as each attempt may queue another Meta transcode.
 
 Open before enabling either campaign: Joe's go, a real daily budget for each, and the filter check above.
+
+### 14 Dec 2026, handyman go-live (Joe approved: "enable")
+
+- **End-to-end test passed** on the live `/handyman-offer` page (headless browser, Meta pixel blocked so it did not count as a Lead): the form saved a row with every field, including the `details` answers; the `offer-signup` email to hello@leadhivenz.com was sent and shows delivered in Resend; no welcome email or starter deck went to the test address. The test row was deleted by its exact id afterwards.
+- **Enabled:** campaign `120252276350260026` (ACTIVE, $20/day) and ad `120252276360580026` (ACTIVE).
+- **Ad set `120252276354330026` is still PAUSED.** `enable_adset` failed four times with a transient Meta "code 2, unexpected error", so nothing is delivering yet. A follow-up retry is scheduled. Enable it in Ads Manager if the retry fails.
+- Joe confirmed the handyman video says 90 enquiries.
+- The all-trades campaign, ad set and ad are still PAUSED and have not been approved to enable.
