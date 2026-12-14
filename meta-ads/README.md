@@ -396,3 +396,5 @@ Open before enabling either campaign: Joe's go, a real daily budget for each, an
 - **Ad set `120252276354330026` is still PAUSED.** `enable_adset` failed four times with a transient Meta "code 2, unexpected error", so nothing is delivering yet. A follow-up retry is scheduled. Enable it in Ads Manager if the retry fails.
 - Joe confirmed the handyman video says 90 enquiries.
 - The all-trades campaign, ad set and ad are still PAUSED and have not been approved to enable.
+
+**Update 14 Dec 2026, about 06:40 UTC:** handyman ad set `120252276354330026` is now **ENABLED** (Windsor `enable_adset` succeeded on the retry, Joe approved). Handyman campaign, ad set and ad are all ACTIVE at $20/day. The all-trades campaign, ad set and ad remain PAUSED and unapproved.
