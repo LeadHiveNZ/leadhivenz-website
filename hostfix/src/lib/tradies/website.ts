@@ -8,6 +8,7 @@ import type { FileStore } from "@/lib/files/store";
 import { normalisePhone } from "@/lib/phone";
 import { saveInsuranceCertificate } from "./certificate";
 import { createTradie, saveLicence, TRADIE_AGREEMENT_VERSION, TradieError, updateTradie, validTrades } from "./service";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * TRADIES WHO SIGNED UP ON THE WEBSITE, BROUGHT INTO THE APP (DECISIONS.md, 2026-12-01).
@@ -268,7 +269,7 @@ export async function fetchWebsiteSignups(key: string | null | undefined, fetche
     if (!response.ok) return { ok: false, reason: `The website did not send its sign-ups just now (it answered ${response.status}). Try again in a minute.` };
     return { ok: true, signups: parseSignups(await response.json()) };
   } catch (error) {
-    console.error("[website sign-ups] could not be read:", error instanceof Error ? error.message : error);
+    await reportFailure({ area: "Website sign-ups", what: "Reading the website's tradie sign-ups failed", effect: "Admin could not load tradies who signed up on hostfix.co.nz.", error });
     return { ok: false, reason: "The website could not be reached just now. Try again in a minute." };
   }
 }

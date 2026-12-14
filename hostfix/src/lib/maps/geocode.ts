@@ -1,4 +1,5 @@
 import { env } from "@/lib/env";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * FINDING A PROPERTY ON THE MAP FROM ITS ADDRESS (DECISIONS.md, 2026-11-19).
@@ -119,13 +120,13 @@ export function linzGeocoder(key: string, fetchImpl: typeof fetch = fetch): Geoc
       try {
         const response = await fetchImpl(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
         if (!response.ok) {
-          console.error(`[geocode] LINZ said ${response.status} for an address lookup.`);
+          await reportFailure({ area: "Address lookup", what: "The address lookup (LINZ) failed", effect: "New properties may have no map pin, so distances and the map are missing until it works again.", error: `LINZ answered ${response.status}` });
           return null;
         }
         const body = (await response.json().catch(() => null)) as { features?: Feature[] } | null;
         return pickAddress(Array.isArray(body?.features) ? body!.features : [], address);
       } catch (error) {
-        console.error("[geocode] the LINZ address lookup failed:", error instanceof Error ? error.message : error);
+        await reportFailure({ area: "Address lookup", what: "The address lookup (LINZ) failed", effect: "New properties may have no map pin, so distances and the map are missing until it works again.", error });
         return null;
       }
     },

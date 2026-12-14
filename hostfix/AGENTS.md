@@ -52,6 +52,7 @@ it when you change one.
 | Charging, paying tradies, credits, disputes, refunds | `src/lib/billing/settle.ts` |
 | Memberships and referrals | `src/lib/properties/service.ts` |
 | The dispatcher's queue | `src/lib/ops/exceptions.ts` |
+| Emailing Joe when the app itself fails (a crash, the timer, Stripe, a sign-in email), once an hour per problem | `src/lib/ops/failures.ts`, `src/instrumentation.ts` |
 | Arrival windows, surcharges settled at Arrived, distances | `src/lib/jobs/arrival.ts` |
 | The checks on every finished job: location at both taps, photos, time on site, the flags | `src/lib/jobs/checks.ts` |
 | A flagged job: the owner's answer, the 48 hours, trusted tradies, the dispatcher's Approve or Hold | `src/lib/jobs/confirm.ts` |
