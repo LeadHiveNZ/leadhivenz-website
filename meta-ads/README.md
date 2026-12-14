@@ -352,6 +352,8 @@ Landing pages (Lovable project ec2c7f2f, standalone noindex routes, none in the 
 - `/handyman-offer`: full sign-up form, **no Loom video** (the Loom sells monthly plans). Collects business, name, mobile, email, trade, region, suburbs covered, main jobs, years in business, team size, average job value, monthly capacity, where work comes from, website, start date, best call time, NZBN and a free-text note. Extra answers are saved in `area_check_enquiries.details` (jsonb) and emailed to hello@ as "Offer sign-up". No automatic welcome email or starter deck is sent, because the deck describes monthly plans.
 - `/tradesman-offer`: all-trades version for a future all-trades ad. Keeps the How It Works Loom and the standard area-check email, with the trade select starting empty.
 
+**Published 14 Dec 2026** (Lovable commit da7b9ba): both pages checked live, `/handymen` and `/sparkies` unchanged, `/ads/handy-ad.mp4` serves. The migration (`0014_area_check_details`) and the `offer-signup` email branch share one backend with the live site, so they went live as soon as Lovable ran them. No end-to-end test enquiry has been submitted (email path covered by unit tests only).
+
 Both fire pixel `ViewContent` and `Lead` only after the row is saved (content names "Handyman price-first offer" and "Tradesman offer").
 
 Notes:
