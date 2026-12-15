@@ -454,3 +454,19 @@ What the data says works: the only creative that has ever sold tickets is Joe to
 New ad `120252291113100026` "Joe to camera | TOMORROW | $1,000 vs $50 | Workshop page (15 Dec)" in ad set `120252189082490026` (same video id `2319360858607779`, BOOK_NOW). Headline "Tomorrow 5pm: Claude AI workshop, $50". Primary text opens "Tomorrow, 5pm Sydney time. Live on Zoom." then the $1,000 vs $50 line, the time list, "set you up with your AI brain, so it's running your quotes, follow-ups and admin when you're back in January" and "30-day money-back guarantee. Grab your seat tonight." Link has `utm_content=tomorrow-ad`. Page claims checked against https://leadhivenz.com/workshop (30-day guarantee, two hours, 5pm AEDT, countdown is live).
 
 The ad set ends automatically at 3pm AEDT Wed 16 Dec (`end_time` 2026-12-16T15:00:00+1100) and its budget is $200/day. The workshop campaign `120252189078490026` is PAUSED, so nothing here spends until the campaign is re-enabled; the old ad inside the ad set is still ACTIVE and would run alongside the new one unless paused.
+
+## Audit 15 Dec 2026, evening (Meta only; Windsor serves cached data, so recent hours may lag)
+
+Google Ads is still not connected to Windsor on this login. The Stripe connection in this session now lists only the HostFix account, so workshop tickets could not be re-checked against LeadHive's Stripe; Meta shows 0 workshop purchases on 15 Dec.
+
+**What changed after the 00:30 UTC workshop pause (all through Windsor, client "Claude-User", not this session):**
+- 04:07 UTC ad set `AU | Broad 25-65 | Purchase | Promo video 15 Dec` created in the workshop campaign: **$150 lifetime budget**, ends 5pm NZ Wed 16 Dec (3pm Sydney), Advantage+ audience on.
+- 04:10 UTC original workshop ad set `120252189082490026` paused (it holds the old ad and the paused "TOMORROW" ad `120252291113100026`, so neither runs).
+- 04:26 UTC new ad "Joe to camera | Last chance | captions | Workshop page" created active (video 1171185185773483, headline "Last chance: Claude AI workshop for tradies, $50"), its ad set enabled, then workshop campaign `120252189078490026` **re-enabled**. First delivery: $5.77, 55 impressions, CPM $104.91. Too early to judge; spend is capped at $150.
+- HostFix Tradies `120252059974030026` re-enabled at 00:22 UTC (Ad 4: $9.14 on 15 Dec, 7 link clicks, 0 leads). HostFix Owners + PMs `120252060087470026` re-enabled at 04:10 UTC with new "Ad 7 Owner v2 Joey to camera (15 Dec)" ($0.70 so far).
+
+**Handyman price-first $5k (ACTIVE, $20/day):** $23.11 over 14 and 15 Dec, 932 impressions, 7 link clicks, 5 landing page views, 0 leads, CPM $24.80. It is spending about $12 a day against a $20 cap, so the hard tradie filter is limiting delivery. No new area-check or offer sign-up rows in the database since 13 Dec 02:57 UTC.
+
+**Old Handyman and Sparky open-regions campaigns:** PAUSED, last spend 13 Dec, but Windsor's history shows no pause after they were enabled on 8 Dec, so they were paused in Ads Manager or by Meta. Handyman was $3.74 to $5.72 per lead.
+
+**Workshop to date (unchanged):** $1,074.69 on 9 to 15 Dec before the re-launch, 19 Meta purchases ($56.56 each), about NZ$57 net per ticket after Stripe fees.
