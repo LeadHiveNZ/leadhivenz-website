@@ -11,6 +11,7 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:transparen
 #root { position:relative; width:100%; height:100%; overflow:hidden; background:transparent; font-family:'Montserrat', sans-serif; }
 .pill { position:absolute; top:130px; left:0; right:0; margin:auto; width:max-content; font-weight:900; font-size:50px; letter-spacing:1px;
   border-radius:999px; padding:16px 40px; box-shadow:0 14px 40px rgba(0,0,0,0.45); }
+.pill.dark { top:250px; font-size:38px; background:#2B1631; color:#F5F2EA; border:3px solid #D7EC4C; }
 .pill.gold { background:#D7EC4C; color:#2B1631; }
 .card { position:absolute; top:70px; left:0; right:0; margin:auto; width:860px; background:#2B1631; color:#F5F2EA; border-radius:36px;
   box-shadow:0 20px 60px rgba(0,0,0,0.5); padding:26px 34px; text-align:center; border:3px solid rgba(255,255,255,0.10); }
@@ -51,9 +52,10 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:transparen
 </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="35.967">
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="33.233">
       <div class="pill gold" id="loc">📍 QUEENSTOWN + WĀNAKA</div>
-      <div class="card" id="live"><span class="logo"><span class="lg"><i></i></span>HostFix</span><div class="nl"><span class="dot" id="dot"></span>NOW LIVE</div><div class="sm">Sign up today</div></div>
+      <div class="pill dark" id="who">🏡 OWNERS + PROPERTY MANAGERS</div>
+      <div class="card" id="live"><span class="logo"><span class="lg"><i></i></span>HostFix</span><div class="nl"><span class="dot" id="dot"></span>NOW LIVE</div><div class="sm">For owners + property managers</div></div>
       <div class="card calls" id="calls"><div class="kick">RINGING AROUND</div><div class="tiles"><span class="tile" id="p0">📞<b id="x0">✕</b></span><span class="tile" id="p1">📞<b id="x1">✕</b></span><span class="tile" id="p2">📞<b id="x2">✕</b></span><span class="tile" id="p3">📞<b id="x3">✕</b></span><span class="tile" id="p4">📞<b id="x4">✕</b></span><span class="tile" id="p5">📞<b id="x5">✕</b></span><span class="tile" id="p6">📞<b id="x6">✕</b></span><span class="tile" id="p7">📞<b id="x7">✕</b></span><span class="tile" id="p8">📞<b id="x8">✕</b></span></div><div class="cl" id="cl">8–9 plumbers you don't know</div></div>
       <div class="stk s1" id="tc">⏳ TIME-CONSUMING</div><div class="stk s2" id="ur">❌ UNRELIABLE</div>
       <div class="ph" id="ph2"><img src="assets/shots/s2.png" alt="" /></div>
@@ -110,12 +112,15 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:transparen
     <script>
       const tl = gsap.timeline({ paused: true });
       tl.set("#loc", { opacity: 0 }, 0);
+      tl.set("#who", { opacity: 0 }, 0);
       tl.set("#live", { opacity: 0 }, 0);
-      tl.fromTo("#loc", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 0.110);
-      tl.to("#loc", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 1.800);
-      tl.fromTo("#live", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 1.980);
-      tl.fromTo("#dot", { scale: 1 }, { scale: 1.5, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }, 3.120);
-      tl.to("#live", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 4.360);
+      tl.fromTo("#loc", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 0.000);
+      tl.fromTo("#who", { opacity: 0, y: 20, scale: 0.6 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 0.860);
+      tl.to("#loc", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 1.480);
+      tl.to("#who", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 1.480);
+      tl.fromTo("#live", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 1.660);
+      tl.fromTo("#dot", { scale: 1 }, { scale: 1.5, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }, 2.800);
+      tl.to("#live", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 3.720);
       tl.set("#calls", { opacity: 0 }, 0);
       tl.set("#cl", { opacity: 0 }, 0);
       tl.set("#tc", { opacity: 0 }, 0);
@@ -138,107 +143,107 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:transparen
       tl.set("#x6", { opacity: 0 }, 0);
       tl.set("#x7", { opacity: 0 }, 0);
       tl.set("#x8", { opacity: 0 }, 0);
-      tl.fromTo("#calls", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 7.900);
-      tl.fromTo("#p0", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.540);
-      tl.fromTo("#p1", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.610);
-      tl.fromTo("#p2", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.680);
-      tl.fromTo("#p3", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.750);
-      tl.fromTo("#p4", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.820);
-      tl.fromTo("#p5", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.890);
-      tl.fromTo("#p6", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.960);
-      tl.fromTo("#p7", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 9.030);
-      tl.fromTo("#p8", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 9.100);
-      tl.fromTo("#cl", { opacity: 0, y: 14, scale: 0.9 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 9.420);
-      tl.fromTo("#tc", { opacity: 0, y: 0, scale: 0.3, rotation: -20 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 11.230);
-      tl.fromTo("#ur", { opacity: 0, y: 0, scale: 0.3, rotation: 20 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 12.700);
-      tl.fromTo("#x0", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 12.750);
-      tl.fromTo("#x1", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 12.790);
-      tl.fromTo("#x2", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 12.830);
-      tl.fromTo("#x3", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 12.870);
-      tl.fromTo("#x4", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 12.910);
-      tl.fromTo("#x5", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 12.950);
-      tl.fromTo("#x6", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 12.990);
-      tl.fromTo("#x7", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 13.030);
-      tl.fromTo("#x8", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 13.070);
-      tl.to("#calls", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 13.640);
-      tl.to("#tc", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 13.640);
-      tl.to("#ur", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 13.640);
+      tl.fromTo("#calls", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 7.180);
+      tl.fromTo("#p0", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 7.820);
+      tl.fromTo("#p1", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 7.890);
+      tl.fromTo("#p2", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 7.960);
+      tl.fromTo("#p3", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.030);
+      tl.fromTo("#p4", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.100);
+      tl.fromTo("#p5", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.170);
+      tl.fromTo("#p6", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.240);
+      tl.fromTo("#p7", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.310);
+      tl.fromTo("#p8", { opacity: 0, y: 20, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)", immediateRender: false }, 8.380);
+      tl.fromTo("#cl", { opacity: 0, y: 14, scale: 0.9 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 8.700);
+      tl.fromTo("#tc", { opacity: 0, y: 0, scale: 0.3, rotation: -20 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 10.270);
+      tl.fromTo("#ur", { opacity: 0, y: 0, scale: 0.3, rotation: 20 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 11.500);
+      tl.fromTo("#x0", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 11.550);
+      tl.fromTo("#x1", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 11.590);
+      tl.fromTo("#x2", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 11.630);
+      tl.fromTo("#x3", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 11.670);
+      tl.fromTo("#x4", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 11.710);
+      tl.fromTo("#x5", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 11.750);
+      tl.fromTo("#x6", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 11.790);
+      tl.fromTo("#x7", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 11.830);
+      tl.fromTo("#x8", { opacity: 0, y: 0, scale: 2 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.2, ease: "back.out(3)", immediateRender: false }, 11.870);
+      tl.to("#calls", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 12.280);
+      tl.to("#tc", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 12.280);
+      tl.to("#ur", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 12.280);
       tl.set("#tc", { rotation: -6 }, 0); tl.set("#ur", { rotation: 5 }, 0);
       tl.set("#ph2", { opacity: 0 }, 0);
       tl.set("#jobs", { opacity: 0 }, 0);
       tl.set("#b15", { opacity: 0 }, 0);
-      tl.fromTo("#ph2", { opacity: 0, x: 420, rotation: 8 }, { opacity: 1, x: 0, rotation: 2, duration: 0.45, ease: "power3.out", immediateRender: false }, 13.890);
-      tl.fromTo("#jobs", { opacity: 0, x: -60, y: 0, scale: 0.9 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 14.150);
-      tl.fromTo("#cnt", { innerText: 0 }, { innerText: 90, snap: { innerText: 1 }, duration: 0.6, ease: "power2.out", immediateRender: false }, 14.200);
-      tl.fromTo("#b15", { opacity: 0, y: 20, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 17.820);
-      tl.to("#jobs", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 19.080);
-      tl.to("#ph2", { opacity: 0, x: 420, duration: 0.3, ease: "power2.in" }, 18.980);
+      tl.fromTo("#ph2", { opacity: 0, x: 420, rotation: 8 }, { opacity: 1, x: 0, rotation: 2, duration: 0.45, ease: "power3.out", immediateRender: false }, 12.530);
+      tl.fromTo("#jobs", { opacity: 0, x: -60, y: 0, scale: 0.9 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 12.790);
+      tl.fromTo("#cnt", { innerText: 0 }, { innerText: 90, snap: { innerText: 1 }, duration: 0.6, ease: "power2.out", immediateRender: false }, 12.840);
+      tl.fromTo("#b15", { opacity: 0, y: 20, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 16.460);
+      tl.to("#jobs", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 17.400);
+      tl.to("#ph2", { opacity: 0, x: 420, duration: 0.3, ease: "power2.in" }, 17.300);
       tl.set("#ph5", { opacity: 0 }, 0);
       tl.set("#h24", { opacity: 0 }, 0);
       tl.set("#tap", { opacity: 0 }, 0);
-      tl.fromTo("#ph5", { opacity: 0, x: 420, rotation: 8 }, { opacity: 1, x: 0, rotation: 2, duration: 0.45, ease: "power3.out", immediateRender: false }, 21.540);
-      tl.fromTo("#h24", { opacity: 0, x: -60, y: 0, scale: 0.9 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 23.610);
-      tl.fromTo("#tap", { opacity: 0.9, scale: 0.2 }, { opacity: 0, scale: 2.4, duration: 0.55, ease: "power2.out", immediateRender: false }, 25.120);
-      tl.fromTo("#tap", { opacity: 0.9, scale: 0.2 }, { opacity: 0, scale: 2.4, duration: 0.55, ease: "power2.out", immediateRender: false }, 25.470);
-      tl.to("#ph5", { scale: 1.04, duration: 0.12, yoyo: true, repeat: 1 }, 25.120);
-      tl.to("#h24", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 27.160);
-      tl.to("#ph5", { opacity: 0, x: 420, duration: 0.3, ease: "power2.in" }, 27.060);
+      tl.fromTo("#ph5", { opacity: 0, x: 420, rotation: 8 }, { opacity: 1, x: 0, rotation: 2, duration: 0.45, ease: "power3.out", immediateRender: false }, 19.860);
+      tl.fromTo("#h24", { opacity: 0, x: -60, y: 0, scale: 0.9 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 21.930);
+      tl.fromTo("#tap", { opacity: 0.9, scale: 0.2 }, { opacity: 0, scale: 2.4, duration: 0.55, ease: "power2.out", immediateRender: false }, 23.440);
+      tl.fromTo("#tap", { opacity: 0.9, scale: 0.2 }, { opacity: 0, scale: 2.4, duration: 0.55, ease: "power2.out", immediateRender: false }, 23.790);
+      tl.to("#ph5", { scale: 1.04, duration: 0.12, yoyo: true, repeat: 1 }, 23.440);
+      tl.to("#h24", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 25.080);
+      tl.to("#ph5", { opacity: 0, x: 420, duration: 0.3, ease: "power2.in" }, 24.980);
       tl.set("#moj", { opacity: 0 }, 0);
       tl.set("#stamp", { opacity: 0 }, 0);
       tl.set("#first", { opacity: 0 }, 0);
-      tl.fromTo("#moj", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 29.060);
-      tl.fromTo("#stamp", { opacity: 0, y: 0, scale: 2.4, rotation: -14 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.3, ease: "back.out(2.5)", immediateRender: false }, 30.910);
+      tl.fromTo("#moj", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 26.900);
+      tl.fromTo("#stamp", { opacity: 0, y: 0, scale: 2.4, rotation: -14 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.3, ease: "back.out(2.5)", immediateRender: false }, 28.670);
       tl.set("#stamp", { rotation: -8 }, 0);
-      tl.to("#moj", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 31.590);
-      tl.fromTo("#first", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 31.840);
-      tl.to("#first", { scale: 1.07, duration: 0.18, yoyo: true, repeat: 3, ease: "sine.inOut" }, 32.980);
-      tl.to("#first", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 34.040);
+      tl.to("#moj", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 29.270);
+      tl.fromTo("#first", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 29.520);
+      tl.to("#first", { scale: 1.07, duration: 0.18, yoyo: true, repeat: 3, ease: "sine.inOut" }, 30.660);
+      tl.to("#first", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 31.480);
       tl.set("#end", { opacity: 0 }, 0);
-      tl.fromTo("#end", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 34.190);
-      tl.to("#arr", { y: 12, duration: 0.25, yoyo: true, repeat: 5, ease: "sine.inOut" }, 34.640);
-      tl.set("#s0", { opacity: 0 }, 0); tl.set("#s0", { opacity: 1 }, 0.120); tl.set("#s0", { opacity: 0 }, 1.240);
-      tl.set("#s1", { opacity: 0 }, 0); tl.set("#s1", { opacity: 1 }, 1.240); tl.set("#s1", { opacity: 0 }, 1.960);
-      tl.set("#s2", { opacity: 0 }, 0); tl.set("#s2", { opacity: 1 }, 1.960); tl.set("#s2", { opacity: 0 }, 3.400);
-      tl.set("#s3", { opacity: 0 }, 0); tl.set("#s3", { opacity: 1 }, 3.400); tl.set("#s3", { opacity: 0 }, 4.520);
-      tl.set("#s4", { opacity: 0 }, 0); tl.set("#s4", { opacity: 1 }, 4.520); tl.set("#s4", { opacity: 0 }, 5.480);
-      tl.set("#s5", { opacity: 0 }, 0); tl.set("#s5", { opacity: 1 }, 5.480); tl.set("#s5", { opacity: 0 }, 6.280);
-      tl.set("#s6", { opacity: 0 }, 0); tl.set("#s6", { opacity: 1 }, 6.280); tl.set("#s6", { opacity: 0 }, 6.920);
-      tl.set("#s7", { opacity: 0 }, 0); tl.set("#s7", { opacity: 1 }, 6.920); tl.set("#s7", { opacity: 0 }, 7.800);
-      tl.set("#s8", { opacity: 0 }, 0); tl.set("#s8", { opacity: 1 }, 7.800); tl.set("#s8", { opacity: 0 }, 8.600);
-      tl.set("#s9", { opacity: 0 }, 0); tl.set("#s9", { opacity: 1 }, 8.600); tl.set("#s9", { opacity: 0 }, 9.240);
-      tl.set("#s10", { opacity: 0 }, 0); tl.set("#s10", { opacity: 1 }, 9.240); tl.set("#s10", { opacity: 0 }, 10.200);
-      tl.set("#s11", { opacity: 0 }, 0); tl.set("#s11", { opacity: 1 }, 10.200); tl.set("#s11", { opacity: 0 }, 11.080);
-      tl.set("#s12", { opacity: 0 }, 0); tl.set("#s12", { opacity: 1 }, 11.080); tl.set("#s12", { opacity: 0 }, 12.080);
-      tl.set("#s13", { opacity: 0 }, 0); tl.set("#s13", { opacity: 1 }, 12.440); tl.set("#s13", { opacity: 0 }, 13.600);
-      tl.set("#s14", { opacity: 0 }, 0); tl.set("#s14", { opacity: 1 }, 13.800); tl.set("#s14", { opacity: 0 }, 14.920);
-      tl.set("#s15", { opacity: 0 }, 0); tl.set("#s15", { opacity: 1 }, 14.920); tl.set("#s15", { opacity: 0 }, 16.040);
-      tl.set("#s16", { opacity: 0 }, 0); tl.set("#s16", { opacity: 1 }, 16.040); tl.set("#s16", { opacity: 0 }, 16.600);
-      tl.set("#s17", { opacity: 0 }, 0); tl.set("#s17", { opacity: 1 }, 16.600); tl.set("#s17", { opacity: 0 }, 17.160);
-      tl.set("#s18", { opacity: 0 }, 0); tl.set("#s18", { opacity: 1 }, 17.160); tl.set("#s18", { opacity: 0 }, 17.880);
-      tl.set("#s19", { opacity: 0 }, 0); tl.set("#s19", { opacity: 1 }, 17.880); tl.set("#s19", { opacity: 0 }, 19.200);
-      tl.set("#s20", { opacity: 0 }, 0); tl.set("#s20", { opacity: 1 }, 19.240); tl.set("#s20", { opacity: 0 }, 20.040);
-      tl.set("#s21", { opacity: 0 }, 0); tl.set("#s21", { opacity: 1 }, 20.040); tl.set("#s21", { opacity: 0 }, 20.680);
-      tl.set("#s22", { opacity: 0 }, 0); tl.set("#s22", { opacity: 1 }, 20.680); tl.set("#s22", { opacity: 0 }, 21.480);
-      tl.set("#s23", { opacity: 0 }, 0); tl.set("#s23", { opacity: 1 }, 21.480); tl.set("#s23", { opacity: 0 }, 22.200);
-      tl.set("#s24", { opacity: 0 }, 0); tl.set("#s24", { opacity: 1 }, 22.200); tl.set("#s24", { opacity: 0 }, 22.680);
-      tl.set("#s25", { opacity: 0 }, 0); tl.set("#s25", { opacity: 1 }, 22.680); tl.set("#s25", { opacity: 0 }, 23.400);
-      tl.set("#s26", { opacity: 0 }, 0); tl.set("#s26", { opacity: 1 }, 23.400); tl.set("#s26", { opacity: 0 }, 24.760);
-      tl.set("#s27", { opacity: 0 }, 0); tl.set("#s27", { opacity: 1 }, 24.760); tl.set("#s27", { opacity: 0 }, 25.320);
-      tl.set("#s28", { opacity: 0 }, 0); tl.set("#s28", { opacity: 1 }, 25.320); tl.set("#s28", { opacity: 0 }, 26.040);
-      tl.set("#s29", { opacity: 0 }, 0); tl.set("#s29", { opacity: 1 }, 26.040); tl.set("#s29", { opacity: 0 }, 26.360);
-      tl.set("#s30", { opacity: 0 }, 0); tl.set("#s30", { opacity: 1 }, 26.360); tl.set("#s30", { opacity: 0 }, 27.320);
-      tl.set("#s31", { opacity: 0 }, 0); tl.set("#s31", { opacity: 1 }, 27.320); tl.set("#s31", { opacity: 0 }, 27.960);
-      tl.set("#s32", { opacity: 0 }, 0); tl.set("#s32", { opacity: 1 }, 27.960); tl.set("#s32", { opacity: 0 }, 28.520);
-      tl.set("#s33", { opacity: 0 }, 0); tl.set("#s33", { opacity: 1 }, 28.520); tl.set("#s33", { opacity: 0 }, 29.160);
-      tl.set("#s34", { opacity: 0 }, 0); tl.set("#s34", { opacity: 1 }, 29.160); tl.set("#s34", { opacity: 0 }, 29.720);
-      tl.set("#s35", { opacity: 0 }, 0); tl.set("#s35", { opacity: 1 }, 29.720); tl.set("#s35", { opacity: 0 }, 30.440);
-      tl.set("#s36", { opacity: 0 }, 0); tl.set("#s36", { opacity: 1 }, 30.440); tl.set("#s36", { opacity: 0 }, 31.480);
-      tl.set("#s37", { opacity: 0 }, 0); tl.set("#s37", { opacity: 1 }, 31.480); tl.set("#s37", { opacity: 0 }, 32.440);
-      tl.set("#s38", { opacity: 0 }, 0); tl.set("#s38", { opacity: 1 }, 32.440); tl.set("#s38", { opacity: 0 }, 32.840);
-      tl.set("#s39", { opacity: 0 }, 0); tl.set("#s39", { opacity: 1 }, 32.840); tl.set("#s39", { opacity: 0 }, 34.200);
-      tl.set("#s40", { opacity: 0 }, 0); tl.set("#s40", { opacity: 1 }, 34.200); tl.set("#s40", { opacity: 0 }, 34.920);
-      tl.set("#s41", { opacity: 0 }, 0); tl.set("#s41", { opacity: 1 }, 34.920); tl.set("#s41", { opacity: 0 }, 35.967);
-      tl.set({}, {}, 35.967);
+      tl.fromTo("#end", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 31.630);
+      tl.to("#arr", { y: 12, duration: 0.25, yoyo: true, repeat: 5, ease: "sine.inOut" }, 32.080);
+      tl.set("#s0", { opacity: 0 }, 0); tl.set("#s0", { opacity: 1 }, 0.010); tl.set("#s0", { opacity: 0 }, 0.920);
+      tl.set("#s1", { opacity: 0 }, 0); tl.set("#s1", { opacity: 1 }, 0.920); tl.set("#s1", { opacity: 0 }, 1.640);
+      tl.set("#s2", { opacity: 0 }, 0); tl.set("#s2", { opacity: 1 }, 1.640); tl.set("#s2", { opacity: 0 }, 3.080);
+      tl.set("#s3", { opacity: 0 }, 0); tl.set("#s3", { opacity: 1 }, 3.080); tl.set("#s3", { opacity: 0 }, 3.880);
+      tl.set("#s4", { opacity: 0 }, 0); tl.set("#s4", { opacity: 1 }, 3.880); tl.set("#s4", { opacity: 0 }, 4.760);
+      tl.set("#s5", { opacity: 0 }, 0); tl.set("#s5", { opacity: 1 }, 4.760); tl.set("#s5", { opacity: 0 }, 5.560);
+      tl.set("#s6", { opacity: 0 }, 0); tl.set("#s6", { opacity: 1 }, 5.560); tl.set("#s6", { opacity: 0 }, 6.200);
+      tl.set("#s7", { opacity: 0 }, 0); tl.set("#s7", { opacity: 1 }, 6.200); tl.set("#s7", { opacity: 0 }, 7.080);
+      tl.set("#s8", { opacity: 0 }, 0); tl.set("#s8", { opacity: 1 }, 7.080); tl.set("#s8", { opacity: 0 }, 7.880);
+      tl.set("#s9", { opacity: 0 }, 0); tl.set("#s9", { opacity: 1 }, 7.880); tl.set("#s9", { opacity: 0 }, 8.520);
+      tl.set("#s10", { opacity: 0 }, 0); tl.set("#s10", { opacity: 1 }, 8.520); tl.set("#s10", { opacity: 0 }, 9.400);
+      tl.set("#s11", { opacity: 0 }, 0); tl.set("#s11", { opacity: 1 }, 9.400); tl.set("#s11", { opacity: 0 }, 10.120);
+      tl.set("#s12", { opacity: 0 }, 0); tl.set("#s12", { opacity: 1 }, 10.120); tl.set("#s12", { opacity: 0 }, 11.120);
+      tl.set("#s13", { opacity: 0 }, 0); tl.set("#s13", { opacity: 1 }, 11.320); tl.set("#s13", { opacity: 0 }, 12.400);
+      tl.set("#s14", { opacity: 0 }, 0); tl.set("#s14", { opacity: 1 }, 12.440); tl.set("#s14", { opacity: 0 }, 13.560);
+      tl.set("#s15", { opacity: 0 }, 0); tl.set("#s15", { opacity: 1 }, 13.560); tl.set("#s15", { opacity: 0 }, 14.680);
+      tl.set("#s16", { opacity: 0 }, 0); tl.set("#s16", { opacity: 1 }, 14.680); tl.set("#s16", { opacity: 0 }, 15.240);
+      tl.set("#s17", { opacity: 0 }, 0); tl.set("#s17", { opacity: 1 }, 15.240); tl.set("#s17", { opacity: 0 }, 15.800);
+      tl.set("#s18", { opacity: 0 }, 0); tl.set("#s18", { opacity: 1 }, 15.800); tl.set("#s18", { opacity: 0 }, 16.520);
+      tl.set("#s19", { opacity: 0 }, 0); tl.set("#s19", { opacity: 1 }, 16.520); tl.set("#s19", { opacity: 0 }, 17.560);
+      tl.set("#s20", { opacity: 0 }, 0); tl.set("#s20", { opacity: 1 }, 17.560); tl.set("#s20", { opacity: 0 }, 18.360);
+      tl.set("#s21", { opacity: 0 }, 0); tl.set("#s21", { opacity: 1 }, 18.360); tl.set("#s21", { opacity: 0 }, 19.000);
+      tl.set("#s22", { opacity: 0 }, 0); tl.set("#s22", { opacity: 1 }, 19.000); tl.set("#s22", { opacity: 0 }, 19.800);
+      tl.set("#s23", { opacity: 0 }, 0); tl.set("#s23", { opacity: 1 }, 19.800); tl.set("#s23", { opacity: 0 }, 20.520);
+      tl.set("#s24", { opacity: 0 }, 0); tl.set("#s24", { opacity: 1 }, 20.520); tl.set("#s24", { opacity: 0 }, 21.000);
+      tl.set("#s25", { opacity: 0 }, 0); tl.set("#s25", { opacity: 1 }, 21.000); tl.set("#s25", { opacity: 0 }, 21.720);
+      tl.set("#s26", { opacity: 0 }, 0); tl.set("#s26", { opacity: 1 }, 21.720); tl.set("#s26", { opacity: 0 }, 23.080);
+      tl.set("#s27", { opacity: 0 }, 0); tl.set("#s27", { opacity: 1 }, 23.080); tl.set("#s27", { opacity: 0 }, 23.640);
+      tl.set("#s28", { opacity: 0 }, 0); tl.set("#s28", { opacity: 1 }, 23.640); tl.set("#s28", { opacity: 0 }, 24.280);
+      tl.set("#s29", { opacity: 0 }, 0); tl.set("#s29", { opacity: 1 }, 24.280); tl.set("#s29", { opacity: 0 }, 24.600);
+      tl.set("#s30", { opacity: 0 }, 0); tl.set("#s30", { opacity: 1 }, 24.600); tl.set("#s30", { opacity: 0 }, 25.240);
+      tl.set("#s31", { opacity: 0 }, 0); tl.set("#s31", { opacity: 1 }, 25.240); tl.set("#s31", { opacity: 0 }, 25.800);
+      tl.set("#s32", { opacity: 0 }, 0); tl.set("#s32", { opacity: 1 }, 25.800); tl.set("#s32", { opacity: 0 }, 26.360);
+      tl.set("#s33", { opacity: 0 }, 0); tl.set("#s33", { opacity: 1 }, 26.360); tl.set("#s33", { opacity: 0 }, 27.000);
+      tl.set("#s34", { opacity: 0 }, 0); tl.set("#s34", { opacity: 1 }, 27.000); tl.set("#s34", { opacity: 0 }, 27.480);
+      tl.set("#s35", { opacity: 0 }, 0); tl.set("#s35", { opacity: 1 }, 27.480); tl.set("#s35", { opacity: 0 }, 28.200);
+      tl.set("#s36", { opacity: 0 }, 0); tl.set("#s36", { opacity: 1 }, 28.200); tl.set("#s36", { opacity: 0 }, 29.160);
+      tl.set("#s37", { opacity: 0 }, 0); tl.set("#s37", { opacity: 1 }, 29.160); tl.set("#s37", { opacity: 0 }, 30.120);
+      tl.set("#s38", { opacity: 0 }, 0); tl.set("#s38", { opacity: 1 }, 30.120); tl.set("#s38", { opacity: 0 }, 30.520);
+      tl.set("#s39", { opacity: 0 }, 0); tl.set("#s39", { opacity: 1 }, 30.520); tl.set("#s39", { opacity: 0 }, 31.640);
+      tl.set("#s40", { opacity: 0 }, 0); tl.set("#s40", { opacity: 1 }, 31.640); tl.set("#s40", { opacity: 0 }, 32.280);
+      tl.set("#s41", { opacity: 0 }, 0); tl.set("#s41", { opacity: 1 }, 32.280); tl.set("#s41", { opacity: 0 }, 33.233);
+      tl.set({}, {}, 33.233);
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>

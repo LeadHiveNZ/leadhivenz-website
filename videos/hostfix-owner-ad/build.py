@@ -44,10 +44,12 @@ LOGO = '<span class="logo"><span class="lg"><i></i></span>HostFix</span>'
 
 # 1) hook: location pill -> HostFix NOW LIVE
 over.append('<div class="pill gold" id="loc">📍 QUEENSTOWN + WĀNAKA</div>')
-over.append(f'<div class="card" id="live">{LOGO}<div class="nl"><span class="dot" id="dot"></span>NOW LIVE</div><div class="sm">Sign up today</div></div>')
-hide("#loc", "#live")
+over.append('<div class="pill dark" id="who">🏡 OWNERS + PROPERTY MANAGERS</div>')
+over.append(f'<div class="card" id="live">{LOGO}<div class="nl"><span class="dot" id="dot"></span>NOW LIVE</div><div class="sm">For owners + property managers</div></div>')
+hide("#loc", "#who", "#live")
 pop("#loc", wt("Queenstown") - 0.05, ease="back.out(3)")
-t_hf = wt("HostFix"); out("#loc", t_hf)
+pop("#who", wt("property") - 0.1, ease="back.out(3)", fr="{ opacity: 0, y: 20, scale: 0.6 }")
+t_hf = wt("HostFix"); out("#loc", t_hf); out("#who", t_hf)
 pop("#live", t_hf - 0.02)
 js.append(f'tl.fromTo("#dot", {{ scale: 1 }}, {{ scale: 1.5, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }}, {T(wt("live"))});')
 t_ev = wt("Everyone"); out("#live", t_ev)
@@ -126,6 +128,7 @@ html, body {{ width:{W}px; height:{H}px; overflow:hidden; background:transparent
 #root {{ position:relative; width:100%; height:100%; overflow:hidden; background:transparent; font-family:'Montserrat', sans-serif; }}
 .pill {{ position:absolute; top:130px; left:0; right:0; margin:auto; width:max-content; font-weight:900; font-size:50px; letter-spacing:1px;
   border-radius:999px; padding:16px 40px; box-shadow:0 14px 40px rgba(0,0,0,0.45); }}
+.pill.dark {{ top:250px; font-size:38px; background:{NAVY}; color:{CREAM}; border:3px solid {GOLD}; }}
 .pill.gold {{ background:{GOLD}; color:{NAVY}; }}
 .card {{ position:absolute; top:70px; left:0; right:0; margin:auto; width:860px; background:{NAVY}; color:{CREAM}; border-radius:36px;
   box-shadow:0 20px 60px rgba(0,0,0,0.5); padding:26px 34px; text-align:center; border:3px solid rgba(255,255,255,0.10); }}
