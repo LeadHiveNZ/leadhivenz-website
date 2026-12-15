@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Claude AI workshop promo</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1080px; height:1920px; overflow:hidden; background:transparent; }
+#root { position:relative; width:100%; height:100%; overflow:hidden; background:transparent; font-family:'Montserrat', sans-serif; }
+.pill { position:absolute; top:120px; left:0; right:0; margin:auto; width:max-content; font-weight:900; font-size:58px; letter-spacing:1px; color:#000;
+  background:#FFD60A; border:6px solid #000; border-radius:999px; padding:14px 40px; box-shadow:0 10px 0 #000; }
+.pill.zero { background:#fff; font-size:48px; top:140px; }
+.card { position:absolute; top:70px; left:0; right:0; margin:auto; width:900px; background:#fff; border:6px solid #000; border-radius:34px; box-shadow:0 12px 0 #000;
+  padding:26px 34px; text-align:center; color:#111; }
+.kick { display:inline-block; font-weight:900; font-size:30px; letter-spacing:3px; color:#fff; background:#E8590C; border-radius:999px; padding:6px 22px; }
+.big { font-weight:900; font-size:92px; line-height:0.98; margin:14px 0 18px; letter-spacing:-1px; }
+.eb { font-weight:900; font-size:96px; line-height:1; margin:14px 0 18px; color:#E8590C; -webkit-text-stroke:3px #000; paint-order:stroke fill; }
+.chips { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; }
+.chip { display:inline-block; font-weight:900; font-size:40px; background:#FFD60A; border:5px solid #000; border-radius:18px; padding:6px 20px; }
+.chip.hot { background:#22C55E; color:#fff; -webkit-text-stroke:2px #000; paint-order:stroke fill; }
+.list { text-align:left; padding:22px 30px 18px; top:60px; }
+.lh { font-weight:900; font-size:32px; letter-spacing:3px; color:#E8590C; margin-bottom:10px; text-align:center; }
+.it { display:flex; align-items:center; gap:14px; font-weight:800; font-size:39px; line-height:1; padding:10px 0; border-top:3px solid #eee; }
+.tick { display:inline-flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:12px; background:#22C55E; color:#fff; font-weight:900; font-size:36px; border:4px solid #000; flex:none; }
+.em { font-size:40px; width:50px; text-align:center; flex:none; }
+.price { padding:22px 40px; width:760px; }
+.price .row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; }
+.lab { font-weight:900; font-size:40px; letter-spacing:3px; color:#666; }
+.old { position:relative; font-weight:900; font-size:90px; color:#999; }
+.old i { position:absolute; left:-6px; right:-6px; top:50%; height:12px; margin-top:-6px; background:#E03131; border-radius:6px; transform-origin:left center; }
+.new { font-weight:900; font-size:150px; line-height:1; color:#22C55E; -webkit-text-stroke:5px #000; paint-order:stroke fill; }
+.guar { width:820px; }
+.shield { font-size:90px; line-height:1; }
+.gt { font-weight:900; font-size:72px; line-height:1; margin:8px 0 14px; }
+.gb { font-weight:800; font-size:38px; color:#333; }
+.gb b { display:inline-block; margin-top:6px; font-weight:900; font-size:64px; color:#fff; background:#22C55E; border:5px solid #000; border-radius:16px; padding:2px 22px; -webkit-text-stroke:2px #000; paint-order:stroke fill; }
+.sub { position:absolute; left:40px; right:40px; top:1300px; height:160px; display:flex; align-items:center; justify-content:center; opacity:0; }
+.sub p { font-weight:900; font-size:66px; line-height:1.12; color:#fff; text-align:center; white-space:nowrap; -webkit-text-stroke:11px #000; paint-order:stroke fill; }
+</style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="35.600">
+      <div class="pill warn" id="last">⚠️ LAST CHANCE</div>
+      <div class="card" id="title"><div class="kick">FOR TRADIES</div><div class="big">CLAUDE AI<br>WORKSHOP</div>
+  <div class="chips"><span class="chip" id="c5">🕔 5PM</span><span class="chip" id="cd">📅 WED 16 DEC</span></div></div>
+      <div class="card list" id="agenda"><div class="lh">WHAT WE'RE COVERING</div><div class="it" id="a0"><span class="tick" id="k0">✓</span><span class="em">🧠</span>Claude AI brain</div><div class="it" id="a1"><span class="tick" id="k1">✓</span><span class="em">🔌</span>Connectors to use</div><div class="it" id="a2"><span class="tick" id="k2">✓</span><span class="em">🧾</span>Invoice + quoting admin</div><div class="it" id="a3"><span class="tick" id="k3">✓</span><span class="em">⏱️</span>Save 5 hrs admin a week</div><div class="it" id="a4"><span class="tick" id="k4">✓</span><span class="em">📈</span>Win 10% more jobs</div></div>
+      <div class="card price" id="price"><div class="row"><span class="lab">OTHERS</span><span class="old" id="old">$1,000<i id="strike"></i></span></div>
+  <div class="row"><span class="lab">ME</span><span class="new" id="new">$50</span></div></div>
+      <div class="pill zero" id="zero">💸 $0 PROFIT FOR ME</div>
+      <div class="card guar" id="guar"><div class="shield">🛡️</div><div class="gt">MONEY-BACK<br>GUARANTEE</div>
+  <div class="gb" id="gb">Get nothing out of it?<br><b>$50 BACK</b></div></div>
+      <div class="card end" id="end"><div class="kick">CLAUDE AI WORKSHOP</div><div class="eb">TOMORROW</div>
+  <div class="chips"><span class="chip">📅 WED 16 DEC</span><span class="chip">🕔 5PM</span><span class="chip hot">$50</span></div></div>
+      <div class="sub" id="s0"><p>Tradies, this is your</p></div>
+      <div class="sub" id="s1"><p>last chance to get the</p></div>
+      <div class="sub" id="s2"><p>Claude AI workshop.</p></div>
+      <div class="sub" id="s3"><p>I&#x27;m running at 5pm</p></div>
+      <div class="sub" id="s4"><p>tomorrow,</p></div>
+      <div class="sub" id="s5"><p>Wednesday, the 16th</p></div>
+      <div class="sub" id="s6"><p>of December.</p></div>
+      <div class="sub" id="s7"><p>We&#x27;re going over</p></div>
+      <div class="sub" id="s8"><p>tradie-specific stuff</p></div>
+      <div class="sub" id="s9"><p>like the Claude</p></div>
+      <div class="sub" id="s10"><p>AI brain,</p></div>
+      <div class="sub" id="s11"><p>connectors to use,</p></div>
+      <div class="sub" id="s12"><p>how to set up your</p></div>
+      <div class="sub" id="s13"><p>invoice and</p></div>
+      <div class="sub" id="s14"><p>quoting admin,</p></div>
+      <div class="sub" id="s15"><p>how to save you</p></div>
+      <div class="sub" id="s16"><p>five hours of admin</p></div>
+      <div class="sub" id="s17"><p>each week,</p></div>
+      <div class="sub" id="s18"><p>and how to guarantee</p></div>
+      <div class="sub" id="s19"><p>you win 10% more</p></div>
+      <div class="sub" id="s20"><p>of the jobs</p></div>
+      <div class="sub" id="s21"><p>that you quote.</p></div>
+      <div class="sub" id="s22"><p>I see other people</p></div>
+      <div class="sub" id="s23"><p>doing this for</p></div>
+      <div class="sub" id="s24"><p>a thousand bucks</p></div>
+      <div class="sub" id="s25"><p>and I&#x27;m doing it for</p></div>
+      <div class="sub" id="s26"><p>a flat rate of $50.</p></div>
+      <div class="sub" id="s27"><p>After I&#x27;m spending</p></div>
+      <div class="sub" id="s28"><p>money on these ads,</p></div>
+      <div class="sub" id="s29"><p>I am not making</p></div>
+      <div class="sub" id="s30"><p>a dollar off this.</p></div>
+      <div class="sub" id="s31"><p>And I&#x27;m even running</p></div>
+      <div class="sub" id="s32"><p>a guarantee where</p></div>
+      <div class="sub" id="s33"><p>if you get absolutely</p></div>
+      <div class="sub" id="s34"><p>nothing out of it,</p></div>
+      <div class="sub" id="s35"><p>I give you the</p></div>
+      <div class="sub" id="s36"><p>50 bucks back.</p></div>
+      <div class="sub" id="s37"><p>You do not want</p></div>
+      <div class="sub" id="s38"><p>to miss this one.</p></div>
+      <div class="sub" id="s39"><p>See you tomorrow.</p></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#last", { opacity: 0 }, 0);
+      tl.set("#title", { opacity: 0 }, 0);
+      tl.set("#c5", { opacity: 0 }, 0);
+      tl.set("#cd", { opacity: 0 }, 0);
+      tl.fromTo("#last", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 0.830);
+      tl.to("#last", { scale: 1.08, duration: 0.18, yoyo: true, repeat: 3, ease: "sine.inOut" }, 1.230);
+      tl.to("#last", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 1.460);
+      tl.fromTo("#title", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 1.630);
+      tl.fromTo("#c5", { opacity: 0, y: 20, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 3.470);
+      tl.fromTo("#cd", { opacity: 0, y: 20, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 5.070);
+      tl.to("#cd", { scale: 1.12, duration: 0.15, yoyo: true, repeat: 1 }, 6.000);
+      tl.to("#title", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 7.080);
+      tl.set("#agenda", { opacity: 0 }, 0);
+      tl.set("#a0", { opacity: 0 }, 0);
+      tl.set("#a1", { opacity: 0 }, 0);
+      tl.set("#a2", { opacity: 0 }, 0);
+      tl.set("#a3", { opacity: 0 }, 0);
+      tl.set("#a4", { opacity: 0 }, 0);
+      tl.set("#k0", { opacity: 0 }, 0);
+      tl.set("#k1", { opacity: 0 }, 0);
+      tl.set("#k2", { opacity: 0 }, 0);
+      tl.set("#k3", { opacity: 0 }, 0);
+      tl.set("#k4", { opacity: 0 }, 0);
+      tl.fromTo("#agenda", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 7.330);
+      tl.fromTo("#a0", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.25, ease: "power3.out", immediateRender: false }, 9.920);
+      tl.fromTo("#k0", { opacity: 0, scale: 2.2, rotation: -20 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.3, ease: "back.out(3)", immediateRender: false }, 10.120);
+      tl.fromTo("#a1", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.25, ease: "power3.out", immediateRender: false }, 10.480);
+      tl.fromTo("#k1", { opacity: 0, scale: 2.2, rotation: -20 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.3, ease: "back.out(3)", immediateRender: false }, 10.680);
+      tl.fromTo("#a2", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.25, ease: "power3.out", immediateRender: false }, 12.320);
+      tl.fromTo("#k2", { opacity: 0, scale: 2.2, rotation: -20 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.3, ease: "back.out(3)", immediateRender: false }, 12.520);
+      tl.fromTo("#a3", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.25, ease: "power3.out", immediateRender: false }, 14.880);
+      tl.fromTo("#k3", { opacity: 0, scale: 2.2, rotation: -20 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.3, ease: "back.out(3)", immediateRender: false }, 15.080);
+      tl.fromTo("#a4", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.25, ease: "power3.out", immediateRender: false }, 18.150);
+      tl.fromTo("#k4", { opacity: 0, scale: 2.2, rotation: -20 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.3, ease: "back.out(3)", immediateRender: false }, 18.350);
+      tl.to("#agenda", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 20.000);
+      tl.set("#price", { opacity: 0 }, 0);
+      tl.set("#old", { opacity: 0 }, 0);
+      tl.set("#new", { opacity: 0 }, 0);
+      tl.set("#strike", { scaleX: 0 }, 0);
+      tl.fromTo("#price", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 21.370);
+      tl.fromTo("#old", { opacity: 0, y: 10, scale: 0.7 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 21.620);
+      tl.to("#strike", { scaleX: 1, duration: 0.25, ease: "power2.out" }, 23.090);
+      tl.fromTo("#new", { opacity: 0, y: 0, scale: 0.2 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "elastic.out(1, 0.5)", immediateRender: false }, 23.750);
+      tl.set("#zero", { opacity: 0 }, 0);
+      tl.to("#price", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 24.950);
+      tl.fromTo("#zero", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 26.930);
+      tl.to("#zero", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 28.130);
+      tl.set("#guar", { opacity: 0 }, 0);
+      tl.set("#gb", { opacity: 0 }, 0);
+      tl.fromTo("#guar", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 28.930);
+      tl.fromTo("#gb", { opacity: 0, y: 20, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 31.540);
+      tl.to("#guar", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 32.960);
+      tl.set("#end", { opacity: 0 }, 0);
+      tl.fromTo("#end", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 33.210);
+      tl.to("#end", { scale: 1.05, duration: 0.2, yoyo: true, repeat: 1, ease: "sine.inOut" }, 20.260);
+      tl.set("#s0", { opacity: 0 }, 0); tl.set("#s0", { opacity: 1 }, 0.040); tl.set("#s0", { opacity: 0 }, 0.840);
+      tl.set("#s1", { opacity: 0 }, 0); tl.set("#s1", { opacity: 1 }, 0.840); tl.set("#s1", { opacity: 0 }, 1.640);
+      tl.set("#s2", { opacity: 0 }, 0); tl.set("#s2", { opacity: 1 }, 1.640); tl.set("#s2", { opacity: 0 }, 2.840);
+      tl.set("#s3", { opacity: 0 }, 0); tl.set("#s3", { opacity: 1 }, 2.840); tl.set("#s3", { opacity: 0 }, 4.200);
+      tl.set("#s4", { opacity: 0 }, 0); tl.set("#s4", { opacity: 1 }, 4.200); tl.set("#s4", { opacity: 0 }, 5.040);
+      tl.set("#s5", { opacity: 0 }, 0); tl.set("#s5", { opacity: 1 }, 5.080); tl.set("#s5", { opacity: 0 }, 6.520);
+      tl.set("#s6", { opacity: 0 }, 0); tl.set("#s6", { opacity: 1 }, 6.520); tl.set("#s6", { opacity: 0 }, 7.240);
+      tl.set("#s7", { opacity: 0 }, 0); tl.set("#s7", { opacity: 1 }, 7.240); tl.set("#s7", { opacity: 0 }, 7.800);
+      tl.set("#s8", { opacity: 0 }, 0); tl.set("#s8", { opacity: 1 }, 7.800); tl.set("#s8", { opacity: 0 }, 8.920);
+      tl.set("#s9", { opacity: 0 }, 0); tl.set("#s9", { opacity: 1 }, 8.920); tl.set("#s9", { opacity: 0 }, 9.640);
+      tl.set("#s10", { opacity: 0 }, 0); tl.set("#s10", { opacity: 1 }, 9.640); tl.set("#s10", { opacity: 0 }, 10.520);
+      tl.set("#s11", { opacity: 0 }, 0); tl.set("#s11", { opacity: 1 }, 10.520); tl.set("#s11", { opacity: 0 }, 11.640);
+      tl.set("#s12", { opacity: 0 }, 0); tl.set("#s12", { opacity: 1 }, 11.640); tl.set("#s12", { opacity: 0 }, 12.360);
+      tl.set("#s13", { opacity: 0 }, 0); tl.set("#s13", { opacity: 1 }, 12.360); tl.set("#s13", { opacity: 0 }, 13.000);
+      tl.set("#s14", { opacity: 0 }, 0); tl.set("#s14", { opacity: 1 }, 13.000); tl.set("#s14", { opacity: 0 }, 14.360);
+      tl.set("#s15", { opacity: 0 }, 0); tl.set("#s15", { opacity: 1 }, 14.360); tl.set("#s15", { opacity: 0 }, 14.920);
+      tl.set("#s16", { opacity: 0 }, 0); tl.set("#s16", { opacity: 1 }, 14.920); tl.set("#s16", { opacity: 0 }, 15.880);
+      tl.set("#s17", { opacity: 0 }, 0); tl.set("#s17", { opacity: 1 }, 15.880); tl.set("#s17", { opacity: 0 }, 16.360);
+      tl.set("#s18", { opacity: 0 }, 0); tl.set("#s18", { opacity: 1 }, 16.360); tl.set("#s18", { opacity: 0 }, 17.680);
+      tl.set("#s19", { opacity: 0 }, 0); tl.set("#s19", { opacity: 1 }, 18.030); tl.set("#s19", { opacity: 0 }, 18.830);
+      tl.set("#s20", { opacity: 0 }, 0); tl.set("#s20", { opacity: 1 }, 18.830); tl.set("#s20", { opacity: 0 }, 19.230);
+      tl.set("#s21", { opacity: 0 }, 0); tl.set("#s21", { opacity: 1 }, 19.230); tl.set("#s21", { opacity: 0 }, 20.110);
+      tl.set("#s22", { opacity: 0 }, 0); tl.set("#s22", { opacity: 1 }, 20.110); tl.set("#s22", { opacity: 0 }, 20.910);
+      tl.set("#s23", { opacity: 0 }, 0); tl.set("#s23", { opacity: 1 }, 20.910); tl.set("#s23", { opacity: 0 }, 21.470);
+      tl.set("#s24", { opacity: 0 }, 0); tl.set("#s24", { opacity: 1 }, 21.470); tl.set("#s24", { opacity: 0 }, 22.270);
+      tl.set("#s25", { opacity: 0 }, 0); tl.set("#s25", { opacity: 1 }, 22.270); tl.set("#s25", { opacity: 0 }, 23.070);
+      tl.set("#s26", { opacity: 0 }, 0); tl.set("#s26", { opacity: 1 }, 23.070); tl.set("#s26", { opacity: 0 }, 24.510);
+      tl.set("#s27", { opacity: 0 }, 0); tl.set("#s27", { opacity: 1 }, 24.510); tl.set("#s27", { opacity: 0 }, 25.150);
+      tl.set("#s28", { opacity: 0 }, 0); tl.set("#s28", { opacity: 1 }, 25.150); tl.set("#s28", { opacity: 0 }, 26.030);
+      tl.set("#s29", { opacity: 0 }, 0); tl.set("#s29", { opacity: 1 }, 26.030); tl.set("#s29", { opacity: 0 }, 26.830);
+      tl.set("#s30", { opacity: 0 }, 0); tl.set("#s30", { opacity: 1 }, 26.830); tl.set("#s30", { opacity: 0 }, 28.190);
+      tl.set("#s31", { opacity: 0 }, 0); tl.set("#s31", { opacity: 1 }, 28.190); tl.set("#s31", { opacity: 0 }, 28.910);
+      tl.set("#s32", { opacity: 0 }, 0); tl.set("#s32", { opacity: 1 }, 28.910); tl.set("#s32", { opacity: 0 }, 29.710);
+      tl.set("#s33", { opacity: 0 }, 0); tl.set("#s33", { opacity: 1 }, 29.710); tl.set("#s33", { opacity: 0 }, 30.590);
+      tl.set("#s34", { opacity: 0 }, 0); tl.set("#s34", { opacity: 1 }, 30.590); tl.set("#s34", { opacity: 0 }, 31.390);
+      tl.set("#s35", { opacity: 0 }, 0); tl.set("#s35", { opacity: 1 }, 31.390); tl.set("#s35", { opacity: 0 }, 31.870);
+      tl.set("#s36", { opacity: 0 }, 0); tl.set("#s36", { opacity: 1 }, 31.870); tl.set("#s36", { opacity: 0 }, 33.070);
+      tl.set("#s37", { opacity: 0 }, 0); tl.set("#s37", { opacity: 1 }, 33.070); tl.set("#s37", { opacity: 0 }, 33.710);
+      tl.set("#s38", { opacity: 0 }, 0); tl.set("#s38", { opacity: 1 }, 33.710); tl.set("#s38", { opacity: 0 }, 34.750);
+      tl.set("#s39", { opacity: 0 }, 0); tl.set("#s39", { opacity: 1 }, 34.750); tl.set("#s39", { opacity: 0 }, 35.600);
+      tl.set({}, {}, 35.600);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
