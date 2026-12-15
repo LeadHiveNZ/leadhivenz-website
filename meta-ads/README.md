@@ -400,3 +400,47 @@ Open before enabling either campaign: Joe's go, a real daily budget for each, an
 **Update 14 Dec 2026, about 06:40 UTC:** handyman ad set `120252276354330026` is now **ENABLED** (Windsor `enable_adset` succeeded on the retry, Joe approved). Handyman campaign, ad set and ad are all ACTIVE at $20/day. The all-trades campaign, ad set and ad remain PAUSED and unapproved.
 
 **Update 14 Dec 2026, about 06:55 UTC, all-trades ad built (PAUSED, not approved to enable):** the scheduled retry of `create_ad_video` worked with the 1080x1920 16 MB file (asset `d46be360…`): Meta video id `997419859761008`. Ad `120252277152030026` "All trades | Joe video 1080 (14 Dec)" was created in ad set `120252276761570026` with the planned copy: headline "One tradie per region gets the leads", description "Is your region still open?", CTA LEARN_MORE, link `https://leadhivenz.com/tradesman-offer?utm_source=facebook&utm_medium=paid&utm_campaign=alltrades&utm_content=alltrades-ad-video`, thumbnail `alltrades-ad-thumb.jpg`. Primary text: "Tradies: just started a business, or gone quiet after winter? I run Google Ads that put ONE tradie per trade, per region, at the top of Google the moment someone in your area needs a job done. They tap. Your phone rings. Every call tracked and recorded, no shared leads. I only work with one plumber, one sparky, one roofer per region. Is your region still open? Tap below, watch how it works and fill in the form." Windsor creates ads paused by default (status not independently confirmed because `get_data` is failing). Campaign `120252276761350026` and ad set `120252276761570026` are PAUSED. Still needs Joe's go and a real daily budget before enabling.
+
+## Audit 15 Dec 2026 (Meta only, account 980467938118272, NZD, data to about 13:25 NZ on 15 Dec)
+
+Google Ads is **not** connected to Windsor on this login ("No google_ads accounts are configured"), so nothing below covers Google. Max's 14 Dec email in hello@ says Google Ads is connected and reports week spend $1,729, 44 conversions, $39 blended cost per lead; that could not be reproduced from here, so treat it as unverified.
+
+Meta spend, last 30 days: **$1,892.43** (Workshop 57%, trade-partner recruitment 21%, HostFix 19%, Tipsy Tui 3%).
+
+| Campaign | Status | Spend | Meta leads | Cost per lead | Note |
+|---|---|---|---|---|---|
+| Claude Workshop Live 16 Dec (AU) | ACTIVE, $200/day | $1,074.69 | 19 purchases | $56.56 per ticket | See below |
+| Handyman open regions (landing page) | PAUSED, no spend since 13 Dec | $177.94 | 44 | $4.04 | Best engine; only about 31% of leads were in open regions (11 Dec check) |
+| Sparky open regions (landing page) | PAUSED, no spend since 13 Dec | $127.01 | 6 | $21.17 | Weak |
+| Handyman price-first $5k, NZ-wide | ACTIVE, $20/day | $20.66 | 0 | n/a | 820 impressions, 5 link clicks, too early |
+| HostFix Owners + PMs | PAUSED (11 Dec) | $226.81 | 11 | $20.62 | About 5 real owner enquiries |
+| HostFix Tradies | shows ACTIVE, $0.39 spend since 11 Dec | $135.89 | 14 | $9.71 | 12 real sign-ups |
+| AU Roofer Partners (instant form) | PAUSED (11 Dec) | $65.11 | 0 | n/a | Form needed a test lead |
+| Old instant-form handyman and sparky | PAUSED | $4.16 | 1 | n/a | |
+| The Tipsy Tui Messenger | PAUSED | $60.16 | n/a | n/a | |
+| All-trades | PAUSED, never enabled | $0 | n/a | n/a | Not approved |
+
+### Workshop (9 to 15 Dec, 15 Dec partial)
+
+Meta: $1,074.69 spend, 12,677 impressions (CPM $84.77), 229 link clicks, 215 landing page views, 19 purchases worth $1,152.88 (ROAS 1.07). Stripe shows 20 paid A$50 tickets (none refunded), so one ticket is not attributed to the ad: $53.73 per ticket if all 20 count.
+
+| Date | Spend | Tickets | Per ticket |
+|---|---|---|---|
+| 9 Dec | $61.17 | 1 | $61.17 |
+| 10 Dec | $163.97 | 5 | $32.79 |
+| 11 Dec | $213.35 | 3 | $71.12 |
+| 12 Dec | $176.99 | 3 | $59.00 |
+| 13 Dec | $215.65 | 6 | $35.94 |
+| 14 Dec | $158.17 | 1 | $158.17 |
+| 15 Dec (partial) | $85.39 | 0 | n/a |
+
+Cost per ticket was $37.52 at the 11 Dec audit and is $56.56 now. Last 3 days: $459.21 for 7 tickets = $65.60, above the NZ$60.75 a ticket is worth. Last 2 days: $243.56 for 1 ticket. Page converts at about 8.8% of landing page views. Meta "Lead" events (5, $214.94 each) are not a meaningful measure here; the funnel is paid tickets. Free RSVPs are not visible in Meta or Gmail (only a test RSVP).
+
+Recommendation: the marginal ticket now costs more than it earns. Cut the cap or pause on the last day, Joe's call. Not changed.
+
+### Other findings
+
+- Handyman and Sparky open-regions campaigns stopped spending after 13 Dec (PAUSED). Handyman was $3.74 to $5.72 per lead at 33 to 57 link clicks a day. Price-first is getting 2 to 3 link clicks a day ($4.13 per link click vs about $0.45). Early, and the price filter is meant to screen, but the hard audience filter may be starving it. Checkpoint at about 2,500 impressions or $60 spend; if there are still no sign-ups by 17 or 18 Dec, loosen the filter.
+- Do not enable all-trades until price-first has numbers.
+- HostFix Tradies campaign shows ACTIVE but has spent only $0.39 since 11 Dec; confirm the ad set is off.
+- Roofer AU: do not re-enable until the instant form has had a test lead.
