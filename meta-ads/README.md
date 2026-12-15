@@ -470,3 +470,11 @@ Google Ads is still not connected to Windsor on this login. The Stripe connectio
 **Old Handyman and Sparky open-regions campaigns:** PAUSED, last spend 13 Dec, but Windsor's history shows no pause after they were enabled on 8 Dec, so they were paused in Ads Manager or by Meta. Handyman was $3.74 to $5.72 per lead.
 
 **Workshop to date (unchanged):** $1,074.69 on 9 to 15 Dec before the re-launch, 19 Meta purchases ($56.56 each), about NZ$57 net per ticket after Stripe fees.
+
+**All-trades ad enabled on Joe's go-ahead ("make it live", twice).** Enabled through Windsor after the confirmation step (campaign, then ad set, then ad), at the $20/day placeholder budget:
+- Campaign `120252276761350026` "LeadHive All Trades | Tradesman offer | NZ-wide": ACTIVE, `daily_budget` 2000 (cents).
+- Ad set `120252276761570026` "NZ-wide | 25-65 | Lead on landing page": ACTIVE. Advantage+ audience off; flexible_spec layers behaviours, 3 work employers and 4 work positions; NZ home and recent.
+- Ad `120252277152030026` "All trades | Joe video 1080 (14 Dec)": ACTIVE. Video 997419859761008, LEARN_MORE, link `/tradesman-offer` with `utm_campaign=alltrades`, headline "One tradie per region gets the leads".
+- Reversible with `pause_campaign` on `120252276761350026`.
+- The earlier note "do not enable all-trades until price-first has numbers" is overridden by this go-ahead. Price-first handyman still has 0 leads on about $23, and its audience is starving, so check both at the same time: if all-trades follows the same pattern (spend well under $20/day), the audience filter is the cause.
+- The first earlier confirmation tokens expired when the worker restarted, so this was enabled in a later session. The Meta ad itself still needs Meta's review, so delivery may lag by a few hours.
