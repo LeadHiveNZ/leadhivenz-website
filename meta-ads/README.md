@@ -444,3 +444,5 @@ Recommendation: the marginal ticket now costs more than it earns. Cut the cap or
 - Do not enable all-trades until price-first has numbers.
 - HostFix Tradies campaign shows ACTIVE but has spent only $0.39 since 11 Dec; confirm the ad set is off.
 - Roofer AU: do not re-enable until the instant form has had a test lead.
+
+**15 Dec 2026, workshop campaign paused on Joe's instruction** (`pause_campaign` on `120252189078490026`, Windsor confirmed "paused successfully"). Reversible with `enable_campaign`. Spend at pause about $85 for the day. Stripe net per A$50 ticket on the one charge checked: NZ$57.02 (NZ$60.65 gross, NZ$3.63 fees incl. currency conversion), so 20 tickets is about NZ$1,140 net against $1,074.69 ad spend, roughly +NZ$65 before any other workshop costs (+NZ$9 if only the 19 Meta-attributed tickets are counted).
