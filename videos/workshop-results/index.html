@@ -9,12 +9,64 @@
 * { margin:0; padding:0; box-sizing:border-box; }
 html, body { width:1080px; height:1920px; overflow:hidden; background:transparent; }
 #root { position:relative; width:100%; height:100%; overflow:hidden; background:transparent; font-family:'Montserrat', sans-serif; }
+.pill { position:absolute; top:110px; left:0; right:0; margin:auto; width:max-content; font-weight:900; font-size:52px; color:#000; background:#FFD60A; border:6px solid #000; border-radius:999px; padding:14px 38px; box-shadow:0 10px 0 #000; }
+.pill.red { background:#fff; }
+.card { position:absolute; top:60px; left:0; right:0; margin:auto; width:900px; background:#fff; border:6px solid #000; border-radius:34px; box-shadow:0 12px 0 #000; padding:22px 32px; text-align:center; color:#111; }
+.kick { display:inline-block; font-weight:900; font-size:30px; letter-spacing:3px; color:#fff; background:#E8590C; border-radius:999px; padding:6px 22px; }
+.big { font-weight:900; font-size:88px; line-height:0.98; margin:12px 0 4px; letter-spacing:-1px; }
+.big2 { font-weight:900; font-size:76px; line-height:0.98; margin:10px 0 14px; letter-spacing:-1px; }
+.eb { font-weight:900; font-size:84px; line-height:1; margin:12px 0 16px; color:#E8590C; -webkit-text-stroke:3px #000; paint-order:stroke fill; }
+.lh { font-weight:900; font-size:32px; letter-spacing:3px; color:#E8590C; margin-bottom:12px; }
+.chips { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; }
+.row3 { position:absolute; top:150px; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:18px; }
+.chip { display:inline-block; font-weight:900; font-size:42px; color:#000; background:#FFD60A; border:5px solid #000; border-radius:18px; padding:8px 22px; box-shadow:0 8px 0 #000; }
+.chip.w { background:#fff; } .chip.g { background:#22C55E; color:#fff; -webkit-text-stroke:2px #000; paint-order:stroke fill; }
+.chip.r { background:#E03131; color:#fff; -webkit-text-stroke:2px #000; paint-order:stroke fill; } .chip.red { background:#fff; }
+.vs { font-weight:900; font-size:48px; color:#fff; -webkit-text-stroke:8px #000; paint-order:stroke fill; }
+.gets { top:40px; width:980px; padding:16px 20px; }
+.tks { display:flex; justify-content:center; flex-wrap:wrap; gap:10px 12px; }
+.tk { display:inline-flex; align-items:center; gap:8px; font-weight:900; font-size:34px; background:#f3f3f3; border:4px solid #000; border-radius:14px; padding:4px 14px; }
+.tk b { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:9px; background:#22C55E; color:#fff; font-size:26px; }
+.ladder { text-align:left; width:860px; }
+.ladder .lh { text-align:center; }
+.st { display:flex; align-items:center; gap:16px; font-weight:800; font-size:42px; padding:10px 0; border-top:3px solid #eee; }
+.no { display:inline-flex; align-items:center; justify-content:center; width:50px; height:50px; border-radius:50%; background:#000; color:#fff; font-weight:900; font-size:30px; flex:none; }
+.pr { margin-left:auto; font-weight:900; font-size:44px; color:#fff; background:#22C55E; border:4px solid #000; border-radius:12px; padding:2px 14px; -webkit-text-stroke:2px #000; paint-order:stroke fill; }
+.board { top:24px; width:900px; padding:16px 30px; text-align:left; }
+.board .lh { text-align:center; margin-bottom:4px; font-size:28px; }
+.br, .tot, .pr2 { display:flex; align-items:center; justify-content:space-between; font-weight:800; font-size:40px; padding:6px 0; border-top:3px solid #eee; }
+.br b, .pr2 b { font-weight:900; font-size:46px; }
+.tot { border-top:5px solid #000; font-weight:900; }
+.tot b { font-size:56px; color:#E8590C; -webkit-text-stroke:2px #000; paint-order:stroke fill; }
+.pl { top:24px; width:900px; padding:16px 30px; text-align:left; }
+.pr2.neg b { color:#E03131; }
+.profit { display:flex; align-items:center; justify-content:space-between; margin-top:8px; padding:8px 20px; background:#22C55E; border:5px solid #000; border-radius:18px; }
+.profit span { font-weight:900; font-size:46px; color:#fff; -webkit-text-stroke:2px #000; paint-order:stroke fill; letter-spacing:2px; }
+.profit b { font-weight:900; font-size:88px; line-height:1; color:#fff; -webkit-text-stroke:4px #000; paint-order:stroke fill; }
+.stamp { position:absolute; right:-20px; bottom:-34px; font-weight:900; font-size:30px; color:#000; background:#FFD60A; border:4px solid #000; border-radius:12px; padding:4px 14px; }
+.end { width:760px; top:90px; }
 .sub { position:absolute; left:30px; right:30px; top:1300px; height:160px; display:flex; align-items:center; justify-content:center; opacity:0; }
 .sub p { font-weight:900; font-size:64px; line-height:1.12; color:#fff; text-align:center; white-space:nowrap; -webkit-text-stroke:11px #000; paint-order:stroke fill; }
 </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="67.133">
+      <div class="pill red" id="live">🔴 LIVE TONIGHT · 5PM · ZOOM</div>
+      <div class="card" id="title"><div class="kick">FOR TRADIES</div><div class="big">CLAUDE AI<br>WORKSHOP</div></div>
+      <div class="row3" id="nwl"><span class="chip y" id="n1">📊 NUMBERS</span><span class="chip g" id="n2">✅ WINS</span><span class="chip r" id="n3">❌ LOSSES</span></div>
+      <div class="row3" id="ovt"><span class="chip w" id="o1">📅 OCTOBER</span><span class="vs" id="o2">VS</span><span class="chip red" id="o3">🔴 TONIGHT</span></div>
+      <div class="card sell" id="sell"><div class="lh">WHAT I'M SELLING</div><div class="chips"><span class="chip w" id="d1">⏱️ 1 HR 15 MIN</span><span class="chip y" id="d2">🎟️ $50 / TICKET</span></div></div>
+      <div class="card gets" id="gets"><div class="lh">🎁 EVERY TICKET GETS</div><div class="tks"><span class="tk" id="e0"><b>✓</b>Replay</span><span class="tk" id="e1"><b>✓</b>Timestamps</span><span class="tk" id="e2"><b>✓</b>Sources</span><span class="tk" id="e3"><b>✓</b>Prompts</span><span class="tk" id="e4"><b>✓</b>Downloads</span></div></div>
+      <div class="card ladder" id="lad"><div class="lh">THE OFFER LADDER</div>
+  <div class="st" id="f1"><span class="no">1</span>🎟️ Workshop<span class="pr">$50</span></div>
+  <div class="st" id="f2"><span class="no">2</span>🤝 1-on-1 setup<span class="pr">$350</span></div>
+  <div class="st" id="f3"><span class="no">3</span>💻 Custom software<span class="pr">QUOTE</span></div></div>
+      <div class="card res" id="rt"><div class="kick">THE NUMBERS</div><div class="big2">WORKSHOP 1<br>RESULTS</div><div class="chips"><span class="chip w" id="aud">💱 ALL IN AUD</span><span class="chip y" id="fx">NZD × 0.80</span></div></div>
+      <div class="card board" id="bd"><div class="lh">WORKSHOP 1 · AUD</div><div class="br" id="r1"><span>🎟️ 50 tickets</span><b id="r1v">$0</b></div><div class="br" id="r2"><span>🤝 7 one-on-ones</span><b id="r2v">$0</b></div><div class="br" id="r3"><span>💻 1 custom build</span><b id="r3v">$0</b></div><div class="tot" id="tot"><span>TOTAL</span><b id="totv">$0</b></div></div>
+      <div class="card pl" id="pl"><div class="pr2"><span>Revenue</span><b>$6,213</b></div>
+  <div class="pr2 neg" id="cost"><span>− Ads, software, Stripe</span><b>$1,608</b></div>
+  <div class="profit" id="prof"><span>PROFIT</span><b id="profv">$0</b></div><div class="stamp" id="one">FROM ONE WORKSHOP</div></div>
+      <div class="card end" id="end"><div class="kick">PART 2</div><div class="eb">TONIGHT'S<br>NUMBERS</div><div class="chip y" id="fol">👉 FOLLOW</div></div>
       <div class="sub" id="s0"><p>Tonight, live on Zoom</p></div>
       <div class="sub" id="s1"><p>at 5pm,</p></div>
       <div class="sub" id="s2"><p>I&#x27;m running a</p></div>
@@ -105,6 +157,99 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:transparen
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });
+      tl.set("#live", { opacity: 0 }, 0);
+      tl.set("#title", { opacity: 0 }, 0);
+      tl.fromTo("#live", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3)", immediateRender: false }, 0.050);
+      tl.to("#live", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 2.100);
+      tl.fromTo("#title", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 2.270);
+      tl.to("#title", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 4.600);
+      tl.set("#n1", { opacity: 0 }, 0);
+      tl.set("#n2", { opacity: 0 }, 0);
+      tl.set("#n3", { opacity: 0 }, 0);
+      tl.fromTo("#n1", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 6.380);
+      tl.fromTo("#n2", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 6.960);
+      tl.fromTo("#n3", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 7.440);
+      tl.to("#n1", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 8.680);
+      tl.to("#n2", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 8.680);
+      tl.to("#n3", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 8.680);
+      tl.set("#o1", { opacity: 0 }, 0);
+      tl.set("#o2", { opacity: 0 }, 0);
+      tl.set("#o3", { opacity: 0 }, 0);
+      tl.fromTo("#o1", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 10.940);
+      tl.fromTo("#o2", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 11.550);
+      tl.fromTo("#o3", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 12.400);
+      tl.to("#o1", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 13.130);
+      tl.to("#o2", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 13.130);
+      tl.to("#o3", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 13.130);
+      tl.set("#sell", { opacity: 0 }, 0);
+      tl.set("#d1", { opacity: 0 }, 0);
+      tl.set("#d2", { opacity: 0 }, 0);
+      tl.fromTo("#sell", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 14.580);
+      tl.fromTo("#d1", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 16.060);
+      tl.fromTo("#d2", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 18.060);
+      tl.to("#sell", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 18.970);
+      tl.set("#gets", { opacity: 0 }, 0);
+      tl.set("#e0", { opacity: 0 }, 0);
+      tl.set("#e1", { opacity: 0 }, 0);
+      tl.set("#e2", { opacity: 0 }, 0);
+      tl.set("#e3", { opacity: 0 }, 0);
+      tl.set("#e4", { opacity: 0 }, 0);
+      tl.fromTo("#gets", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 19.220);
+      tl.fromTo("#e0", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 21.700);
+      tl.fromTo("#e1", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 22.740);
+      tl.fromTo("#e2", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 24.020);
+      tl.fromTo("#e3", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 25.380);
+      tl.fromTo("#e4", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 26.500);
+      tl.to("#gets", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 28.430);
+      tl.set("#lad", { opacity: 0 }, 0);
+      tl.set("#f1", { opacity: 0 }, 0);
+      tl.set("#f2", { opacity: 0 }, 0);
+      tl.set("#f3", { opacity: 0 }, 0);
+      tl.fromTo("#lad", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 28.680);
+      tl.fromTo("#f1", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out", immediateRender: false }, 28.880);
+      tl.fromTo("#f2", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out", immediateRender: false }, 30.900);
+      tl.fromTo("#f3", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out", immediateRender: false }, 35.940);
+      tl.fromTo("#f2 .pr", { scale: 1.6 }, { scale: 1, duration: 0.3, ease: "back.out(3)", immediateRender: false }, 32.070);
+      tl.to("#lad", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 37.670);
+      tl.set("#rt", { opacity: 0 }, 0);
+      tl.set("#aud", { opacity: 0 }, 0);
+      tl.set("#fx", { opacity: 0 }, 0);
+      tl.fromTo("#rt", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 37.920);
+      tl.fromTo("#aud", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 41.210);
+      tl.fromTo("#fx", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 44.490);
+      tl.to("#rt", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 45.430);
+      tl.set("#bd", { opacity: 0 }, 0);
+      tl.set("#tot", { opacity: 0 }, 0);
+      tl.set("#r1", { opacity: 0 }, 0);
+      tl.set("#r2", { opacity: 0 }, 0);
+      tl.set("#r3", { opacity: 0 }, 0);
+      tl.fromTo("#bd", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 45.650);
+      tl.fromTo("#r1", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out", immediateRender: false }, 45.710);
+      (() => { const o = { v: 0 }, el = document.querySelector("#r1v"); tl.fromTo(o, { v: 0 }, { v: 2098, duration: 0.6, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = "$" + Math.round(o.v).toLocaleString("en-US"); } }, 46.920); })();
+      tl.fromTo("#r2", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out", immediateRender: false }, 48.910);
+      (() => { const o = { v: 0 }, el = document.querySelector("#r2v"); tl.fromTo(o, { v: 0 }, { v: 2115, duration: 0.6, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = "$" + Math.round(o.v).toLocaleString("en-US"); } }, 49.800); })();
+      tl.fromTo("#r3", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out", immediateRender: false }, 51.390);
+      (() => { const o = { v: 0 }, el = document.querySelector("#r3v"); tl.fromTo(o, { v: 0 }, { v: 2000, duration: 0.6, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = "$" + Math.round(o.v).toLocaleString("en-US"); } }, 52.760); })();
+      tl.fromTo("#tot", { opacity: 0, y: 14, scale: 0.9 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 54.020);
+      (() => { const o = { v: 0 }, el = document.querySelector("#totv"); tl.fromTo(o, { v: 0 }, { v: 6213, duration: 0.7, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = "$" + Math.round(o.v).toLocaleString("en-US"); } }, 54.170); })();
+      tl.to("#bd", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 56.250);
+      tl.set("#pl", { opacity: 0 }, 0);
+      tl.set("#cost", { opacity: 0 }, 0);
+      tl.set("#prof", { opacity: 0 }, 0);
+      tl.set("#one", { opacity: 0 }, 0);
+      tl.fromTo("#pl", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 56.400);
+      tl.fromTo("#cost", { opacity: 0, y: 14, scale: 0.9 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 58.780);
+      tl.fromTo("#prof", { opacity: 0, y: 20, scale: 0.7 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.35, ease: "back.out(2)", immediateRender: false }, 61.110);
+      (() => { const o = { v: 0 }, el = document.querySelector("#profv"); tl.fromTo(o, { v: 0 }, { v: 4605, duration: 0.9, ease: "power2.out", immediateRender: false, onUpdate: () => { el.textContent = "$" + Math.round(o.v).toLocaleString("en-US"); } }, 61.210); })();
+      tl.to("#prof", { scale: 1.06, duration: 0.18, yoyo: true, repeat: 3, ease: "sine.inOut" }, 62.210);
+      tl.fromTo("#one", { opacity: 0, y: 0, scale: 2.2, rotation: -12 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.3, ease: "back.out(2.5)", immediateRender: false }, 63.520);
+      tl.set("#one", { rotation: -4 }, 0);
+      tl.to("#pl", { opacity: 0, y: -24, scale: 0.94, duration: 0.2, ease: "power2.in" }, 64.430);
+      tl.set("#end", { opacity: 0 }, 0);
+      tl.set("#fol", { opacity: 0 }, 0);
+      tl.fromTo("#end", { opacity: 0, y: -30, scale: 0.8 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", immediateRender: false }, 64.680);
+      tl.fromTo("#fol", { opacity: 0, y: 16, scale: 0.5 }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(3)", immediateRender: false }, 65.950);
+      tl.to("#fol", { scale: 1.1, duration: 0.18, yoyo: true, repeat: 3, ease: "sine.inOut" }, 66.350);
       tl.set("#s0", { opacity: 0 }, 0); tl.set("#s0", { opacity: 1 }, 0.010); tl.set("#s0", { opacity: 0 }, 1.160);
       tl.set("#s1", { opacity: 0 }, 0); tl.set("#s1", { opacity: 1 }, 1.160); tl.set("#s1", { opacity: 0 }, 1.880);
       tl.set("#s2", { opacity: 0 }, 0); tl.set("#s2", { opacity: 1 }, 1.880); tl.set("#s2", { opacity: 0 }, 2.280);

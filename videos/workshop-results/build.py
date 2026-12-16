@@ -34,6 +34,7 @@ for ci, c in enumerate(chunks):
     s0 = c[0]["t"] - 0.04; nx = chunks[ci + 1][0]["t"] - 0.04 if ci + 1 < len(chunks) else TOTAL
     SUB.append((max(0, s0), min(nx, c[-1]["t"] + 0.8) if ci + 1 < len(chunks) else TOTAL, c))
 over, js = [], []
+exec(open("anim.py").read())
 for gi, (s, e, c) in enumerate(SUB):
     over.append(f'<div class="sub" id="s{gi}"><p>{esc(" ".join(w["text"] for w in c))}</p></div>')
     js.append(f'tl.set("#s{gi}", {{ opacity: 0 }}, 0); tl.set("#s{gi}", {{ opacity: 1 }}, {T(s)}); tl.set("#s{gi}", {{ opacity: 0 }}, {T(e)});')
@@ -42,6 +43,42 @@ css = f"""
 * {{ margin:0; padding:0; box-sizing:border-box; }}
 html, body {{ width:{W}px; height:{H}px; overflow:hidden; background:transparent; }}
 #root {{ position:relative; width:100%; height:100%; overflow:hidden; background:transparent; font-family:'Montserrat', sans-serif; }}
+.pill {{ position:absolute; top:110px; left:0; right:0; margin:auto; width:max-content; font-weight:900; font-size:52px; color:#000; background:#FFD60A; border:6px solid #000; border-radius:999px; padding:14px 38px; box-shadow:0 10px 0 #000; }}
+.pill.red {{ background:#fff; }}
+.card {{ position:absolute; top:60px; left:0; right:0; margin:auto; width:900px; background:#fff; border:6px solid #000; border-radius:34px; box-shadow:0 12px 0 #000; padding:22px 32px; text-align:center; color:#111; }}
+.kick {{ display:inline-block; font-weight:900; font-size:30px; letter-spacing:3px; color:#fff; background:#E8590C; border-radius:999px; padding:6px 22px; }}
+.big {{ font-weight:900; font-size:88px; line-height:0.98; margin:12px 0 4px; letter-spacing:-1px; }}
+.big2 {{ font-weight:900; font-size:76px; line-height:0.98; margin:10px 0 14px; letter-spacing:-1px; }}
+.eb {{ font-weight:900; font-size:84px; line-height:1; margin:12px 0 16px; color:#E8590C; -webkit-text-stroke:3px #000; paint-order:stroke fill; }}
+.lh {{ font-weight:900; font-size:32px; letter-spacing:3px; color:#E8590C; margin-bottom:12px; }}
+.chips {{ display:flex; justify-content:center; gap:16px; flex-wrap:wrap; }}
+.row3 {{ position:absolute; top:150px; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:18px; }}
+.chip {{ display:inline-block; font-weight:900; font-size:42px; color:#000; background:#FFD60A; border:5px solid #000; border-radius:18px; padding:8px 22px; box-shadow:0 8px 0 #000; }}
+.chip.w {{ background:#fff; }} .chip.g {{ background:#22C55E; color:#fff; -webkit-text-stroke:2px #000; paint-order:stroke fill; }}
+.chip.r {{ background:#E03131; color:#fff; -webkit-text-stroke:2px #000; paint-order:stroke fill; }} .chip.red {{ background:#fff; }}
+.vs {{ font-weight:900; font-size:48px; color:#fff; -webkit-text-stroke:8px #000; paint-order:stroke fill; }}
+.gets {{ top:40px; width:980px; padding:16px 20px; }}
+.tks {{ display:flex; justify-content:center; flex-wrap:wrap; gap:10px 12px; }}
+.tk {{ display:inline-flex; align-items:center; gap:8px; font-weight:900; font-size:34px; background:#f3f3f3; border:4px solid #000; border-radius:14px; padding:4px 14px; }}
+.tk b {{ display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:9px; background:#22C55E; color:#fff; font-size:26px; }}
+.ladder {{ text-align:left; width:860px; }}
+.ladder .lh {{ text-align:center; }}
+.st {{ display:flex; align-items:center; gap:16px; font-weight:800; font-size:42px; padding:10px 0; border-top:3px solid #eee; }}
+.no {{ display:inline-flex; align-items:center; justify-content:center; width:50px; height:50px; border-radius:50%; background:#000; color:#fff; font-weight:900; font-size:30px; flex:none; }}
+.pr {{ margin-left:auto; font-weight:900; font-size:44px; color:#fff; background:#22C55E; border:4px solid #000; border-radius:12px; padding:2px 14px; -webkit-text-stroke:2px #000; paint-order:stroke fill; }}
+.board {{ top:24px; width:900px; padding:16px 30px; text-align:left; }}
+.board .lh {{ text-align:center; margin-bottom:4px; font-size:28px; }}
+.br, .tot, .pr2 {{ display:flex; align-items:center; justify-content:space-between; font-weight:800; font-size:40px; padding:6px 0; border-top:3px solid #eee; }}
+.br b, .pr2 b {{ font-weight:900; font-size:46px; }}
+.tot {{ border-top:5px solid #000; font-weight:900; }}
+.tot b {{ font-size:56px; color:#E8590C; -webkit-text-stroke:2px #000; paint-order:stroke fill; }}
+.pl {{ top:24px; width:900px; padding:16px 30px; text-align:left; }}
+.pr2.neg b {{ color:#E03131; }}
+.profit {{ display:flex; align-items:center; justify-content:space-between; margin-top:8px; padding:8px 20px; background:#22C55E; border:5px solid #000; border-radius:18px; }}
+.profit span {{ font-weight:900; font-size:46px; color:#fff; -webkit-text-stroke:2px #000; paint-order:stroke fill; letter-spacing:2px; }}
+.profit b {{ font-weight:900; font-size:88px; line-height:1; color:#fff; -webkit-text-stroke:4px #000; paint-order:stroke fill; }}
+.stamp {{ position:absolute; right:-20px; bottom:-34px; font-weight:900; font-size:30px; color:#000; background:#FFD60A; border:4px solid #000; border-radius:12px; padding:4px 14px; }}
+.end {{ width:760px; top:90px; }}
 .sub {{ position:absolute; left:30px; right:30px; top:1300px; height:160px; display:flex; align-items:center; justify-content:center; opacity:0; }}
 .sub p {{ font-weight:900; font-size:64px; line-height:1.12; color:#fff; text-align:center; white-space:nowrap; -webkit-text-stroke:11px #000; paint-order:stroke fill; }}
 """
