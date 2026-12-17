@@ -9,7 +9,9 @@ Code only. Never commit the Nimbata CSV, annotation files or PDFs (customer data
 - Missed calls are leads. A call that went unanswered, or reached voicemail with no message left, is listed as
   "Missed call" with a nominal $110–$250 ex GST.
 - One lead per person. Anyone who rang more than once is tagged "Called twice / 3 times" with answered vs missed.
-- Not counted as leads: wrong numbers, enquiries for another trade, and calls with no detail captured.
+- Calls that connected but captured nothing about the job ("Connected, no detail captured") also count as leads,
+  with the same nominal value.
+- Not counted as leads: wrong numbers and enquiries for another trade.
 - Values are rough estimates ex GST, built from the rates the client quoted on the calls, not quotes.
 - Nimbata times are UTC. NZ clients: `Pacific/Auckland` (default). AU clients: pass `--tz Australia/Sydney --tz-label "Sydney time"`.
 
@@ -31,8 +33,9 @@ node $T/topdf.js leads.html LeadHive_Client_All_Leads.pdf "Client Name"
 ```
 `render` refuses to run while any caller is unannotated or still marked `REVIEW`.
 
-Status keys: `arranged`, `won`, `message`, `web`, `quoted`, `lost`, `missed`, `notjob`, `nodetail`.
+Status keys: `arranged`, `won`, `message`, `web`, `quoted`, `lost`, `missed`, `nodetail`, `notjob`.
 
-`skeleton` marks callers who were never answered as `missed` and copies Nimbata's own call notes into `note`.
+`skeleton` marks callers who were never answered as `missed`, answered calls with no Nimbata note as `nodetail`, and copies
+Nimbata's own call notes into `note`.
 Judgement calls (what the job is, whether it was a voicemail greeting, the value range) are reviewed by hand
 before rendering. Check at least pages 1 and last in the PDF; aim for no orphan page.

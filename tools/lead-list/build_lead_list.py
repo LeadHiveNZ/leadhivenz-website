@@ -10,7 +10,8 @@ Two steps, so every client goes through the same pipeline:
              Print it to PDF with topdf.js.
 
 Rules baked in (Joe, 18 Dec 2026):
-  * Missed calls count as leads.
+  * Missed calls count as leads, and so do calls that connected but captured nothing about the job
+    ("No detail captured"). Both get a nominal value because the job is unknown.
   * Anyone who rang more than once is one lead, tagged "Called twice / 3 times" with the
     answered vs missed split.
 
@@ -31,9 +32,9 @@ STATUS = {
     "lost": ("Turned away: team not available", "r", True),
     "missed": ("Missed call", "m", True),
     "notjob": ("Not a job for this trade", "x", False),
-    "nodetail": ("No detail captured", "x", False),
+    "nodetail": ("Connected, no detail captured", "x", True),
 }
-MISS_LO, MISS_HI = 110, 250  # nominal value of a missed call: one call-out minimum up to a small job
+MISS_LO, MISS_HI = 110, 250  # nominal value of a missed or no-detail call: one call-out minimum up to a small job
 
 
 def local(n):
@@ -65,9 +66,11 @@ def cmd_skeleton(a):
         calls.sort(key=lambda c: c["dt"])
         answered = sum(c["answered"] for c in calls)
         note = " ".join(n for c in calls for n in c["notes"])
+        status = "missed" if not answered else ("REVIEW" if note else "nodetail")
         e = dict(nums=[num], name=next((c["name"] for c in calls if c["name"]), ""), area="",
-                 status="missed" if not answered else "REVIEW", note=note,
-                 low=MISS_LO if not answered else 0, high=MISS_HI if not answered else 0, web=None,
+                 status=status, note=note,
+                 low=MISS_LO if status in ("missed", "nodetail") else 0,
+                 high=MISS_HI if status in ("missed", "nodetail") else 0, web=None,
                  _info=f"{len(calls)} call(s), {answered} answered, first {calls[0]['dt']:%Y-%m-%d %H:%M} UTC")
         for w in left:
             if digits(w["number"]) == digits(num):
@@ -80,7 +83,7 @@ def cmd_skeleton(a):
                         low=w.get("low", 0), high=w.get("high", 0), web=w, _info="web form only"))
     json.dump(out, open(a.out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     todo = sum(e["status"] == "REVIEW" for e in out)
-    print(f"wrote {a.out}: {len(out)} entries, {todo} to review (status REVIEW), {sum(e['status'] == 'missed' for e in out)} auto-marked missed")
+    print(f"wrote {a.out}: {len(out)} entries, {todo} to review (status REVIEW), {sum(e['status'] == 'missed' for e in out)} auto-marked missed, {sum(e['status'] == 'nodetail' for e in out)} auto-marked no detail")
     print("status keys:", ", ".join(STATUS))
     print("merge callers who are the same person by listing both numbers in nums; add low/high job value (ex GST) where a job is real")
 
@@ -123,6 +126,7 @@ def cmd_render(a):
     gen = [e for e in L if STATUS[e["status"]][2]]
     lost = [e for e in L if e["status"] == "lost"]
     missed_leads = [e for e in L if e["status"] == "missed"]
+    nodetail_leads = [e for e in L if e["status"] == "nodetail"]
     rep = [e for e in L if e["calls"] > 1]
     missed_total = sum(e["missed_calls"] for e in L)
     web_n = sum(1 for e in L if e.get("web"))
@@ -130,7 +134,7 @@ def cmd_render(a):
     tot = lambda es: (sum(e.get("low", 0) for e in es), sum(e.get("high", 0) for e in es))
     g_lo, g_hi = tot(gen)
     l_lo, l_hi = tot(lost)
-    print(f"{len(L)} enquiries ({total_rows} calls, {web_n} web), {len(gen)} leads incl {len(missed_leads)} missed-only, "
+    print(f"{len(L)} enquiries ({total_rows} calls, {web_n} web), {len(gen)} leads incl {len(missed_leads)} missed-only and {len(nodetail_leads)} no-detail, "
           f"value {g_lo}-{g_hi}, turned away {len(lost)} {l_lo}-{l_hi}, called more than once {len(rep)}, missed calls {missed_total}")
 
     def nz(dt):
@@ -194,7 +198,7 @@ td.val {{ white-space:nowrap; font-weight:700; text-align:right; width:78px; }}
 <div class='sub'>{first_d} to {last_d} · all times {html.escape(a.tz_label)} · prepared {prepared}</div></div>{logo_tag}</div>
 <div class='stats'>
 <div class='stat'><b>{len(L)}</b><span>separate enquiries ({total_rows} calls and {web_n} web forms, repeat contacts merged)</span></div>
-<div class='stat'><b>{len(gen)}</b><span>leads, counting {len(missed_leads)} missed calls</span></div>
+<div class='stat'><b>{len(gen)}</b><span>leads, counting {len(missed_leads)} missed calls and {len(nodetail_leads)} calls with no detail captured</span></div>
 <div class='stat'><b>{money(g_lo, g_hi)}</b><span>rough value of those {len(gen)} leads, ex GST</span></div>
 <div class='stat'><b>{len(rep)}</b><span>people called more than once ({missed_total} missed calls across the list)</span></div>
 <div class='stat'><b>{len(lost)}</b><span>turned away because the team was booked or away, about {money(l_lo, l_hi)}</span></div>
@@ -204,7 +208,8 @@ td.val {{ white-space:nowrap; font-weight:700; text-align:right; width:78px; }}
 <div class='foot'>
 <b>How to read the value column.</b> Rough estimates only, not quotes, based on {html.escape(rates)}. Figures are ex GST. They show what a job could be worth if won, not that it was won or lost, except where the table says the job likely went ahead.<br>
 <b>Missed calls count as leads.</b> Where the caller was not answered or reached voicemail and left no message, the lead is listed as a missed call and given a nominal ${MISS_LO}–${MISS_HI} (one call-out minimum up to a small job) because the job itself is unknown. Anyone who rang more than once is one lead, tagged with how many times they called and how many of those calls were missed.<br>
-<b>Not counted:</b> wrong numbers, enquiries for another trade, and calls that connected but where nothing about the job was captured (listed as "No detail captured").<br>
+<b>Also counted:</b> calls that connected but where nothing about the job was captured (listed as "Connected, no detail captured"), with the same nominal value.<br>
+<b>Not counted:</b> wrong numbers and enquiries for another trade.<br>
 <b>Sources.</b> Calls come from the Nimbata call-tracking export ({html.escape(a.campaign)} tracking numbers, {first_d} to {last_d}). {web_n} web enquiries were emailed to the client. Notes are built from automatic call transcripts, so names, street names and phone numbers may be misheard and should be checked before use.
 </div></body></html>"""
     open(a.out, "w", encoding="utf-8").write(doc)
