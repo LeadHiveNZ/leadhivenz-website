@@ -119,6 +119,7 @@ def cmd_render(a):
         if e.get("web"):
             times.append(datetime.strptime(e["web"]["utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc))
         e["when"], e["calls"], e["answered"], e["missed_calls"] = min(times), calls, answered, calls - answered
+        e["missed_times"] = sorted(c["dt"] for n in e["nums"] for c in groups[n] if not c["answered"])
         e["source"] = "Web + call" if e.get("web") and e["nums"] else ("Web form" if e.get("web") else "Call")
         e["number"] = e["web"]["number"] if e.get("web") else (local(e["nums"][0]) if e["nums"] else "")
     L.sort(key=lambda e: e["when"])
@@ -160,6 +161,42 @@ def cmd_render(a):
 <td class='note'>{html.escape(e.get('note', ''))}</td><td><span class='pill {pill}'>{label}</span></td>
 <td class='val'>{money(e.get('low', 0), e.get('high', 0)) if STATUS[e['status']][2] else '–'}</td></tr>""")
 
+    # ---- missed-calls call-back list ----
+    ml = [e for e in L if e["missed_times"] or e["status"] == "missed"]
+    # "never reached": no answered call, or a voicemail greeting that Nimbata logged as answered
+    reached_of = lambda e: e["status"] != "missed" and e["answered"] > 0
+    ml.sort(key=lambda e: (reached_of(e), e["when"]))  # never reached first, then oldest first
+    unreached = [e for e in ml if not reached_of(e)]
+    vm_only = [e for e in ml if not e["missed_times"]]
+    mrows = []
+    for e in ml:
+        if e["missed_times"]:
+            stamps = {}
+            for t in e["missed_times"]:
+                k = f"{nz(t)[0]}, {nz(t)[1]}"
+                stamps[k] = stamps.get(k, 0) + 1
+            when = "<br>".join(k + (f" ×{n}" if n > 1 else "") for k, n in stamps.items())
+        else:
+            when = f"{nz(e['when'])[0]}, {nz(e['when'])[1]}"
+        if not e["missed_times"]:
+            what = "Went to the voicemail greeting and left no message"
+        elif e["answered"] == 0:
+            what = "Rang once, not answered" if e["calls"] == 1 else f"Rang {'twice' if e['calls'] == 2 else str(e['calls']) + ' times'}, none answered"
+        else:
+            what = f"{e['missed_calls']} of {e['calls']} calls missed, {e['answered']} answered"
+        reached = reached_of(e)
+        pill = "<span class='pill g'>Reached</span>" if reached else "<span class='pill r'>Not reached</span>"
+        who = html.escape(e.get("name") or "") or "<span class='muted'>Name not given</span>"
+        mrows.append(f"""<tr><td>{when}</td><td>{who}<br>{html.escape(e['number'])}</td><td>{what}</td>
+<td class='note'>{html.escape(e.get('note', '')) if reached else ''}</td><td>{pill}</td></tr>""")
+    missed_section = ""
+    if mrows:
+        missed_section = f"""<div style='break-before:page'></div>
+<h2>Missed calls: call-back list</h2>
+<div class='sub' style='margin-bottom:8px'>{missed_total} unanswered calls plus {len(vm_only)} that went to voicemail with no message, from {len(ml)} callers. {len(unreached)} were never reached. Ring those first.</div>
+<table class='mt'><thead><tr><th>Missed at</th><th>Contact</th><th>What happened</th><th>Job, where they were reached on another call</th><th>Status</th></tr></thead>
+<tbody>{''.join(mrows)}</tbody></table>"""
+
     logo = base64.b64encode(open(a.logo, "rb").read()).decode() if a.logo else ""
     logo_tag = f"<img src='data:image/jpeg;base64,{logo}' alt='LeadHive'>" if logo else ""
     prepared = datetime.now(tz).strftime("%-d %B %Y")
@@ -172,6 +209,7 @@ body {{ font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; co
 .head {{ display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid #C9A227; padding-bottom:8px; margin-bottom:10px; }}
 .head img {{ height:42px; }}
 h1 {{ font-size:17pt; margin:0 0 2px 0; }}
+h2 {{ font-size:14pt; margin:0 0 3px 0; color:#1B2A4A; }}
 .sub {{ color:#5b6678; font-size:9pt; }}
 .stats {{ display:flex; gap:8px; margin:8px 0 10px 0; }}
 .stat {{ flex:1; background:#F4F1E6; border-left:4px solid #C9A227; padding:7px 9px; border-radius:3px; }}
@@ -191,6 +229,7 @@ td.val {{ white-space:nowrap; font-weight:700; text-align:right; width:78px; }}
 .pill.a {{ background:#fdf0cf; color:#8a6300; }} .pill.r {{ background:#fbe0dd; color:#a02a1c; }}
 .pill.x {{ background:#ececec; color:#555; }} .pill.m {{ background:#fde5d0; color:#8f4300; }}
 .rep {{ display:inline-block; margin-top:2px; padding:1px 6px; border-radius:8px; background:#C9A227; color:#1B2A4A; font-weight:700; font-size:7.6pt; }}
+.mt td.note {{ width:38%; }} .mt td:nth-child(2) {{ white-space:nowrap; }}
 .foot {{ margin-top:10px; color:#5b6678; font-size:7.6pt; line-height:1.45; break-inside:avoid; }}
 .foot b {{ color:#1B2A4A; }}
 </style></head><body>
@@ -211,7 +250,9 @@ td.val {{ white-space:nowrap; font-weight:700; text-align:right; width:78px; }}
 <b>Also counted:</b> calls that connected but where nothing about the job was captured (listed as "Connected, no detail captured"), with the same nominal value.<br>
 <b>Not counted:</b> wrong numbers and enquiries for another trade.<br>
 <b>Sources.</b> Calls come from the Nimbata call-tracking export ({html.escape(a.campaign)} tracking numbers, {first_d} to {last_d}). {web_n} web enquiries were emailed to the client. Notes are built from automatic call transcripts, so names, street names and phone numbers may be misheard and should be checked before use.
-</div></body></html>"""
+</div>
+{missed_section}
+</body></html>"""
     open(a.out, "w", encoding="utf-8").write(doc)
     print("wrote", a.out)
 
