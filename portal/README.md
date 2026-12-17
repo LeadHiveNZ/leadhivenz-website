@@ -31,7 +31,10 @@ Demo mode never touches the real database, so it's safe to show prospects on the
 ### 1. Supabase (free tier is plenty)
 1. supabase.com → New project → name it `leadhive-portal`, region Sydney. Save the DB password.
 2. SQL editor → paste all of `app/supabase/schema.sql` → Run. (Safe to re-run later.)
-3. Optional: paste `app/supabase/seed-demo.sql` → Run, for the demo partner.
+3. Optional: paste `app/supabase/seed-demo.sql` → Run, for the demo partner. It sits in its own
+   "Demo account" section on the Partners page and is kept out of Billing, Slots, the partner
+   counts and "Upload data for every partner", so it never looks like a real partner or takes
+   real calls. Log in as demo@leadhivenz.com to show prospects the portal.
 4. Authentication → Providers → Email → turn **off** "Confirm email" (partners log in straight
    away with the password you set them).
 5. Authentication → URL configuration → Site URL = the portal's address (the `*.netlify.app` one,
