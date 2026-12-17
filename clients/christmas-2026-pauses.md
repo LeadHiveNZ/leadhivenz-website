@@ -9,7 +9,7 @@ Google Ads is not connected to the tools Claude uses (Windsor is Meta only), so 
 | Client | Trade / area | Off | Back | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | Fellow Electrical (Matt Stewart) | Electrician, Wellington | Fri 18 Dec | Mon 11 Jan | Joe told him: paused from 18 Dec, no charge. Resume Sun 10 Jan. |
-| Leading Phase Electrical (Tane Howe) | Electrician, Tauranga | Fri 18 Dec | Mon 11 Jan | Joe told him: paused from 18 Dec, full break free (more than 2 weeks, Joe's exception). Resume Sun 10 Jan. |
+| Leading Phase Electrical (Tane Howe) | Electrician, Tauranga | Fri 18 Dec | Not returning | CANCELLING: Lauren (accounts) emailed 17 Dec, December is their last month. Joe had told Tane he is paused from 18 Dec with the full break free (before the cancel notice). Keep the campaign paused, no resume. Month 3 ($1,725) covers 28 Nov to 27 Dec, no Month 4. Tauranga electrician area is free to re-sell. Reply and final-billing decision with Joe. |
 | Savage Electrical (Ben Savage) | Electrician, Hamilton | Fri 18 Dec | Mon 18 Jan | Replied 17 Dec. Joe has not replied. Break is 4+ weeks, so billing is undecided (free pause is 2 weeks). Pause 18 Dec, resume Sun 17 Jan. |
 | Stechman Plumbing (Lucy) | Plumber, Wellington | Wed 23 Dec | Mon 11 Jan | Lucy said on 7 Dec they shut 23 Dec to 11 Jan, but one team member may work through (to confirm). Not confirmed. Check on 23 Dec. |
 
