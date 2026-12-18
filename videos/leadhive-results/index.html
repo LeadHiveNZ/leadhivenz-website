@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>LeadHive results</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1080px; height:1920px; overflow:hidden; background:transparent; }
+#root { position:relative; width:100%; height:100%; overflow:hidden; background:transparent; font-family:'Montserrat', sans-serif; }
+.pill { position:absolute; top:110px; left:0; right:0; margin:auto; width:max-content; font-weight:900; font-size:52px; color:#000; background:#FFD60A; border:6px solid #000; border-radius:999px; padding:14px 38px; box-shadow:0 10px 0 #000; }
+.pill.red { background:#fff; }
+.card { position:absolute; top:60px; left:0; right:0; margin:auto; width:900px; background:#fff; border:6px solid #000; border-radius:34px; box-shadow:0 12px 0 #000; padding:22px 32px; text-align:center; color:#111; }
+.kick { display:inline-block; font-weight:900; font-size:30px; letter-spacing:3px; color:#fff; background:#E8590C; border-radius:999px; padding:6px 22px; }
+.big { font-weight:900; font-size:88px; line-height:0.98; margin:12px 0 4px; letter-spacing:-1px; }
+.big2 { font-weight:900; font-size:76px; line-height:0.98; margin:10px 0 14px; letter-spacing:-1px; }
+.eb { font-weight:900; font-size:84px; line-height:1; margin:12px 0 16px; color:#E8590C; -webkit-text-stroke:3px #000; paint-order:stroke fill; }
+.lh { font-weight:900; font-size:32px; letter-spacing:3px; color:#E8590C; margin-bottom:12px; }
+.chips { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; }
+.row3 { position:absolute; top:150px; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:18px; }
+.chip { display:inline-block; font-weight:900; font-size:42px; color:#000; background:#FFD60A; border:5px solid #000; border-radius:18px; padding:8px 22px; box-shadow:0 8px 0 #000; }
+.chip.w { background:#fff; } .chip.g { background:#22C55E; color:#fff; -webkit-text-stroke:2px #000; paint-order:stroke fill; }
+.chip.r { background:#E03131; color:#fff; -webkit-text-stroke:2px #000; paint-order:stroke fill; } .chip.red { background:#fff; }
+.vs { font-weight:900; font-size:48px; color:#fff; -webkit-text-stroke:8px #000; paint-order:stroke fill; }
+.gets { top:40px; width:980px; padding:16px 20px; }
+.tks { display:flex; justify-content:center; flex-wrap:wrap; gap:10px 12px; }
+.tk { display:inline-flex; align-items:center; gap:8px; font-weight:900; font-size:34px; background:#f3f3f3; border:4px solid #000; border-radius:14px; padding:4px 14px; }
+.tk b { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:9px; background:#22C55E; color:#fff; font-size:26px; }
+.ladder { text-align:left; width:860px; }
+.ladder .lh { text-align:center; }
+.st { display:flex; align-items:center; gap:16px; font-weight:800; font-size:42px; padding:10px 0; border-top:3px solid #eee; }
+.no { display:inline-flex; align-items:center; justify-content:center; width:50px; height:50px; border-radius:50%; background:#000; color:#fff; font-weight:900; font-size:30px; flex:none; }
+.pr { margin-left:auto; font-weight:900; font-size:44px; color:#fff; background:#22C55E; border:4px solid #000; border-radius:12px; padding:2px 14px; -webkit-text-stroke:2px #000; paint-order:stroke fill; }
+.board { top:24px; width:900px; padding:16px 30px; text-align:left; }
+.board .lh { text-align:center; margin-bottom:4px; font-size:28px; }
+.br, .tot, .pr2 { display:flex; align-items:center; justify-content:space-between; font-weight:800; font-size:40px; padding:6px 0; border-top:3px solid #eee; }
+.br b, .pr2 b { font-weight:900; font-size:46px; }
+.tot { border-top:5px solid #000; font-weight:900; }
+.tot b { font-size:56px; color:#E8590C; -webkit-text-stroke:2px #000; paint-order:stroke fill; }
+.pl { top:24px; width:900px; padding:16px 30px; text-align:left; }
+.pr2.neg b { color:#E03131; }
+.profit { display:flex; align-items:center; justify-content:space-between; margin-top:8px; padding:8px 20px; background:#22C55E; border:5px solid #000; border-radius:18px; }
+.profit span { font-weight:900; font-size:46px; color:#fff; -webkit-text-stroke:2px #000; paint-order:stroke fill; letter-spacing:2px; }
+.profit b { font-weight:900; font-size:88px; line-height:1; color:#fff; -webkit-text-stroke:4px #000; paint-order:stroke fill; }
+.stamp { position:absolute; right:-20px; bottom:-34px; font-weight:900; font-size:30px; color:#000; background:#FFD60A; border:4px solid #000; border-radius:12px; padding:4px 14px; }
+.end { width:760px; top:90px; }
+.sub { position:absolute; left:30px; right:30px; top:1300px; height:160px; display:flex; align-items:center; justify-content:center; opacity:0; }
+.sub p { font-weight:900; font-size:64px; line-height:1.12; color:#fff; text-align:center; white-space:nowrap; -webkit-text-stroke:11px #000; paint-order:stroke fill; }
+</style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="41.967">
+      <div class="sub" id="s0"><p>You&#x27;re probably coming</p></div>
+      <div class="sub" id="s1"><p>across this video</p></div>
+      <div class="sub" id="s2"><p>because you&#x27;re</p></div>
+      <div class="sub" id="s3"><p>a tradesman,</p></div>
+      <div class="sub" id="s4"><p>you need some work</p></div>
+      <div class="sub" id="s5"><p>and you&#x27;re wondering</p></div>
+      <div class="sub" id="s6"><p>whether LeadHive</p></div>
+      <div class="sub" id="s7"><p>is worth it for you.</p></div>
+      <div class="sub" id="s8"><p>So lucky for you,</p></div>
+      <div class="sub" id="s9"><p>2026 has just finished,</p></div>
+      <div class="sub" id="s10"><p>so here&#x27;s some numbers.</p></div>
+      <div class="sub" id="s11"><p>There was 487</p></div>
+      <div class="sub" id="s12"><p>web enquiries this year,</p></div>
+      <div class="sub" id="s13"><p>plus 2,143 phone calls,</p></div>
+      <div class="sub" id="s14"><p>all tracked</p></div>
+      <div class="sub" id="s15"><p>and recorded,</p></div>
+      <div class="sub" id="s16"><p>so we&#x27;ve got</p></div>
+      <div class="sub" id="s17"><p>the transcript</p></div>
+      <div class="sub" id="s18"><p>and all the notes</p></div>
+      <div class="sub" id="s19"><p>available.</p></div>
+      <div class="sub" id="s20"><p>The average tradie gets</p></div>
+      <div class="sub" id="s21"><p>22 qualified leads</p></div>
+      <div class="sub" id="s22"><p>in a month.</p></div>
+      <div class="sub" id="s23"><p>Not DIYs,</p></div>
+      <div class="sub" id="s24"><p>not dud leads,</p></div>
+      <div class="sub" id="s25"><p>qualified leads.</p></div>
+      <div class="sub" id="s26"><p>One tradie</p></div>
+      <div class="sub" id="s27"><p>starting in June</p></div>
+      <div class="sub" id="s28"><p>has even got 224.</p></div>
+      <div class="sub" id="s29"><p>That&#x27;s hundreds</p></div>
+      <div class="sub" id="s30"><p>of thousands of dollars</p></div>
+      <div class="sub" id="s31"><p>worth of work.</p></div>
+      <div class="sub" id="s32"><p>Over the course</p></div>
+      <div class="sub" id="s33"><p>of the year,</p></div>
+      <div class="sub" id="s34"><p>LeadHive&#x27;s partnered</p></div>
+      <div class="sub" id="s35"><p>with 33 tradesmen</p></div>
+      <div class="sub" id="s36"><p>across nine</p></div>
+      <div class="sub" id="s37"><p>different regions.</p></div>
+      <div class="sub" id="s38"><p>So if your region</p></div>
+      <div class="sub" id="s39"><p>is open</p></div>
+      <div class="sub" id="s40"><p>and you want to</p></div>
+      <div class="sub" id="s41"><p>fill your calendar,</p></div>
+      <div class="sub" id="s42"><p>get in touch</p></div>
+      <div class="sub" id="s43"><p>and we&#x27;ll get you set up.</p></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#s0", { opacity: 0 }, 0); tl.set("#s0", { opacity: 1 }, 0.010); tl.set("#s0", { opacity: 0 }, 0.660);
+      tl.set("#s1", { opacity: 0 }, 0); tl.set("#s1", { opacity: 1 }, 0.660); tl.set("#s1", { opacity: 0 }, 1.460);
+      tl.set("#s2", { opacity: 0 }, 0); tl.set("#s2", { opacity: 1 }, 1.460); tl.set("#s2", { opacity: 0 }, 1.920);
+      tl.set("#s3", { opacity: 0 }, 0); tl.set("#s3", { opacity: 1 }, 1.920); tl.set("#s3", { opacity: 0 }, 2.620);
+      tl.set("#s4", { opacity: 0 }, 0); tl.set("#s4", { opacity: 1 }, 2.620); tl.set("#s4", { opacity: 0 }, 3.380);
+      tl.set("#s5", { opacity: 0 }, 0); tl.set("#s5", { opacity: 1 }, 3.380); tl.set("#s5", { opacity: 0 }, 4.000);
+      tl.set("#s6", { opacity: 0 }, 0); tl.set("#s6", { opacity: 1 }, 4.000); tl.set("#s6", { opacity: 0 }, 4.620);
+      tl.set("#s7", { opacity: 0 }, 0); tl.set("#s7", { opacity: 1 }, 4.620); tl.set("#s7", { opacity: 0 }, 5.940);
+      tl.set("#s8", { opacity: 0 }, 0); tl.set("#s8", { opacity: 1 }, 5.940); tl.set("#s8", { opacity: 0 }, 6.720);
+      tl.set("#s9", { opacity: 0 }, 0); tl.set("#s9", { opacity: 1 }, 6.720); tl.set("#s9", { opacity: 0 }, 8.220);
+      tl.set("#s10", { opacity: 0 }, 0); tl.set("#s10", { opacity: 1 }, 8.220); tl.set("#s10", { opacity: 0 }, 9.700);
+      tl.set("#s11", { opacity: 0 }, 0); tl.set("#s11", { opacity: 1 }, 11.000); tl.set("#s11", { opacity: 0 }, 12.460);
+      tl.set("#s12", { opacity: 0 }, 0); tl.set("#s12", { opacity: 1 }, 12.640); tl.set("#s12", { opacity: 0 }, 13.700);
+      tl.set("#s13", { opacity: 0 }, 0); tl.set("#s13", { opacity: 1 }, 13.700); tl.set("#s13", { opacity: 0 }, 16.320);
+      tl.set("#s14", { opacity: 0 }, 0); tl.set("#s14", { opacity: 1 }, 16.320); tl.set("#s14", { opacity: 0 }, 17.140);
+      tl.set("#s15", { opacity: 0 }, 0); tl.set("#s15", { opacity: 1 }, 17.140); tl.set("#s15", { opacity: 0 }, 17.960);
+      tl.set("#s16", { opacity: 0 }, 0); tl.set("#s16", { opacity: 1 }, 17.960); tl.set("#s16", { opacity: 0 }, 18.360);
+      tl.set("#s17", { opacity: 0 }, 0); tl.set("#s17", { opacity: 1 }, 18.360); tl.set("#s17", { opacity: 0 }, 18.860);
+      tl.set("#s18", { opacity: 0 }, 0); tl.set("#s18", { opacity: 1 }, 18.860); tl.set("#s18", { opacity: 0 }, 19.460);
+      tl.set("#s19", { opacity: 0 }, 0); tl.set("#s19", { opacity: 1 }, 19.460); tl.set("#s19", { opacity: 0 }, 20.060);
+      tl.set("#s20", { opacity: 0 }, 0); tl.set("#s20", { opacity: 1 }, 20.060); tl.set("#s20", { opacity: 0 }, 21.020);
+      tl.set("#s21", { opacity: 0 }, 0); tl.set("#s21", { opacity: 1 }, 21.020); tl.set("#s21", { opacity: 0 }, 22.660);
+      tl.set("#s22", { opacity: 0 }, 0); tl.set("#s22", { opacity: 1 }, 22.660); tl.set("#s22", { opacity: 0 }, 23.400);
+      tl.set("#s23", { opacity: 0 }, 0); tl.set("#s23", { opacity: 1 }, 23.400); tl.set("#s23", { opacity: 0 }, 24.360);
+      tl.set("#s24", { opacity: 0 }, 0); tl.set("#s24", { opacity: 1 }, 24.520); tl.set("#s24", { opacity: 0 }, 25.560);
+      tl.set("#s25", { opacity: 0 }, 0); tl.set("#s25", { opacity: 1 }, 25.560); tl.set("#s25", { opacity: 0 }, 26.400);
+      tl.set("#s26", { opacity: 0 }, 0); tl.set("#s26", { opacity: 1 }, 26.400); tl.set("#s26", { opacity: 0 }, 26.840);
+      tl.set("#s27", { opacity: 0 }, 0); tl.set("#s27", { opacity: 1 }, 26.840); tl.set("#s27", { opacity: 0 }, 27.790);
+      tl.set("#s28", { opacity: 0 }, 0); tl.set("#s28", { opacity: 1 }, 27.790); tl.set("#s28", { opacity: 0 }, 29.310);
+      tl.set("#s29", { opacity: 0 }, 0); tl.set("#s29", { opacity: 1 }, 30.150); tl.set("#s29", { opacity: 0 }, 30.610);
+      tl.set("#s30", { opacity: 0 }, 0); tl.set("#s30", { opacity: 1 }, 30.610); tl.set("#s30", { opacity: 0 }, 31.490);
+      tl.set("#s31", { opacity: 0 }, 0); tl.set("#s31", { opacity: 1 }, 31.490); tl.set("#s31", { opacity: 0 }, 32.230);
+      tl.set("#s32", { opacity: 0 }, 0); tl.set("#s32", { opacity: 1 }, 32.230); tl.set("#s32", { opacity: 0 }, 32.690);
+      tl.set("#s33", { opacity: 0 }, 0); tl.set("#s33", { opacity: 1 }, 32.690); tl.set("#s33", { opacity: 0 }, 33.070);
+      tl.set("#s34", { opacity: 0 }, 0); tl.set("#s34", { opacity: 1 }, 33.070); tl.set("#s34", { opacity: 0 }, 33.710);
+      tl.set("#s35", { opacity: 0 }, 0); tl.set("#s35", { opacity: 1 }, 33.710); tl.set("#s35", { opacity: 0 }, 34.990);
+      tl.set("#s36", { opacity: 0 }, 0); tl.set("#s36", { opacity: 1 }, 34.990); tl.set("#s36", { opacity: 0 }, 35.670);
+      tl.set("#s37", { opacity: 0 }, 0); tl.set("#s37", { opacity: 1 }, 35.670); tl.set("#s37", { opacity: 0 }, 36.810);
+      tl.set("#s38", { opacity: 0 }, 0); tl.set("#s38", { opacity: 1 }, 37.490); tl.set("#s38", { opacity: 0 }, 38.150);
+      tl.set("#s39", { opacity: 0 }, 0); tl.set("#s39", { opacity: 1 }, 38.150); tl.set("#s39", { opacity: 0 }, 38.570);
+      tl.set("#s40", { opacity: 0 }, 0); tl.set("#s40", { opacity: 1 }, 38.570); tl.set("#s40", { opacity: 0 }, 39.110);
+      tl.set("#s41", { opacity: 0 }, 0); tl.set("#s41", { opacity: 1 }, 39.110); tl.set("#s41", { opacity: 0 }, 39.710);
+      tl.set("#s42", { opacity: 0 }, 0); tl.set("#s42", { opacity: 1 }, 39.710); tl.set("#s42", { opacity: 0 }, 40.690);
+      tl.set("#s43", { opacity: 0 }, 0); tl.set("#s43", { opacity: 1 }, 40.690); tl.set("#s43", { opacity: 0 }, 41.967);
+      tl.set({}, {}, 41.967);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
