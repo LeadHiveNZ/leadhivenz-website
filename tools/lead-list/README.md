@@ -11,7 +11,7 @@ Code only. Never commit the Nimbata CSV, annotation files or PDFs (customer data
 - One lead per person. Anyone who rang more than once is tagged "Called twice / 3 times" with answered vs missed.
 - Calls that connected but captured nothing about the job ("Connected, no detail captured") also count as leads,
   with the same nominal value.
-- Not counted as leads: wrong numbers and enquiries for another trade.
+- Not counted as leads: wrong numbers, spam or overseas auto-dialer calls (0-second unanswered calls from +61 mobiles) and enquiries for another trade. Marked `notjob`, which also keeps them out of the call-back list and the totals.
 - Values are rough estimates ex GST, built from the rates the client quoted on the calls, not quotes.
 - Nimbata times are UTC. NZ clients: `Pacific/Auckland` (default). AU clients: pass `--tz Australia/Sydney --tz-label "Sydney time"`.
 

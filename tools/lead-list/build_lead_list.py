@@ -120,7 +120,9 @@ def cmd_render(a):
             times.append(datetime.strptime(e["web"]["utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc))
         e["when"], e["calls"], e["answered"], e["missed_calls"] = min(times), calls, answered, calls - answered
         e["missed_times"] = sorted(c["dt"] for n in e["nums"] for c in groups[n] if not c["answered"])
-        e["source"] = "Web + call" if e.get("web") and e["nums"] else ("Web form" if e.get("web") else "Call")
+        typed = bool(e.get("web")) and e["web"].get("source") == "typed by Joe"   # a number Joe listed in an email, not a form
+        e["source"] = ("Call (listed in email)" if e["nums"] else "Listed in email") if typed else (
+            "Web + call" if e.get("web") and e["nums"] else ("Web form" if e.get("web") else "Call"))
         e["number"] = e["web"]["number"] if e.get("web") else (local(e["nums"][0]) if e["nums"] else "")
     L.sort(key=lambda e: e["when"])
 
@@ -128,9 +130,9 @@ def cmd_render(a):
     lost = [e for e in L if e["status"] == "lost"]
     missed_leads = [e for e in L if e["status"] == "missed"]
     nodetail_leads = [e for e in L if e["status"] == "nodetail"]
-    rep = [e for e in L if e["calls"] > 1]
-    missed_total = sum(e["missed_calls"] for e in L)
-    web_n = sum(1 for e in L if e.get("web"))
+    rep = [e for e in gen if e["calls"] > 1]
+    missed_total = sum(e["missed_calls"] for e in gen)  # spam / wrong numbers (notjob) are not counted
+    web_n = sum(1 for e in L if e.get("web") and e["web"].get("source") != "typed by Joe")
     total_rows = sum(len(v) for v in groups.values())
     tot = lambda es: (sum(e.get("low", 0) for e in es), sum(e.get("high", 0) for e in es))
     g_lo, g_hi = tot(gen)
@@ -156,13 +158,14 @@ def cmd_render(a):
         elif e["calls"] == 1 and e["missed_calls"]:
             touches = "<br><span class='muted'>1 call, missed</span>"
         label, pill, _ = STATUS[e["status"]]
+        label = e.get("label") or label  # optional per-entry wording, e.g. "Turned away: small jobs no longer taken"
         rows.append(f"""<tr><td class='n'>{i}</td><td class='dt'>{d}<br><span class='muted'>{t}</span></td>
 <td>{e['source']}{touches}</td><td>{who}<br>{html.escape(e['number'])}{area}</td>
 <td class='note'>{html.escape(e.get('note', ''))}</td><td><span class='pill {pill}'>{label}</span></td>
 <td class='val'>{money(e.get('low', 0), e.get('high', 0)) if STATUS[e['status']][2] else '–'}</td></tr>""")
 
     # ---- missed-calls call-back list ----
-    ml = [e for e in L if e["missed_times"] or e["status"] == "missed"]
+    ml = [e for e in gen if e["missed_times"] or e["status"] == "missed"]
     # "never reached": no answered call, or a voicemail greeting that Nimbata logged as answered
     reached_of = lambda e: e["status"] != "missed" and e["answered"] > 0
     ml.sort(key=lambda e: (reached_of(e), e["when"]))  # never reached first, then oldest first
@@ -248,7 +251,7 @@ td.val {{ white-space:nowrap; font-weight:700; text-align:right; width:78px; }}
 <b>How to read the value column.</b> Rough estimates only, not quotes, based on {html.escape(rates)}. Figures are ex GST. They show what a job could be worth if won, not that it was won or lost, except where the table says the job likely went ahead.<br>
 <b>Missed calls count as leads.</b> Where the caller was not answered or reached voicemail and left no message, the lead is listed as a missed call and given a nominal ${MISS_LO}–${MISS_HI} (one call-out minimum up to a small job) because the job itself is unknown. Anyone who rang more than once is one lead, tagged with how many times they called and how many of those calls were missed.<br>
 <b>Also counted:</b> calls that connected but where nothing about the job was captured (listed as "Connected, no detail captured"), with the same nominal value.<br>
-<b>Not counted:</b> wrong numbers and enquiries for another trade.<br>
+<b>Not counted:</b> wrong numbers, spam or auto-dialer calls, and enquiries for another trade.<br>
 <b>Sources.</b> Calls come from the Nimbata call-tracking export ({html.escape(a.campaign)} tracking numbers, {first_d} to {last_d}). {web_n} web enquiries were emailed to the client. Notes are built from automatic call transcripts, so names, street names and phone numbers may be misheard and should be checked before use.
 </div>
 {missed_section}
