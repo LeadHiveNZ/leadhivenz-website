@@ -16,6 +16,11 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Collects finished calls from LeadHive's own tracking numbers every 5 minutes.
+# It does nothing until LEADHIVE_CALLS_FEED and LEADHIVE_CALLS_KEY are set (see the README).
+[functions."calls-pull"]
+  schedule = "*/5 * * * *"
+
 # Friendly API paths → functions
 [[redirects]]
   from = "/api/*"
