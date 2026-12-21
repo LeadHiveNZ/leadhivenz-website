@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { checkCode, CODE_MINUTES, CODES_PER_WINDOW, issueCode, MAX_ATTEMPTS } from "@/lib/auth/codes";
+import { checkCode, CODE_MINUTES, CODES_PER_WINDOW, issueCode, MAX_ATTEMPTS, peekLink, spendLink, type LinkNext } from "@/lib/auth/codes";
 import { createSession, deleteSession, deleteSessionsFor, findSession, SESSION_DAYS } from "@/lib/auth/sessions";
 import { AccountExistsError, createUser, findUserByIdentifier, parseIdentifier, viewerFor, type Identifier } from "@/lib/auth/users";
 import { addMinutes, DAY, setTestNow } from "@/lib/clock";
@@ -98,6 +98,82 @@ describe("sign-in codes", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]!.code_hash).not.toContain(issued);
     expect(rows[0]!.code_hash).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe("tap-to-sign-in links (DECISIONS.md, 2026-12-04)", () => {
+  const back: LinkNext = { purpose: "sign_in", next: "/app/properties/abc" };
+
+  async function issued(link: LinkNext = back) {
+    const result = await issueCode(t.db, SECRET, email, link);
+    if (!result.ok || !result.linkToken) throw new Error("expected a code and a link");
+    return { code: result.code, token: result.linkToken };
+  }
+
+  it("signs in once and remembers where the person was going", async () => {
+    setTestNow(T0);
+    const { token } = await issued();
+    const expected = { ok: true, identifier: email, link: { purpose: "sign_in", next: "/app/properties/abc" } };
+    expect(await peekLink(t.db, SECRET, token)).toEqual(expected);
+    // Looking does not use it up: an email virus checker opening the link changes nothing.
+    expect(await peekLink(t.db, SECRET, token)).toEqual(expected);
+    expect(await spendLink(t.db, SECRET, token)).toEqual(expected);
+    expect(await spendLink(t.db, SECRET, token)).toEqual({ ok: false, reason: "used" });
+  });
+
+  it("and its code are one sign-in: using either uses up both", async () => {
+    setTestNow(T0);
+    const first = await issued();
+    expect(await spendLink(t.db, SECRET, first.token)).toMatchObject({ ok: true });
+    expect(await checkCode(t.db, SECRET, email, first.code)).toEqual({ ok: false, reason: "expired" });
+
+    const second = await issued();
+    expect(await checkCode(t.db, SECRET, email, second.code)).toEqual({ ok: true });
+    expect(await spendLink(t.db, SECRET, second.token)).toEqual({ ok: false, reason: "used" });
+  });
+
+  it("runs out with the code, after ten minutes", async () => {
+    setTestNow(T0);
+    const { token } = await issued();
+    setTestNow(addMinutes(T0, CODE_MINUTES));
+    expect(await peekLink(t.db, SECRET, token)).toEqual({ ok: false, reason: "expired" });
+    expect(await spendLink(t.db, SECRET, token)).toEqual({ ok: false, reason: "expired" });
+  });
+
+  it("stops working when a newer email is sent, or five wrong codes are typed", async () => {
+    setTestNow(T0);
+    const older = await issued();
+    const newer = await issued();
+    expect(await spendLink(t.db, SECRET, older.token)).toEqual({ ok: false, reason: "used" });
+
+    const wrong = newer.code === "111111" ? "222222" : "111111";
+    for (let i = 0; i < MAX_ATTEMPTS; i += 1) await checkCode(t.db, SECRET, email, wrong);
+    expect(await spendLink(t.db, SECRET, newer.token)).toEqual({ ok: false, reason: "expired" });
+  });
+
+  it("carries a new owner's sign-up details, so the account can be made from any browser", async () => {
+    setTestNow(T0);
+    const signUp = { name: "Jo Owner", email: email.value, phone: "+64211234567", homeLocation: null, ref: null, market: "queenstown" };
+    const { token } = await issued({ purpose: "owner_sign_up", next: null, signUp });
+    expect(await spendLink(t.db, SECRET, token)).toEqual({ ok: true, identifier: email, link: { purpose: "owner_sign_up", next: null, signUp } });
+  });
+
+  it("refuses a made-up, mangled or other-secret link, and stores only a fingerprint", async () => {
+    setTestNow(T0);
+    const { token } = await issued();
+    expect(await spendLink(t.db, SECRET, "a".repeat(24))).toEqual({ ok: false, reason: "unknown" });
+    expect(await spendLink(t.db, SECRET, token.slice(0, 20))).toEqual({ ok: false, reason: "unknown" });
+    expect(await spendLink(t.db, SECRET, `${token}'--`)).toEqual({ ok: false, reason: "unknown" });
+    expect(await spendLink(t.db, "another-secret-that-is-32-characters-long", token)).toEqual({ ok: false, reason: "unknown" });
+    const rows = await t.db.query<{ link_hash: string }>("select link_hash from public.sign_in_codes");
+    expect(rows[0]!.link_hash).not.toContain(token);
+    expect(rows[0]!.link_hash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("is not made for a code sent by text", async () => {
+    setTestNow(T0);
+    const result = await issueCode(t.db, SECRET, { kind: "phone", value: "+64211234567" });
+    expect(result).toMatchObject({ ok: true, linkToken: null });
   });
 });
 

@@ -12,6 +12,7 @@ import { withinRateLimit } from "@/lib/rate-limit";
 import { ipKey } from "@/lib/request";
 import { TEAM_DEVICE_COOKIE, teamDeviceMatches } from "@/lib/team/device";
 import { findTeamLink } from "@/lib/team/service";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * RECEIVES ONE PHOTO. The phone shrinks it first, so it arrives small. The
@@ -106,7 +107,7 @@ export async function POST(request: NextRequest) {
   try {
     await store.put(key, bytes, file.type);
   } catch (error) {
-    console.error("[uploads] storing a photo failed:", error instanceof Error ? error.message : error);
+    await reportFailure({ area: "Photos and documents", what: "Saving a photo failed", effect: "Someone uploaded a photo (a job photo or receipt) and it was not saved.", error });
     return refuse(502, "That photo could not be saved. Please try again.");
   }
   const stamped = STAMPED.includes(wanted);

@@ -79,6 +79,8 @@ export type TickDeps = {
   /** Looks up map pins for properties that have none (DECISIONS.md, 2026-11-19). Left out when no key is set, and in tests. */
   geocoder?: Geocoder | null;
   log?: Pick<Console, "error">;
+  /** Told when a step fails, so a person hears about it (src/lib/ops/failures.ts). Left out in tests. */
+  onStepFailed?: (name: string, error: unknown) => Promise<void>;
 };
 
 async function chaseQuotes(db: Db): Promise<number> {
@@ -325,6 +327,7 @@ export async function runTick(db: Db, deps: TickDeps): Promise<TickReport> {
     } catch (error) {
       report[name] = `failed: ${error instanceof Error ? error.message : String(error)}`;
       log.error(`[tick] ${name} failed:`, error);
+      if (deps.onStepFailed) await deps.onStepFailed(name, error).catch(() => {});
     }
   };
 

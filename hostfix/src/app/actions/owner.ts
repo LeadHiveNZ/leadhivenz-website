@@ -37,6 +37,7 @@ import { geocoder } from "@/lib/maps/geocode";
 import { confirmPin, fillMissingPins, lookUpPin } from "@/lib/properties/pin";
 import { cancelPortfolio, choosePortfolio, getPortfolio, openPortfolio, PortfolioError, startPortfolio } from "@/lib/properties/portfolio";
 import { changeTier, createProperty, getProperty, PropertyError, requestCancel, rotateReportLink, startMembership, updateProperty } from "@/lib/properties/service";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * EVERYTHING AN OWNER CAN DO. Each action starts by working out who is
@@ -173,11 +174,25 @@ export async function saveProperty(_previous: FormState, formData: FormData): Pr
     if (cents === null) errors.spendLimit = "Enter an amount, for example 400.";
     else spendLimitCents = cents;
   } else spendLimitCents = null;
-  if (Object.keys(errors).length > 0) return problem(formData, "Please check the highlighted fields.", errors);
-
   const db = await getDb();
   const before = await getProperty(db, viewer.ownerId, propertyId);
-  const saved = await updateProperty(db, viewer.ownerId, propertyId, { ...fields, guestAutoDispatch: ticked(formData, "guestAutoDispatch"), spendLimitCents });
+  // Who to call if a tradie cannot get in (DECISIONS.md, 2026-12-04). A number with no name, or a name with no number,
+  // is fine: the tradie sees what there is. A number that is not a real one comes back as words.
+  const siteContactName = text(formData, "siteContactName");
+  const typedPhone = text(formData, "siteContactPhone");
+  let siteContactPhone = "";
+  if ([...siteContactName].length > 80) errors.siteContactName = "Keep the name to 80 letters or fewer.";
+  if (typedPhone !== "") {
+    const market = before ? await getMarket(db, before.market) : null;
+    const phone = normalisePhone(typedPhone, market?.country === "AU" ? "AU" : "NZ");
+    if (!phone) errors.siteContactPhone = "Enter a mobile or landline, for example 021 123 4567.";
+    else siteContactPhone = phone.e164;
+  }
+  if (Object.keys(errors).length > 0) return problem(formData, "Please check the highlighted fields.", errors);
+
+  const saved = await updateProperty(db, viewer.ownerId, propertyId, {
+    ...fields, guestAutoDispatch: ticked(formData, "guestAutoDispatch"), spendLimitCents, siteContactName, siteContactPhone,
+  });
   if (!saved || !before) return problem(formData, "We could not find that property.");
   // A new address clears the old pin (updateProperty): look the new one up, for the owner to check.
   const moved = before.addressLine1 !== saved.addressLine1 || before.suburb !== saved.suburb || before.postcode !== saved.postcode;
@@ -232,7 +247,7 @@ export async function beginMembership(_previous: FormState, formData: FormData):
       cancelUrl: `${baseUrl()}/app/properties/${propertyId}`,
     });
   } catch (error) {
-    console.error("[membership] starting a membership failed:", error instanceof Error ? error.message : error);
+    await reportFailure({ area: "Payments", what: "Starting a membership failed", effect: "An owner pressed to start a membership and got an error.", error });
     return { message: "The membership could not be started just now. Nothing has been charged. Please try again." };
   }
   if (result.kind === "error") return { message: result.message };
@@ -250,7 +265,7 @@ export async function endMembership(_previous: FormState, formData: FormData): P
   try {
     await requestCancel(db, market ? paymentsFor(db, market.country) : null, viewer.ownerId, propertyId);
   } catch (error) {
-    console.error("[membership] cancelling failed:", error instanceof Error ? error.message : error);
+    await reportFailure({ area: "Payments", what: "Cancelling a membership failed", effect: "An owner pressed to cancel a membership and got an error.", error });
     return { message: "The membership could not be cancelled just now. Please try again, or contact us." };
   }
   redirect(`/app/properties/${propertyId}?cancelled=1`);
@@ -267,7 +282,7 @@ export async function switchTier(_previous: FormState, formData: FormData): Prom
     await changeTier(db, market ? paymentsFor(db, market.country) : null, viewer.ownerId, propertyId, text(formData, "tierId"));
   } catch (error) {
     if (error instanceof PropertyError) return { message: error.message };
-    console.error("[membership] changing tier failed:", error instanceof Error ? error.message : error);
+    await reportFailure({ area: "Payments", what: "Changing a membership failed", effect: "An owner pressed to change a membership and got an error.", error });
     return { message: "The membership could not be changed just now. Please try again." };
   }
   revalidatePath(`/app/properties/${propertyId}`);

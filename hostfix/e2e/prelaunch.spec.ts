@@ -101,7 +101,7 @@ test("the team loads a manager's list into their account, both towns at once, an
   await expect(preview.getByRole("cell", { name: "Wānaka", exact: true })).toHaveCount(1);
   await expect(preview.getByRole("cell", { name: "Queenstown", exact: true })).toHaveCount(2);
   await admin.getByRole("button", { name: "Save 3 properties" }).click();
-  await admin.waitForURL(/\?loaded=3&there=0$/);
+  await admin.waitForURL(/\?loaded=3&there=0(&|$)/);
   await ready(admin);
   await expect(shown(admin, "3 properties added").first()).toBeVisible();
   await expect(shown(admin, "41 Fernhill Road").first()).toBeVisible();
@@ -112,10 +112,10 @@ test("the team loads a manager's list into their account, both towns at once, an
   if ((await box.count()) === 0) await admin.getByText("Load a list of properties for them").filter({ visible: true }).first().click();
   await box.fill(list);
   await admin.getByRole("button", { name: "Save 3 properties" }).click();
-  await admin.waitForURL(/\?loaded=0&there=3$/);
+  await admin.waitForURL(/\?loaded=0&there=3(&|$)/);
   await ready(admin);
   await expect(shown(admin, "0 properties added").first()).toBeVisible();
-  await expect(shown(admin, /3 were already on their account and left alone/).first()).toBeVisible();
+  await expect(shown(admin, /3 were already on their account/).first()).toBeVisible();
   await admin.close();
 
   // She opens the app: all three are there, waiting for launch, with no card asked for.
@@ -302,7 +302,7 @@ test("with one area live and another not open yet, she keeps her card and sets u
   // Nina signs in again on a new phone, with a code to her mobile this time.
   await open(page, "/sign-in");
   await page.getByLabel("Email or mobile number").fill(NINA.phone);
-  await page.getByRole("button", { name: "Send me a code" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL(/sign-in\/code/);
   await ready(page);
   await page.getByLabel("Six-digit code").fill((await page.locator("[data-demo-code]").innerText()).trim());

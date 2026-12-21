@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import type { FormState } from "@/lib/forms";
 import { formatMoney } from "@/lib/money";
-import { NOT_SURE_TRADE } from "@config/trades";
+import { isFreeQuoteTrade, NOT_SURE_TRADE } from "@config/trades";
 import { ActionForm, Area, Field } from "../forms/ActionForm";
 import { PhotoUploader } from "../forms/PhotoUploader";
 import { SubmitButton } from "../forms/SubmitButton";
@@ -98,10 +98,12 @@ export function ReportForm(props: Props) {
   // Who is on right now for this trade (DECISIONS.md, 2026-11-26, third entry). Nobody: only Standard is offered.
   const trade = selected?.trade ?? (choice === OFF_MENU ? offTrade : null);
   const cover = trade ? props.cover[trade] : undefined;
-  const rushOffered = !cover || cover.onNow;
+  // A free quote visit (painters, DECISIONS.md, 2026-12-07): nothing to pay to book, and only ever standard.
+  const freeQuote = choice === OFF_MENU && isFreeQuoteTrade(offTrade);
+  const rushOffered = !freeQuote && (!cover || cover.onNow);
   const urgency: Urgency = audience === "guest" || rushOffered ? chosenUrgency : "standard";
   const urgent = urgency !== "standard";
-  const base = choice === OFF_MENU ? props.diagnosisCents : (selected?.ownerCents ?? 0);
+  const base = choice === OFF_MENU ? (freeQuote ? 0 : props.diagnosisCents) : (selected?.ownerCents ?? 0);
   const afterHoursExtra = props.afterHoursNow ? props.afterHoursCents : 0;
   const urgentExtra = (props.urgentIncluded ? 0 : props.urgentCents) + afterHoursExtra;
   const emergencyExtra = props.emergencyCents + afterHoursExtra;
@@ -141,14 +143,31 @@ export function ReportForm(props: Props) {
               </span>
             </button>
           ))}
+          {props.offMenuTrades.filter((trade) => isFreeQuoteTrade(trade.key)).map((trade) => (
+            <button
+              key={trade.key}
+              type="button"
+              aria-pressed={open === OFF_MENU && offTrade === trade.key}
+              onClick={() => {
+                setOpen(OFF_MENU);
+                setChoice(OFF_MENU);
+                setOffTrade(trade.key);
+              }}
+              className={tileClass(open === OFF_MENU && offTrade === trade.key)}
+            >
+              <span className="block font-bold text-ink">{trade.label}</span>
+              <span className="block text-sm text-muted">Free quote</span>
+            </button>
+          ))}
           <button
             type="button"
-            aria-pressed={open === OFF_MENU}
+            aria-pressed={open === OFF_MENU && !isFreeQuoteTrade(offTrade)}
             onClick={() => {
               setOpen(OFF_MENU);
               setChoice(OFF_MENU);
+              if (isFreeQuoteTrade(offTrade)) setOffTrade(props.offMenuTrades.some((trade) => trade.key === NOT_SURE_TRADE) ? NOT_SURE_TRADE : (props.offMenuTrades[0]?.key ?? NOT_SURE_TRADE));
             }}
-            className={tileClass(open === OFF_MENU)}
+            className={tileClass(open === OFF_MENU && !isFreeQuoteTrade(offTrade))}
           >
             <span className="block font-bold text-ink">Something else</span>
             <span className="block text-sm text-muted">{showPrices ? `Not on the list. ${formatMoney(props.diagnosisCents, currency)} to come and look` : "Not on the list"}</span>
@@ -169,7 +188,11 @@ export function ReportForm(props: Props) {
           </div>
         )}
         {open === OFF_MENU && showPrices && (
-          <p className="mt-3 text-sm text-muted">A tradie comes to look, then prices the work before doing it. You only pay the call-out unless you say yes to their price.</p>
+          <p className="mt-3 text-sm text-muted">
+            {freeQuote
+              ? "A painter comes to look and prices the work, free. Our target is within 24 hours. Nothing is charged unless you say yes to their price."
+              : "A tradie comes to look, then prices the work before doing it. You only pay the call-out unless you say yes to their price."}
+          </p>
         )}
       </fieldset>
 
@@ -258,7 +281,9 @@ export function ReportForm(props: Props) {
                 </Choice>
               </>
             ) : (
-              <p className="rounded-xl bg-tint px-4 py-3 text-ink">{cover?.words ?? "No one is on right now."} Standard can still be booked now.</p>
+              <p className="rounded-xl bg-tint px-4 py-3 text-ink">
+                {freeQuote ? "A visit to quote is always booked as standard." : `${cover?.words ?? "No one is on right now."} Standard can still be booked now.`}
+              </p>
             )}
           </div>
         </fieldset>

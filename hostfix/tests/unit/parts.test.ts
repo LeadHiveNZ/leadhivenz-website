@@ -13,7 +13,7 @@ import { loadJobView } from "@/lib/jobs/view";
 import { completeJob, decideQuote, reportNoAccess, submitQuote } from "@/lib/jobs/work";
 import { getMarket } from "@/lib/markets/store";
 import { testDb } from "./db";
-import { arrive, auditActions, gatewayFor, HOUSE, liveMarket, logJob, makeOwner, makeProperty, makeTradie, MONDAY_10AM, offersFor, openExceptions, photo, textsTo, messagesTo } from "./factory";
+import { arrive, auditActions, gatewayFor, HOUSE, liveMarket, logJob, makeOwner, makeProperty, makeTradie, MONDAY_10AM, offersFor, openExceptions, photo, textsTo, messagesTo, calledAndWaited } from "./factory";
 
 /**
  * PARTS (DECISIONS.md, 2026-11-23). Every amount is worked out by hand, never
@@ -406,6 +406,7 @@ describe("could not get in", () => {
     const job = await onSite(s);
     await addParts(t.db, job.id, s.tradie.tradieId, { parts: [part("Mixer tap cartridge (40 mm)", 4500)] });
     setTestNow(TEN_THIRTY);
+    await calledAndWaited(t.db, job.id, s.tradie.tradieId);
     const result = await reportNoAccess(t.db, job.id, s.tradie.tradieId, { note: "Lockbox code did not work.", uploadIds: [await photo(t.db, `tradie:${s.tradie.tradieId}`)], ...HOUSE });
     expect(result).toMatchObject({ ok: true, job: { ownerTotalCents: 22500, tradieTotalCents: 19000 } });
     expect((await listParts(t.db, job.id)).map((p) => p.status)).toEqual(["void"]);

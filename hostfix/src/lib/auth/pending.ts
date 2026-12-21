@@ -18,6 +18,8 @@ export type Pending = {
   signUp?: { name: string; email: string; phone: string | null; homeLocation: string | null; ref: string | null; market?: string | null };
   /** Demo mode only, when no text or email service is connected: the code, so it can be shown on screen. */
   demoCode?: string;
+  /** Demo mode only, likewise: the tap-to-sign-in link the email would have carried. */
+  demoLink?: string;
   expiresAt: number;
 };
 

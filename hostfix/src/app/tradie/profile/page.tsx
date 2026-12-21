@@ -15,7 +15,7 @@ import { fileStoreReady } from "@/lib/files/store";
 import { listInsuranceCertificates } from "@/lib/tradies/certificate";
 import { getMarket } from "@/lib/markets/store";
 import { displayPhone } from "@/lib/phone";
-import { getTradie, insuranceProblem, listLicences } from "@/lib/tradies/service";
+import { getTradie, insuranceProblem, listLicences, tradieMarkets } from "@/lib/tradies/service";
 import { dateKey } from "@/lib/time";
 import { WEEKDAY_OPTIONS } from "@/lib/weekdays";
 import { payTiming } from "@/lib/markets/display";
@@ -38,6 +38,11 @@ export default async function TradieProfilePage({ searchParams }: { searchParams
   const tradie = await getTradie(db, viewer.tradieId);
   const market = tradie ? await getMarket(db, tradie.market) : null;
   if (!tradie || !market) return <Notice tone="error" title="We could not find your tradie profile" />;
+  // The areas of every town they work in (DECISIONS.md, 2026-12-06), named by town when there is more than one.
+  const towns = (await Promise.all(tradieMarkets(tradie).map((slug) => (slug === market.slug ? market : getMarket(db, slug))))).filter((town) => town !== null);
+  const areaOptions = towns.flatMap((town) =>
+    town.areas.map((area) => ({ key: area.key, label: towns.length > 1 ? `${town.name}: ${area.name}` : area.name, detail: area.suburbs.filter((name) => name !== area.name).join(", ") || undefined })),
+  );
   const licences = await listLicences(db, tradie.id);
   const certificates = await listInsuranceCertificates(db, tradie.id);
   const filesReady = fileStoreReady();
@@ -86,7 +91,7 @@ export default async function TradieProfilePage({ searchParams }: { searchParams
         )}
       </Card>
 
-      {market.areas.length > 0 && (
+      {areaOptions.length > 0 && (
         <Card className="sm:p-6" as="section">
           <SectionTitle>Areas you cover</SectionTitle>
           <ActionForm action={saveTradieAreas} className="space-y-4">
@@ -95,7 +100,7 @@ export default async function TradieProfilePage({ searchParams }: { searchParams
               legend="Where you will go"
               hint="You are only offered jobs at properties in the areas you tick. There is no travel charge, so only tick the areas you are happy to go to at the fixed price. Change them any time."
               defaultValues={tradie.areas}
-              options={market.areas.map((area) => ({ key: area.key, label: area.name, detail: area.suburbs.filter((name) => name !== area.name).join(", ") || undefined }))}
+              options={areaOptions}
             />
             <SubmitButton pendingLabel="Saving...">Save areas</SubmitButton>
           </ActionForm>

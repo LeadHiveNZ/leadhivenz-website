@@ -35,7 +35,7 @@ import { joinableMarkets } from "@/lib/markets/launch";
 import { paymentsFor } from "@/lib/payments";
 import { getOwner } from "@/lib/owners/service";
 import {
-  createTradie, getTradie, markLicenceVerified, markRecordCheckSeen, saveLicence, setSlot, setTradieAreas, setTradieStatus, swapSlots, TradieError, updateTradie, type TradieStatus,
+  createTradie, getTradie, markLicenceVerified, markRecordCheckSeen, saveLicence, setSlot, setTradieAreas, setTradieMarkets, setTradieStatus, swapSlots, TradieError, updateTradie, type TradieStatus,
 } from "@/lib/tradies/service";
 import { isUuid } from "@/lib/uuid";
 import { getFileStore } from "@/lib/files/store";
@@ -459,6 +459,24 @@ export async function staffSaveTradieAreas(_previous: FormState, formData: FormD
   return { done: "Areas saved. Offers now come for those areas only." };
 }
 
+/** Staff choose the other towns a tradie also takes jobs in (DECISIONS.md, 2026-12-06). */
+export async function staffSaveTradieTowns(_previous: FormState, formData: FormData): Promise<FormState> {
+  const staff = await requireStaff();
+  const tradieId = text(formData, "tradieId");
+  let also: string[] = [];
+  try {
+    const saved = await setTradieMarkets(await getDb(), tradieId, list(formData, "alsoMarkets"), staff.actor);
+    if (!saved) return { message: "We could not find that tradie." };
+    also = saved.alsoMarkets;
+  } catch (error) {
+    if (error instanceof TradieError) return problem(formData, error.message, { alsoMarkets: error.message });
+    throw error;
+  }
+  revalidatePath(`/admin/tradies/${tradieId}`);
+  revalidatePath("/admin/tradies");
+  return { done: also.length > 0 ? "Towns saved. They are offered jobs in each town, in the areas ticked below." : "Saved. They take jobs in their home town only." };
+}
+
 /** Staff set the service area of a property whose suburb did not match one (DECISIONS.md, 2026-11-26). */
 export async function staffSetPropertyArea(_previous: FormState, formData: FormData): Promise<FormState> {
   const staff = await requireStaff();
@@ -482,7 +500,8 @@ export async function staffSetPropertyArea(_previous: FormState, formData: FormD
  * Staff load a list of properties into an owner's account (30 Nov 2026): a manager with 60 places sends their list
  * and the team pastes it in, rather than the manager setting up each one. The owner has made their own account first
  * (that is where they agree to the terms). Each line is saved in the town its suburb belongs to; an address the owner
- * already has is left out, so pasting a list twice adds nothing. Written to the audit log under the staff member.
+ * already has is left out, so pasting a list twice adds nothing; its access details, if new, are added under that
+ * property's notes (4 Dec 2026). Written to the audit log under the staff member.
  */
 export async function staffLoadProperties(_previous: FormState, formData: FormData): Promise<FormState> {
   const staff = await requireStaff();
@@ -502,7 +521,7 @@ export async function staffLoadProperties(_previous: FormState, formData: FormDa
   let result;
   try {
     result = await saveRowsByTown(db, owner.id, {
-      chosen, wantedTierId: tier, joinable, skipExisting: true,
+      chosen, wantedTierId: tier, joinable, skipExisting: true, notesActor: staff.actor,
       rows: good.map((row) => ({ name: row.name, addressLine1: row.addressLine1, suburb: row.suburb, postcode: row.postcode, accessNotes: row.accessNotes })),
     }, (inner, town) => paymentsFor(inner, town.country));
   } catch (error) {
@@ -511,12 +530,12 @@ export async function staffLoadProperties(_previous: FormState, formData: FormDa
   }
   await audit(db, {
     actor: staff.actor, action: "properties.loaded_for_owner", entity: "owner", entityId: owner.id,
-    detail: { saved: result.saved, already_there: result.skipped, towns: Object.fromEntries(result.byTown.map((town) => [town.slug, town.count])) },
+    detail: { saved: result.saved, already_there: result.skipped, notes_added: result.notesAdded, notes_too_long: result.notesTooLong, towns: Object.fromEntries(result.byTown.map((town) => [town.slug, town.count])) },
   });
   // Each address is looked up for its map pin. A big paste is finished off by the timer, a few at a time.
   await fillMissingPins(db, geocoder(), 25);
   revalidatePath(`/admin/owners/${owner.id}`);
-  redirect(`/admin/owners/${owner.id}?loaded=${result.saved}&there=${result.skipped}`);
+  redirect(`/admin/owners/${owner.id}?loaded=${result.saved}&there=${result.skipped}&notes=${result.notesAdded}&long=${result.notesTooLong}`);
 }
 
 /** Staff add a tradie's public liability certificate for them, for example one they emailed in. */

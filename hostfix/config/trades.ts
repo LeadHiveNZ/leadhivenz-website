@@ -25,6 +25,11 @@ export type Trade = {
   licenceRequired: boolean;
   /** Only offered to a tradie with an LBP number on file. */
   lbpRequired?: boolean;
+  /**
+   * Work in this trade is priced by a quote, and the visit to quote is free for the owner (DECISIONS.md,
+   * 2026-12-07): no call-out is charged or paid, and urgent and emergency are not offered.
+   */
+  freeQuote?: boolean;
 };
 
 export const trades: Trade[] = [
@@ -39,7 +44,7 @@ export const trades: Trade[] = [
   { key: "window_cleaner", label: "Window cleaner", licenceRequired: false },
   { key: "gardener", label: "Gardener or landscaper", licenceRequired: false },
   { key: "builder", label: "Builder (LBP)", licenceRequired: false, lbpRequired: true },
-  { key: "painter", label: "Painter", licenceRequired: false },
+  { key: "painter", label: "Painter", licenceRequired: false, freeQuote: true },
   { key: "roofer", label: "Roofing and gutters", licenceRequired: false },
   { key: "pest_control", label: "Pest control", licenceRequired: false },
   { key: "carpet_cleaner", label: "Carpet and upholstery cleaning", licenceRequired: false },
@@ -58,6 +63,11 @@ export function findTrade(key: string): Trade | undefined {
 /** True if jobs in this trade only go to a tradie with an LBP number on file. */
 export function needsLbp(key: string): boolean {
   return Boolean(findTrade(key)?.lbpRequired);
+}
+
+/** True if an off-menu job in this trade starts as a free visit to quote (DECISIONS.md, 2026-12-07). */
+export function isFreeQuoteTrade(key: string | null | undefined): boolean {
+  return Boolean(key && findTrade(key)?.freeQuote);
 }
 
 /** The trades a job can be sent to (everything but "Not sure"). */

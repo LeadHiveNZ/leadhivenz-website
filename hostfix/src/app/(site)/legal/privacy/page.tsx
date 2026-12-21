@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: `What ${brand.name} holds about you, why, who sees it, and how to ask for it or have it removed.`,
 };
 
-const UPDATED = "30 November 2026";
+const UPDATED = "9 December 2026";
 
 export default function Page() {
   const n = brand.name;
@@ -21,11 +21,13 @@ export default function Page() {
     <LegalPage
       title="Privacy statement"
       updated={UPDATED}
+      operator="HOSTFIX LIMITED"
       intro={`${n} arranges maintenance for holiday homes. To do that we hold details about property owners, the people who report problems, and the tradies who fix them. This page says what we hold, why, who sees it, and what you can ask us to do. It is written for people, not lawyers.`}
     >
       <Section n={1} title="Who we are">
         <p>
-          {n} is run from New Zealand. We are the agency for the details described here under the Privacy Act 2020. Our contact details are at the
+          {n} is run by HOSTFIX LIMITED, a New Zealand company (company number 9476293, NZBN 9429054128989), registered office 5 Bovett
+          Place, Wānaka. We are the agency for the details described here under the Privacy Act 2020. Our contact details are at the
           bottom of this page.
         </p>
       </Section>
@@ -59,6 +61,15 @@ export default function Page() {
           record with us (jobs offered, accepted, and whether you arrived on time). We also keep a record of our checks: who on our team checked
           each licence on the public register and when, and a note that they saw your criminal record check (never the record itself). Our team
           may write notes about you that you cannot see, for example after a call with an owner.
+        </p>
+        <p>
+          <strong>Tradie verification documents.</strong> Your public liability certificate of currency is kept in our private file storage. Only
+          you and our team can open it; owners and other tradies never can. If you signed up on our website, the certificate and any criminal
+          record check you uploaded were saved in that website&rsquo;s own private file storage, and our team opens them through links that stop
+          working on their own (after 7 days in the email we get when you sign up, and after 10 minutes when the app copies your certificate
+          across). The app copies the certificate only: your criminal record check is never stored in the app, only the note that our team saw
+          it. If you are not approved, or you stop working with us, we delete the uploaded record check and certificates within 3 months, unless
+          we need them for an open complaint or dispute or the law requires us to keep them. You can ask us to delete them sooner.
         </p>
         <p>
           <strong>If you fill in a form on our public pages:</strong> what you typed, which advertisement or website you came from, and the page
@@ -127,11 +138,12 @@ export default function Page() {
       <Section n={5} title="Companies we use to run the service">
         <p>Your details pass through these companies, each only for the job named:</p>
         <ul>
-          <li>Supabase: our database and photo storage, hosted in Sydney, Australia.</li>
+          <li>Supabase: our database and file storage (photos and insurance certificates), hosted in Sydney, Australia.</li>
+          <li>Lovable Cloud (which uses Supabase): runs our public website and its sign-up forms, and holds what you send through them, including documents uploaded with a tradie sign-up.</li>
           <li>Vercel: hosts the website, with servers in Sydney.</li>
           <li>Stripe: takes payments from owners, pays tradies, and checks tradies&rsquo; identity for payouts. Stripe is based in the United States.</li>
           <li>Resend: sends our emails.</li>
-          <li>ClickSend or Twilio: sends our texts.</li>
+          <li>ClickSend or Twilio: will send our texts once texting is switched on. Until then we contact you by email or the app.</li>
           <li>
             Toitū Te Whenua Land Information New Zealand (LINZ): when a property is added or its address changes, we send the street address (not your
             name) to the government&rsquo;s address list to find it on the map. The map on the property page loads its pictures from LINZ Basemaps or

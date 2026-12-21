@@ -4,6 +4,7 @@ import { audit } from "@/lib/audit";
 import { createUser, type User } from "@/lib/auth/users";
 import { now } from "@/lib/clock";
 import { dateKey, localParts } from "@/lib/time";
+import type { ServiceArea } from "@config/markets";
 import { allAreaKeys, cleanAreaKeys } from "@/lib/markets/areas";
 import { getMarket } from "@/lib/markets/store";
 import type { Db } from "@/lib/db/types";
@@ -34,7 +35,10 @@ export type Tradie = {
   name: string;
   phone: string | null;
   email: string | null;
+  /** Their HOME town: where their hours, their payout account's country and their admin page live. */
   market: string;
+  /** The other towns they also take jobs in (DECISIONS.md, 2026-12-06). Same country as the home town. */
+  alsoMarkets: string[];
   businessName: string;
   trades: string[];
   status: TradieStatus;
@@ -66,9 +70,26 @@ export type Tradie = {
   /** A person on the team has seen their Ministry of Justice record check: who and when (DECISIONS.md, 2026-11-24, fourth entry). */
   recordCheckSeenAt: Date | null;
   recordCheckSeenBy: string | null;
-  /** The keys of the service areas they cover (DECISIONS.md, 2026-11-26). Offers only come for properties in these areas. */
+  /**
+   * The keys of the service areas they cover (DECISIONS.md, 2026-11-26), across every town they work in. Offers only
+   * come for properties in these areas.
+   */
   areas: string[];
 };
+
+/**
+ * "This tradie works in this town": it is their home town or one of their other towns (DECISIONS.md, 2026-12-06).
+ * Every rule about who is in a town's network asks this, never `t.market = $1` alone. `alias` is the tradies table's
+ * name in the query and `param` the town's placeholder ("$1").
+ */
+export function worksIn(param: string, alias = "t"): string {
+  return `(${alias}.market = ${param} or ${param} = any(${alias}.also_markets))`;
+}
+
+/** Every town a tradie works in, home first. */
+export function tradieMarkets(tradie: Pick<Tradie, "market" | "alsoMarkets">): string[] {
+  return [tradie.market, ...tradie.alsoMarkets.filter((slug) => slug !== tradie.market)];
+}
 
 export type Licence = {
   id: string;
@@ -88,12 +109,13 @@ type TradieRow = {
   insurer: string | null; insurance_policy_number: string | null; insurance_certificate_id: string | null; lbp_number: string | null;
   payout_provider: Provider | null; payout_account_id: string | null; payouts_enabled: boolean; notes: string;
   agreement_version?: string | null; agreed_at?: Date | null; record_check_seen_at?: Date | null; record_check_seen_by?: string | null; areas?: string[] | null;
+  also_markets?: string[] | null;
 };
 
 const TRADIE_SELECT = `select t.id, t.created_at, t.user_id, u.name, u.phone, u.email, t.market, t.business_name, t.trades, t.status,
                               t.approved_at, t.days_available, t.hours_from, t.hours_to, t.gst_registered, t.gst_number, t.insurance_expires_on,
                               t.insurer, t.insurance_policy_number, t.lbp_number, t.payout_provider, t.payout_account_id, t.payouts_enabled, t.notes,
-                              t.agreement_version, t.agreed_at, t.record_check_seen_at, t.record_check_seen_by, t.areas,
+                              t.agreement_version, t.agreed_at, t.record_check_seen_at, t.record_check_seen_by, t.areas, t.also_markets,
                               (select x.id from public.uploads x
                                 where x.tradie_id = t.id and x.kind = 'insurance_certificate' and x.attached
                                 order by x.created_at desc, x.id desc limit 1) as insurance_certificate_id
@@ -102,7 +124,7 @@ const TRADIE_SELECT = `select t.id, t.created_at, t.user_id, u.name, u.phone, u.
 function rowToTradie(row: TradieRow): Tradie {
   return {
     id: row.id, createdAt: new Date(row.created_at), userId: row.user_id, name: row.name, phone: row.phone, email: row.email,
-    market: row.market, businessName: row.business_name, trades: row.trades, status: row.status,
+    market: row.market, alsoMarkets: row.also_markets ?? [], businessName: row.business_name, trades: row.trades, status: row.status,
     approvedAt: row.approved_at ? new Date(row.approved_at) : null, daysAvailable: row.days_available,
     hoursFrom: Number(row.hours_from), hoursTo: Number(row.hours_to),
     gstRegistered: row.gst_registered, gstNumber: row.gst_number,
@@ -145,8 +167,10 @@ export type TradieApplication = {
   lbpNumber?: string | null;
   licences: { trade: string; licenceNumber: string; expiresOn: string }[];
   leadId?: string | null;
-  /** The service areas they cover. Left out: every area of their market. */
+  /** The service areas they cover, across their home town and any other towns. Left out: every area of each town. */
   areas?: string[] | null;
+  /** Other towns they also take jobs in (same country as `market`). Left out: none. */
+  alsoMarkets?: string[] | null;
 };
 
 /** Creates the person and their tradie record. They are "applied" until a person approves them. */
@@ -174,8 +198,11 @@ export async function createTradie(db: Db, input: TradieApplication): Promise<{ 
       ],
     );
     const tradieId = rows[0]!.id;
-    // The areas they cover (DECISIONS.md, 2026-11-26): the ones ticked, or every area of their market.
-    await saveAreas(tx, tradieId, input.market, input.areas ?? null);
+    // Other towns they also work in (DECISIONS.md, 2026-12-06), before the areas, which span every town.
+    const also = await cleanAlsoMarkets(tx, input.market, input.alsoMarkets ?? []);
+    if (also.length > 0) await tx.query("update public.tradies set also_markets = $2::text[] where id = $1::uuid", [tradieId, also]);
+    // The areas they cover (DECISIONS.md, 2026-11-26): the ones ticked, or every area of their towns.
+    await saveAreas(tx, tradieId, input.areas ?? null);
     // A certificate sent with the sign-up form moves from the lead to the tradie.
     if (input.leadId) {
       const moved = await tx.query<{ id: string }>(
@@ -206,7 +233,7 @@ export async function getTradie(db: Db, tradieId: string): Promise<Tradie | null
 export async function listTradies(db: Db, filter: { market?: string | null; status?: TradieStatus | null } = {}): Promise<Tradie[]> {
   const rows = await db.query<TradieRow>(
     `${TRADIE_SELECT}
-      where ($1::text is null or t.market = $1) and ($2::text is null or t.status = $2)
+      where ($1::text is null or ${worksIn("$1")}) and ($2::text is null or t.status = $2)
       order by (t.status = 'applied') desc, t.business_name`,
     [filter.market ?? null, filter.status ?? null],
   );
@@ -427,14 +454,62 @@ export async function markLicenceVerified(db: Db, licenceId: string, actor: stri
 // THE AREAS A TRADIE COVERS (DECISIONS.md, 2026-11-26)
 // ---------------------------------------------------------------------------
 
-/** Saves the areas, kept to the market's own. Null: every area of the market. Returns what was saved. */
-async function saveAreas(db: Db, tradieId: string, marketSlug: string, keys: string[] | null): Promise<string[]> {
-  const market = await getMarket(db, marketSlug);
-  const areas = market?.areas ?? [];
+/** The areas of every town a tradie works in, home town first. Area keys are unique across towns (tests/unit/areas.test.ts). */
+async function areasOfTowns(db: Db, slugs: readonly string[]): Promise<ServiceArea[]> {
+  const out: ServiceArea[] = [];
+  for (const slug of slugs) out.push(...((await getMarket(db, slug))?.areas ?? []));
+  return out;
+}
+
+/** Saves the areas, kept to the areas of the towns they work in. Null: every area of each town. Returns what was saved. */
+async function saveAreas(db: Db, tradieId: string, keys: string[] | null): Promise<string[]> {
+  const towns = (await db.query<{ market: string; also_markets: string[] }>("select market, also_markets from public.tradies where id = $1::uuid", [tradieId]))[0];
+  const areas = towns ? await areasOfTowns(db, [towns.market, ...towns.also_markets]) : [];
   const chosen = keys === null ? allAreaKeys(areas) : cleanAreaKeys(areas, keys);
   if (keys !== null && areas.length > 0 && chosen.length === 0) throw new TradieError("Choose at least one area you cover.");
   await db.query("update public.tradies set areas = $2::text[] where id = $1::uuid", [tradieId, chosen]);
   return chosen;
+}
+
+/**
+ * The other towns a tradie may be switched on for: real towns, not the home town, and in the home town's country
+ * and time zone (their payout account belongs to one country, and their hours are one set of clock times).
+ */
+async function cleanAlsoMarkets(db: Db, home: string, slugs: readonly string[]): Promise<string[]> {
+  const wanted = [...new Set(slugs.filter((slug) => slug && slug !== home))];
+  if (wanted.length === 0) return [];
+  const homeMarket = await getMarket(db, home);
+  const out: string[] = [];
+  for (const slug of wanted) {
+    const market = await getMarket(db, slug);
+    if (!market || !homeMarket) throw new TradieError("That town is not in the app.");
+    if (market.country !== homeMarket.country || market.timezone !== homeMarket.timezone) {
+      throw new TradieError(`${market.name} is in a different country or time zone from ${homeMarket.name}. A tradie there needs their own account for it.`);
+    }
+    out.push(slug);
+  }
+  return out;
+}
+
+/**
+ * Staff choose the other towns a tradie also takes jobs in (DECISIONS.md, 2026-12-06). A town added brings every
+ * one of its areas (narrowed afterwards on the areas list); a town taken away takes its areas and any first-choice
+ * or backup slot held there with it. The home town never changes here.
+ */
+export async function setTradieMarkets(db: Db, tradieId: string, also: string[], actor: string): Promise<Tradie | null> {
+  const current = await getTradie(db, tradieId);
+  if (!current) return null;
+  return db.tx(async (tx) => {
+    const next = await cleanAlsoMarkets(tx, current.market, also);
+    const added = next.filter((slug) => !current.alsoMarkets.includes(slug));
+    const removed = current.alsoMarkets.filter((slug) => !next.includes(slug));
+    const gone = new Set(allAreaKeys(await areasOfTowns(tx, removed)));
+    const areas = [...new Set([...current.areas.filter((key) => !gone.has(key)), ...allAreaKeys(await areasOfTowns(tx, added))])];
+    await tx.query("update public.tradies set also_markets = $2::text[], areas = $3::text[] where id = $1::uuid", [tradieId, next, areas]);
+    if (removed.length > 0) await tx.query("delete from public.tradie_slots where tradie_id = $1::uuid and market = any($2::text[])", [tradieId, removed]);
+    await audit(tx, { actor, action: "tradie.towns_saved", entity: "tradie", entityId: tradieId, detail: { home: current.market, also: next, before: current.alsoMarkets } });
+    return getTradie(tx, tradieId);
+  });
 }
 
 /**
@@ -446,7 +521,7 @@ export async function setTradieAreas(db: Db, tradieId: string, keys: string[], a
   const current = await getTradie(db, tradieId);
   if (!current) return null;
   return db.tx(async (tx) => {
-    const saved = await saveAreas(tx, tradieId, current.market, keys);
+    const saved = await saveAreas(tx, tradieId, keys);
     await audit(tx, { actor, action: "tradie.areas_saved", entity: "tradie", entityId: tradieId, detail: { areas: saved, before: current.areas } });
     return getTradie(tx, tradieId);
   });
@@ -462,7 +537,7 @@ export async function areaCoverage(db: Db, market: string): Promise<{ area: stri
        from public.tradies t
        cross join lateral unnest(t.areas) as a(area)
        cross join lateral unnest(t.trades) as tr(trade)
-      where t.market = $1 and t.status = 'approved'
+      where ${worksIn("$1")} and t.status = 'approved'
       group by a.area, tr.trade`,
     [market],
   );
@@ -502,7 +577,7 @@ export type OfferCriteria = {
 /**
  * Every tradie who may be offered this job, first choice first. This one
  * query is the whole eligibility rule:
- *  - approved, in this market, does this trade, has a mobile, can be paid
+ *  - approved, works in this market (home town or one of their other towns), does this trade, has a mobile, can be paid
  *  - public liability insurance on file (insurer, policy number, certificate uploaded) that has not expired
  *  - if the job needs a licence: has one for this trade that has not expired
  *  - if the trade is building work: has an LBP number on file (DECISIONS.md, 2026-11-24)
@@ -513,9 +588,9 @@ export type OfferCriteria = {
 export async function eligibleTradies(db: Db, criteria: OfferCriteria): Promise<Candidate[]> {
   const rows = await db.query<{ id: string; user_id: string; name: string; business_name: string; phone: string; slot_rank: number | null }>(
     `select t.id, t.user_id, u.name, t.business_name, u.phone,
-            (select s.rank from public.tradie_slots s where s.market = t.market and s.trade = $2 and s.tradie_id = t.id) as slot_rank
+            (select s.rank from public.tradie_slots s where s.market = $1 and s.trade = $2 and s.tradie_id = t.id) as slot_rank
        from public.tradies t join public.users u on u.id = t.user_id
-      where t.market = $1
+      where ${worksIn("$1")}
         and t.status = 'approved'
         and $2 = any(t.trades)
         and u.disabled_at is null
@@ -547,7 +622,7 @@ export async function eligibleTradies(db: Db, criteria: OfferCriteria): Promise<
 export async function canStillTake(db: Db, tradieId: string, job: { market: string; trade: string; licenceRequired: boolean; today: string; area?: string | null }): Promise<boolean> {
   const rows = await db.query(
     `select 1 from public.tradies t join public.users u on u.id = t.user_id
-      where t.id = $1::uuid and t.market = $2 and t.status = 'approved' and $3 = any(t.trades) and u.disabled_at is null
+      where t.id = $1::uuid and ${worksIn("$2")} and t.status = 'approved' and $3 = any(t.trades) and u.disabled_at is null
         and t.agreement_version = $6
         and char_length(coalesce(t.insurer, '')) >= 1 and char_length(coalesce(t.insurance_policy_number, '')) >= 1
         and t.insurance_expires_on >= $5::date
@@ -588,7 +663,7 @@ export async function setSlot(db: Db, input: { market: string; trade: string; ra
       await tx.query("delete from public.tradie_slots where market = $1 and trade = $2 and rank = $3", [input.market, input.trade, input.rank]);
     } else {
       const tradie = await getTradie(tx, input.tradieId);
-      if (!tradie || tradie.market !== input.market || !tradie.trades.includes(input.trade) || tradie.status !== "approved") {
+      if (!tradie || !tradieMarkets(tradie).includes(input.market) || !tradie.trades.includes(input.trade) || tradie.status !== "approved") {
         throw new TradieError("Only an approved tradie who does this trade in this market can hold the slot.");
       }
       // One tradie cannot be both first choice and backup for the same trade.
@@ -644,7 +719,7 @@ export async function coverage(db: Db, market: string, today: string): Promise<C
        from public.tradies t
        join public.users u on u.id = t.user_id
        cross join lateral unnest(t.trades) as tr(trade)
-      where t.market = $1 and t.status = 'approved' and t.payouts_enabled and u.phone is not null and u.disabled_at is null
+      where ${worksIn("$1")} and t.status = 'approved' and t.payouts_enabled and u.phone is not null and u.disabled_at is null
         and (not (tr.trade = any($3::text[])) or exists (
               select 1 from public.tradie_licences l where l.tradie_id = t.id and l.trade = tr.trade and l.expires_on >= $2::date))
         and (not (tr.trade = any($4::text[])) or char_length(coalesce(t.lbp_number, '')) >= 2)

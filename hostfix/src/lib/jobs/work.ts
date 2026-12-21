@@ -1,3 +1,4 @@
+import { isFreeQuoteTrade } from "@config/trades";
 import { audit } from "@/lib/audit";
 import { addHours, now } from "@/lib/clock";
 import type { Db } from "@/lib/db/types";
@@ -23,6 +24,7 @@ import { noteQuoteRate } from "@/lib/tradies/quote-rate";
 import { formatMoney } from "@/lib/money";
 import { getQuote, insertLines, listLines, lockJob, recalcTotals, rowToQuote } from "./store";
 import type { Job, Quote } from "./types";
+import { callsTried, noAccessBlock, whoToCall } from "./no-access";
 
 /**
  * WHAT THE TRADIE DOES ON A JOB: on the way, arrived, quote for more work,
@@ -340,7 +342,10 @@ export async function submitQuote(db: Db, jobId: string, tradieId: string, input
       return { ok: false, message: jobLimitWords(market.country, (cents) => formatMoney(cents, job.currency)) };
     }
     const deposit = jobNowCents + amounts.ownerTotalCents > DEPOSIT_ABOVE_CENTS;
-    const needsApproval = amounts.needsApproval || notDescribed !== null || deposit;
+    // A free quote visit's quote always waits for the owner's yes (painters, DECISIONS.md, 2026-12-07): the owner booked
+    // a price, not the work, so nothing goes ahead under their pre-approved limit.
+    const freeQuoteJob = job.offMenu && isFreeQuoteTrade(job.trade);
+    const needsApproval = amounts.needsApproval || notDescribed !== null || deposit || freeQuoteJob;
     const at = now();
     const rows = await tx.query<Parameters<typeof rowToQuote>[0]>(
       `insert into public.quotes
@@ -826,7 +831,10 @@ export async function completeJob(db: Db, jobId: string, tradieId: string, input
   });
 }
 
-/** The tradie got there and could not get in. The job's price is replaced by the call-out fee. */
+/**
+ * The tradie got there and could not get in. The job's price is replaced by the call-out fee. Only after they have
+ * been on site ten minutes and tried calling someone from the app (no-access.ts, DECISIONS.md, 2026-12-04).
+ */
 export async function reportNoAccess(db: Db, jobId: string, tradieId: string, input: CompleteInput): Promise<StepResult> {
   return db.tx(async (tx) => {
     const job = await theirs(tx, jobId, tradieId);
@@ -836,6 +844,12 @@ export async function reportNoAccess(db: Db, jobId: string, tradieId: string, in
     if (input.note.trim().length < 5) return { ok: false, message: "Say what happened: nobody home, wrong code, locked gate." };
     const context = await loadContext(tx, job);
     const at = now();
+    // Call first, and give it ten minutes (DECISIONS.md, 2026-12-04): most wrong codes are sorted with one phone call.
+    const blocked = noAccessBlock({
+      arrivedAt: job.arrivedAt, at, calls: (await callsTried(tx, jobId)).length,
+      callable: whoToCall(context.property, context.owner, job).length, timeZone: context.market.timezone,
+    });
+    if (blocked) return { ok: false, message: blocked };
     const active = (await listLines(tx, jobId)).filter((line) => line.status === "active");
     await tx.query("update public.quotes set status = 'withdrawn' where job_id = $1::uuid and status = 'pending'", [jobId]);
     await tx.query("update public.job_lines set status = 'void' where job_id = $1::uuid and status in ('active', 'pending')", [jobId]);

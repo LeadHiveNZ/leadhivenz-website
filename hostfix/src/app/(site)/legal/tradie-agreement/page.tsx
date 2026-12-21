@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { brand } from "@config/brand";
-import { LegalPage, Section } from "@/components/LegalPage";
+import { FINAL_VERSION_NOTICE, LegalPage, Section } from "@/components/LegalPage";
 import { launchMarket } from "@config/markets";
 import { OLD_RECEIPT_DAYS, PART_PRICE_FLAG_MULTIPLE, RECEIPT_TO_FOLLOW_DAYS } from "@/lib/jobs/parts";
 import { DEPOSIT_ABOVE_CENTS, DEPOSIT_BPS, OWN_CLIENT_FEE_BPS, PART_FEE_BPS, tieredFee } from "@/lib/jobs/pricing";
@@ -50,6 +50,7 @@ export default function Page() {
     <LegalPage
       title="Tradie agreement"
       updated={UPDATED}
+      notice={FINAL_VERSION_NOTICE}
       intro={`This is the deal between you and ${n}. It is short on purpose. You agree to it once in the app, and we record when you did. If anything here is unclear, ask us before you accept your first job.`}
     >
       <Section n={1} title="What this is">

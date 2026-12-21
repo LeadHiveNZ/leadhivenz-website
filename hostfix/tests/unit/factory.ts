@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { Market } from "@config/markets";
 import type { GatewayFor } from "@/lib/billing/settle";
-import { now } from "@/lib/clock";
+import { now, setTestNow } from "@/lib/clock";
 import type { Db } from "@/lib/db/types";
 import { recordUpload } from "@/lib/files/uploads";
 import { createJob, type NewJob } from "@/lib/jobs/create";
 import { markArrived, type StepResult } from "@/lib/jobs/work";
+import { NO_ACCESS_WAIT_MINUTES, recordCallTried } from "@/lib/jobs/no-access";
 import type { Job } from "@/lib/jobs/types";
 import { saveTier } from "@/lib/markets/admin";
 import { getMarket, listMenu, listTiers, type MenuItem, type Tier } from "@/lib/markets/store";
@@ -308,4 +309,14 @@ export async function holdsFor(db: Db, jobId: string) {
     "select id, seq, status, amount_cents, captured_cents, reason, capture_before, payment_intent_id from public.card_holds where job_id = $1::uuid order by seq",
     [jobId],
   );
+}
+
+/**
+ * Gets a job ready for "I could not get in" (DECISIONS.md, 2026-12-04): the tradie taps the owner's call button and
+ * waits the ten minutes. Moves the app's clock on by that much.
+ */
+export async function calledAndWaited(db: Db, jobId: string, tradieId: string): Promise<void> {
+  const called = await recordCallTried(db, jobId, tradieId, "owner");
+  if (!called.ok) throw new Error(called.message);
+  setTestNow(new Date(now().getTime() + NO_ACCESS_WAIT_MINUTES * 60_000));
 }

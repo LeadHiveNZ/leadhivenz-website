@@ -166,7 +166,7 @@ export async function updateMarket(db: Db, slug: string, patch: MarketPatch, act
     let rest: MarketPatch = patch;
     // A new platform fee waits 30 days once the market has tradies (tradie agreement, section 8).
     if (patch.platformFeeBps !== undefined) {
-      const tradies = await tx.query("select 1 from public.tradies where market = $1 and status in ('applied', 'approved', 'paused') limit 1", [slug]);
+      const tradies = await tx.query("select 1 from public.tradies where (market = $1 or $1 = any(also_markets)) and status in ('applied', 'approved', 'paused') limit 1", [slug]);
       if (tradies.length > 0) {
         rest = { ...patch, platformFeeBps: undefined };
         await scheduleFee(tx, current, patch.platformFeeBps, actor);
@@ -217,7 +217,7 @@ async function scheduleFee(
     detail: { from_bps: market.platformFeeBps, to_bps: bps, applies_from: from.toISOString() },
   });
   const tradies = await db.query<{ phone: string | null; user_id: string }>(
-    "select u.phone, u.id as user_id from public.tradies t join public.users u on u.id = t.user_id where t.market = $1 and t.status in ('applied', 'approved', 'paused')",
+    "select u.phone, u.id as user_id from public.tradies t join public.users u on u.id = t.user_id where (t.market = $1 or $1 = any(t.also_markets)) and t.status in ('applied', 'approved', 'paused')",
     [market.slug],
   );
   const date = formatDate(from, market.timezone);

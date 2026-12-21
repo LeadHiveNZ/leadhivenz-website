@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { brand } from "@config/brand";
 import type { Market } from "@config/markets";
 import { trades } from "@config/trades";
@@ -114,15 +114,40 @@ function OwnerForm({ market }: { market: Market }) {
 }
 
 /**
- * The form, worked out on each visit. The page around it is built once and
- * kept, and the build cannot always know whether the market has opened (the
- * demo build pretends it has). So the choice between "send me the price list"
- * and "join now" is made from the market as it is this instant, after the
- * request is touched, inside Suspense. The kept copy is the fallback.
+ * ONE COPY OF THE FORM, NEVER SWAPPED WHILE SOMEONE IS TYPING
+ *
+ * The page is built once and kept, form included, so the form is on screen and can be typed into the instant the
+ * page shows. One thing is only known on each visit (has the market opened? can files be saved?) and that answer
+ * follows a moment later: a few seconds later on a slow phone or a server that has just woken up.
+ *
+ * It used to arrive as a second copy of the form that took the place of the first, and whatever the visitor had
+ * typed by then went with it (never lose a lead). Now, when the kept form is still the right one, which is nearly
+ * always, the answer is nothing at all, and the form on screen is never touched. Only when the answer differs is
+ * the other version sent, wrapped in `FormNow`; the kept copy hides itself when that is beside it. That is plain
+ * CSS, so it works before the page's scripts have loaded.
+ *
+ * `now` must touch the request (`await connection()`) and then return null or a `FormNow`.
  */
-async function OwnerFormSlot({ data }: { data: PublicMarket }) {
-  await connection();
-  const market = (await publicMarketNow(data.market.slug))?.market ?? data.market;
+function FormSlot({ kept, now }: { kept: ReactNode; now: ReactNode }) {
+  return (
+    <div>
+      <Suspense fallback={null}>{now}</Suspense>
+      <div className="peer-data-[form-now]:hidden">{kept}</div>
+    </div>
+  );
+}
+
+/** The version of the form for this visit, when it is not the kept one. Shown in its place. */
+function FormNow({ children }: { children: ReactNode }) {
+  return (
+    <div data-form-now="" className="peer">
+      {children}
+    </div>
+  );
+}
+
+/** What an owner is offered: the way in once the market is open, the price list form before that. */
+function OwnerOffer({ market }: { market: Market }) {
   if (market.stage !== "live") return <OwnerForm market={market} />;
   const tier = market.tiers[0];
   return (
@@ -138,6 +163,22 @@ async function OwnerFormSlot({ data }: { data: PublicMarket }) {
   );
 }
 
+/**
+ * Whether the market has opened, checked on each visit. The page is built once and kept, and the build cannot
+ * always know (the demo build pretends it has). So the market is read as it is this instant, after the request
+ * is touched, inside Suspense. If the kept page already shows the right offer, nothing is sent (see `FormSlot`).
+ */
+async function OwnerOfferNow({ data }: { data: PublicMarket }) {
+  await connection();
+  const market = (await publicMarketNow(data.market.slug))?.market ?? data.market;
+  if ((market.stage === "live") === (data.market.stage === "live")) return null;
+  return (
+    <FormNow>
+      <OwnerOffer market={market} />
+    </FormNow>
+  );
+}
+
 export function OwnerLanding({ data }: { data: PublicMarket }) {
   const { market } = data;
   const live = market.stage === "live";
@@ -148,8 +189,9 @@ export function OwnerLanding({ data }: { data: PublicMarket }) {
   const menu: MenuPreview | null =
     items.length > 0
       ? {
-          title: "Fixed prices for the common jobs",
-          note: `What your card is charged when the job is done, ${market.taxName} included. No call-out fee on top. ${data.menu.length > items.length ? `These are ${items.length} of the ${data.menu.length} jobs on the menu: the full list comes as soon as you ask for it.` : ""}`.trim(),
+          title: "Prices for the common jobs",
+          // DECISIONS.md, 2026-12-07: a plumbing price is the call-out and the first hour, then an hourly rate.
+          note: `What your card is charged when the job is done, ${market.taxName} included. No call-out fee on top.${items.some((item) => item.trade === "plumber") ? " Plumbing prices are the call-out and the first hour on site; extra time is at a fixed hourly rate." : ""} ${data.menu.length > items.length ? `These are ${items.length} of the ${data.menu.length} jobs on the menu: the full list comes as soon as you ask for it.` : ""}`.trim(),
           currency: market.currency,
           showPrices: true,
           priceLabel: `Prices include ${market.taxName}`,
@@ -157,11 +199,7 @@ export function OwnerLanding({ data }: { data: PublicMarket }) {
         }
       : null;
   const cta = live ? "Join now" : "Get the price list";
-  const form = (
-    <Suspense fallback={<OwnerForm market={market} />}>
-      <OwnerFormSlot data={data} />
-    </Suspense>
-  );
+  const form = <FormSlot kept={<OwnerOffer market={market} />} now={<OwnerOfferNow data={data} />} />;
   return (
     <LandingPage
       content={content}
@@ -175,8 +213,9 @@ export function OwnerLanding({ data }: { data: PublicMarket }) {
           : "Free to join. Take the price list now, and we will let you know the day we open."
       }
       proof={[
-        { value: `${tier?.responseHours ?? 24}h`, label: "A tradie on site, at a two-hour time they give you when they accept" },
-        { value: String(data.menu.length || 25), label: "Common jobs at a fixed price, shown before you book" },
+        // DECISIONS.md, 2026-12-21: before a town opens, the response times say they start when it does.
+        { value: `${tier?.responseHours ?? 24}h`, label: `A tradie on site, at a two-hour time they give you when they accept${live ? "" : `, from the day we open in ${market.name}`}` },
+        { value: String(data.menu.length || 25), label: "Common jobs with the price shown before you book" },
         { value: `${tier?.urgentResponseHours ?? 4}h`, label: `When it is urgent: the tradie drops what they are doing, for ${money(market.urgentSurchargeCents)} more, not charged if they are late` },
       ]}
       phone={<OwnerPhone example={example(data)} />}
@@ -188,13 +227,18 @@ export function OwnerLanding({ data }: { data: PublicMarket }) {
 const tradeOptions = trades.map((trade) => ({ key: trade.key, label: trade.label }));
 
 /**
- * The tradie form, worked out on each visit: whether the insurance
- * certificate can be uploaded depends on file storage being set up on the
- * running site, which the build cannot know.
+ * Whether the insurance certificate can be uploaded, checked on each visit: it depends on file storage being set
+ * up on the running site, which the build cannot know. The kept form takes the certificate. Only when the running
+ * site cannot save files is the other version of the form sent (see `FormSlot`).
  */
-async function TradieFormSlot({ buttonLabel }: { buttonLabel: string }) {
+async function TradieFormNow({ buttonLabel }: { buttonLabel: string }) {
   await connection();
-  return <TradieLeadForm brandName={brand.name} buttonLabel={buttonLabel} trades={tradeOptions} certificateUploads={fileStoreReady()} />;
+  if (fileStoreReady()) return null;
+  return (
+    <FormNow>
+      <TradieLeadForm brandName={brand.name} buttonLabel={buttonLabel} trades={tradeOptions} certificateUploads={false} />
+    </FormNow>
+  );
 }
 
 export function TradieLanding({ data }: { data: PublicMarket }) {
@@ -209,11 +253,7 @@ export function TradieLanding({ data }: { data: PublicMarket }) {
       eyebrow={`Tradies in ${market.name}`}
       formTitle="Get jobs by text"
       formNote="Takes about a minute. We'll be in touch to check your details."
-      form={
-        <Suspense fallback={<TradieLeadForm brandName={brand.name} buttonLabel={cta} trades={tradeOptions} />}>
-          <TradieFormSlot buttonLabel={cta} />
-        </Suspense>
-      }
+      form={<FormSlot kept={<TradieLeadForm brandName={brand.name} buttonLabel={cta} trades={tradeOptions} />} now={<TradieFormNow buttonLabel={cta} />} />}
       ctaLabel={cta}
       closingTitle="Fixed-price jobs, straight to your phone"
       closingNote="No quoting, no invoicing, no chasing. Leave your details and we'll be in touch."

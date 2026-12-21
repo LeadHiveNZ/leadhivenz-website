@@ -19,6 +19,7 @@ import { displayPhone } from "@/lib/phone";
 import { addressLine } from "@/lib/properties/service";
 import { windowBetween } from "@/lib/jobs/arrival";
 import { brand } from "@config/brand";
+import { findTrade } from "@config/trades";
 import { formatDateTime, formatDeadline, formatHourOfDay } from "@/lib/time";
 import { ownerCheckWords, type CheckFlag } from "@/lib/jobs/checks";
 import { BeforeAfter, CostLines, Deadline, History, JobStatus, Panel, PhotoGrid } from "./JobParts";
@@ -58,7 +59,11 @@ function explain(view: JobView): string {
     case "awaiting_approval":
       return "The tradie has found more to do and needs your answer before starting.";
     case "completed":
-      if (job.outcome === "no_access") return "The tradie could not get into the property, so only the call-out is charged.";
+      if (job.outcome === "no_access") {
+        // The calls they tried first (DECISIONS.md, 2026-12-04) are listed with their times in the history below.
+        const calls = view.callsTried.length;
+        return `The tradie could not get into the property${calls > 0 ? ` and tried calling ${calls === 1 ? "once" : `${calls} times`} (see the history below)` : ""}, so only the call-out is charged. Check the access notes for this property are right.`;
+      }
       if (job.outcome === "diagnosis_only") return "The tradie came and looked. The extra work did not go ahead, so only the call-out is charged.";
       return "Finished.";
     case "cancelled":
@@ -221,7 +226,9 @@ export function OwnerJob({ view, now, code, flash = {}, prices }: Props) {
               Yes, send a tradie{prices?.standard ? ` · ${fmt(prices.standard.ownerCents)}` : ""}
             </SubmitButton>
             <p className="text-center text-sm text-muted">On site within {prices?.standard?.responseHours ?? job.responseHours} hours.</p>
-            {prices?.noCover ? (
+            {prices?.freeQuote ? (
+              <p className="text-center text-sm text-muted">The visit to quote is free. Nothing is charged unless you say yes to their price.</p>
+            ) : prices?.noCover ? (
               <p className="text-center text-sm text-muted">{prices.noCover} Urgent and emergency are not available until then.</p>
             ) : (
               <>
@@ -424,6 +431,7 @@ export function OwnerJob({ view, now, code, flash = {}, prices }: Props) {
               </a>
             )}
           </div>
+          {tradie.cover && <TradieCoverFacts cover={tradie.cover} />}
           {(job.status === "on_site" || job.status === "awaiting_approval") && !job.ownerSaysAbsentAt && (
             <ActionForm action={tradieNotHere} className="mt-4 space-y-2 border-t border-line pt-4">
               {which}
@@ -590,5 +598,37 @@ export function OwnerJob({ view, now, code, flash = {}, prices }: Props) {
 
       <History view={view} />
     </div>
+  );
+}
+
+/**
+ * Who insures the business that took the job, and its licence numbers (DECISIONS.md, 2026-12-03). The owner is
+ * letting this business into their house, and anything above the HostFix Guarantee is claimed from the business and
+ * its insurer directly, so these are shown as soon as the job is taken and stay on the job for good.
+ */
+function TradieCoverFacts({ cover }: { cover: NonNullable<NonNullable<JobView["tradie"]>["cover"]> }) {
+  const insured = cover.insurer ? `${cover.insurer}${cover.policyNumber ? `, policy ${cover.policyNumber}` : ""}` : null;
+  if (!insured && !cover.lbpNumber && cover.licences.length === 0) return null;
+  return (
+    <dl className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
+      {insured && (
+        <div>
+          <dt className="font-semibold text-ink">Public liability insurance</dt>
+          <dd className="text-muted">{insured}</dd>
+        </div>
+      )}
+      {cover.licences.map((licence) => (
+        <div key={licence.trade}>
+          <dt className="font-semibold text-ink">{findTrade(licence.trade)?.label ?? "Trade"} licence</dt>
+          <dd className="text-muted">{licence.number}</dd>
+        </div>
+      ))}
+      {cover.lbpNumber && (
+        <div>
+          <dt className="font-semibold text-ink">Licensed Building Practitioner number</dt>
+          <dd className="text-muted">{cover.lbpNumber}</dd>
+        </div>
+      )}
+    </dl>
   );
 }

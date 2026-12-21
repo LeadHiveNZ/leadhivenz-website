@@ -52,6 +52,8 @@ export default async function StaffOwnerPage({ params, searchParams }: { params:
   const loadTowns = await joinableMarkets(db);
   const loaded = typeof query.loaded === "string" && /^\d{1,3}$/.test(query.loaded) ? Number(query.loaded) : null;
   const alreadyThere = typeof query.there === "string" && /^\d{1,3}$/.test(query.there) ? Number(query.there) : 0;
+  const notesAdded = typeof query.notes === "string" && /^\d{1,3}$/.test(query.notes) ? Number(query.notes) : 0;
+  const notesTooLong = typeof query.long === "string" && /^\d{1,3}$/.test(query.long) ? Number(query.long) : 0;
   const portfolios = [];
   for (const portfolio of await listPortfolios(db, owner.id)) {
     if (portfolio.status !== "cancelled") portfolios.push({ portfolio, count: await countPortfolioProperties(db, portfolio.id) });
@@ -130,7 +132,9 @@ export default async function StaffOwnerPage({ params, searchParams }: { params:
         {loaded !== null && (
           <div className="mb-3">
             <Notice tone={loaded > 0 ? "good" : "info"} title={`${loaded} ${loaded === 1 ? "property" : "properties"} added`}>
-              {alreadyThere > 0 ? `${alreadyThere} ${alreadyThere === 1 ? "was" : "were"} already on their account and left alone. ` : ""}
+              {alreadyThere > 0 ? `${alreadyThere} ${alreadyThere === 1 ? "was" : "were"} already on their account. ` : ""}
+              {notesAdded > 0 ? `New access details were added to ${notesAdded} of those. ` : ""}
+              {notesTooLong > 0 ? `${notesTooLong} had new details too long to fit under their notes: add those by hand. ` : ""}
               They see them the next time they open the app.
             </Notice>
           </div>
@@ -140,7 +144,7 @@ export default async function StaffOwnerPage({ params, searchParams }: { params:
             <Reveal label="Load a list of properties for them">
               <p className="mb-3 text-sm text-muted">
                 For a manager who has sent you their list. Paste it here and it goes into their account, each property in the right town from its suburb.
-                An address they already have is left out, so pasting the same list twice is safe.
+                An address they already have is not added again: any new access details on its line are added under its notes. Pasting the same list twice is safe.
               </p>
               <PasteImport
                 key={`load-${loaded ?? "new"}-${properties.length}`}

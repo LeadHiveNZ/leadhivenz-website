@@ -17,7 +17,7 @@ import { addParts } from "@/lib/jobs/parts";
 import { DEMO_CARD_OK } from "@/lib/payments/demo-gateway";
 import type { Property } from "@/lib/properties/service";
 import { testDb } from "./db";
-import { addPlusTier, arrive, auditActions, cardDeclinesFromNow, gatewayFor, holdRanOut, HOUSE, liveMarket, logJob, makeOwner, makeProperty, makeTradie, MONDAY_10AM, MONDAY_9PM, offersFor, openExceptions, photo, textsTo, messagesTo } from "./factory";
+import { addPlusTier, arrive, auditActions, cardDeclinesFromNow, gatewayFor, holdRanOut, HOUSE, liveMarket, logJob, makeOwner, makeProperty, makeTradie, MONDAY_10AM, MONDAY_9PM, offersFor, openExceptions, photo, textsTo, messagesTo, calledAndWaited } from "./factory";
 
 /**
  * THE PRICES THESE TESTS ARE BUILT ON. They come from seed/menu-queenstown.json
@@ -886,6 +886,7 @@ describe("when the tradie cannot get in", () => {
     const s = await setup();
     const job = await onSite(s, { code: "PL-06", urgent: true });
     expect(job.ownerTotalCents).toBe(23500 + 5000);
+    await calledAndWaited(t.db, job.id, s.tradie.tradieId);
     const result = await reportNoAccess(t.db, job.id, s.tradie.tradieId, { note: "Lockbox code did not work, nobody answering.", uploadIds: [await photo(t.db, `tradie:${s.tradie.tradieId}`)], ...HOUSE });
     if (!result.ok) throw new Error(result.message);
     // The job's own price is replaced by the call-out (225 to the owner, 190 to the tradie). The urgent surcharge

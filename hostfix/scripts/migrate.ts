@@ -56,6 +56,9 @@ async function main(): Promise<number> {
     connectionTimeoutMillis: 20_000,
   });
 
+  // A migration can say what it found ("raise notice"): printed in the build log, so a result can be read there.
+  client.on("notice", (notice) => log(`note: ${notice.message ?? ""}`));
+
   try {
     await client.connect();
   } catch (error) {
