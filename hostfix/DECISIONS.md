@@ -9,6 +9,73 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-21 — Response times are promised from the day a town opens; plumbing is not called a fixed price
+
+Joe asked on 21 December 2026 to lock in the fixes from a full test of the app. The public owner pages promised "on site
+within 24 hours, or 4 when it's urgent" in Queenstown and Wānaka while neither town is open and Wānaka has no approved
+plumber (supply first), and showed plumbing as a fixed price with "no call-out fee on top" after plumbing became the
+call-out and first hour, then an hourly rate (2026-12-07).
+
+- New content placeholder `{{once_open}}` (`contentTokens` in `src/lib/content.ts`): empty once a market is live, and
+  " from the day we open in <town>" before that. Every response-time promise in `content/landing-owner.md` carries it, and
+  the 24h stat on the owner page says the same.
+- The owner page and the price list email say plumbing prices are the call-out and the first hour on site, with extra
+  time at a fixed hourly rate. The preview is titled "Prices for the common jobs", not "Fixed prices".
+- "What does it cost to join?" says the card is added once bookings open (pre-launch takes no card).
+- The old founding-deposit return page no longer links back to "the founding member offer" (dropped 17 Nov).
+- Texts: the pages still say owners get texts. ClickSend is being switched on at the same time (Joe, 21 Dec).
+
+---
+
+## 2026-12-15 — Joe is emailed the moment a key step in the app fails
+
+The website's tradie sign-up form failed for every full sign-up from 8 to 14 December 2026 and nobody knew. Joe asked
+on 15 December 2026 (NZ) for an alert whenever a key step fails. A failure alert is an email to `ALERT_EMAIL_TO`
+(hello@hostfix.co.nz), sent straight through Resend, never through the outbox, because the outbox may be what broke.
+
+- **What sends one** (`reportFailure` in `src/lib/ops/failures.ts`):
+  - any crash Next.js catches: a page, a button (server action) or an API call (`src/instrumentation.ts`,
+    `onRequestError`). Redirects and "not found" are left out (`isControlFlow`). Owner sign-up, adding a property,
+    booking a job, sign-in and Admin are all covered this way, because their buttons re-throw anything unexpected;
+  - the timer not running at all (`/api/cron/tick`) or any one of its steps failing (`onStepFailed` in `runTick`);
+  - a Stripe message that could not be processed, or that failed the signature check (usually a wrong
+    `STRIPE_NZ_WEBHOOK_SECRET`, which matters at Stripe go-live);
+  - charging a finished job or settling a cancelled one straight after the tap (`src/lib/after.ts`);
+  - a sign-in email or text failing on its first try (people are waiting), and any email failing for good after its
+    3 tries. Texts failing because texting is not switched on are left out until ClickSend is live;
+  - opening Stripe's card, bank or payout pages, and recording what happened on the way back; saving a photo or an
+    insurance certificate; reading the website's tradie sign-ups; the LINZ address lookup.
+- **Never more than one email an hour for the same problem.** `public.failure_alerts` keeps one row per problem; the
+  next email says how many more times it happened. If the database itself is down, it still sends, held back per
+  server instead.
+- **The dispatcher's queue is unchanged.** Business problems (nobody took a job, a card declined) still go there.
+  Failure alerts are for the app itself going wrong.
+- The email never carries a sign-in code or a link that opens anything.
+
+---
+
+## 2026-12-15 — Switching Stripe from test to live: test-area leftovers are replaced, not used
+
+Stripe goes live on a **new Stripe account in HOSTFIX LIMITED's name** (not the founder's LeadHive account). The test key
+and the live key see different objects, so anything the app saved while in test mode is unknown to the live key:
+"No such account/customer ... a similar object exists in test mode" (`resource_missing`). Before this change a tradie
+who had opened the test bank-details page (Ohmwards did, 14 Dec) would get "The bank details page could not be
+opened" forever after the switch.
+
+- **Tradie bank details** (`setUpPayouts`): a saved payout account Stripe says is missing is dropped and a new one made.
+  Any other error is passed on, so an outage or a wrong key never forgets a real account.
+- **Owner's customer** (`ensureCustomer`): a saved customer Stripe says is missing, or that was deleted, is replaced.
+  The card page then saves the new card against the new customer.
+- **Not automatic:** a tradie whose test bank details were finished ("can be paid" in Admin) before the switch stays
+  marked as payable, and an owner with a test card saved keeps it. Check both at the switch. Pre-launch keeps no
+  owner card, and no tradie had finished the test page by 15 Dec as far as is known.
+- The cut-over steps (account, Connect, webhook, keys, first real job) are in `SETUP.md` step 6 and
+  `docs/STRIPE-TEST-CHECKLIST.md` section C.
+
+Tests: `tests/unit/stripe-sandbox.test.ts` ("switching Stripe from test to live").
+
+---
+
 ## 2026-12-14 — Tradies keep Fergus and Xero: their copy of each invoice, a Xero download, and extra time before Job done
 
 Tradies asked how they invoice HostFix when their parts and invoicing run through Fergus and Xero. They don't: HostFix
@@ -32,6 +99,8 @@ tradies on 14 Dec 2026 promising the first two items "before your first job".
 - **Time went over:** a quote can already be sent any time on site before Job done. The Finish card now says so ("Took
   longer than you quoted, or found more?"). No change to how quotes are approved.
 - Still open: the founder's accountant confirming the agent model (unchanged since 2026-11-24).
+
+---
 
 ## 2026-12-09 — The privacy statement names HOSTFIX LIMITED and says how verification documents are held
 
@@ -192,6 +261,48 @@ email: "that throws me out of the original email". Joe's decision: owners tap to
   code are one sign-in (`src/lib/auth/codes.ts`): either one uses up both, both last 10 minutes, a newer email or five
   wrong codes stop both. Only a fingerprint of the link is stored.
 - Email only. A code sent by text has no link (texts are not switched on yet).
+
+---
+
+## 2026-12-03 (second entry) — Glazier is a trade
+
+Joe, 3 December 2026: a Queenstown glazier put his hand up (as "Other"), and glaziers must be able to sign up.
+
+- New trade `glazier` ("Glazier") in `config/trades.ts`, no licence and no LBP needed. The same key is on both
+  website forms (hand-up and /tradies/join). Owners can now pick "Glazier" for work off the menu.
+- Glazing work is quote-first: the off-menu call-out, then the glazier's own price for the glass, approved by the
+  owner. No fixed hourly rate (not one of the four rated trades).
+- NO glazier menu items yet. Proposed items (GL-01 make safe and measure, GL-02 measure and quote) wait for Joe's
+  yes and a price from a local glazier. GD-01 stays a handyman item, switched off.
+
+---
+
+## 2026-12-03 — The owner's own tradie has no 15-minute timer
+
+The founder, 3 Dec 2026: "with the owners, it doesn't go to the next person if their tradie doesn't go within 15
+minutes … they have to specifically say they cannot do it, pass on the job … or say a different time … and only if
+they pass from then is it go to the next. Because we want to prioritise tradesmen because they know the job, they
+know the house, they know the landlord." And: "or the owner can say if the tradie hasn't actioned in a while to try
+the next tradie."
+
+- **Who:** the tradie of an own-client pair at that property (made by an invite link from either side), who is
+  already first choice there in their trade (2026-11-23). The market's first choice and backup, chosen by our team,
+  keep the 15 minutes, as does everyone after them.
+- **What:** their offer is held (`offers.held`): no 15 minutes. It moves on only when they pass, or after they suggest
+  a later time and the owner sends it on (as before), or when the owner presses **Try the next HostFix tradie** on the
+  job page (`tryNextTradie` in `src/lib/dispatch/cascade.ts`). That works like a pass: the job goes to the next stage at
+  once, the tradie is told with no mark against them, and they can still take it if nobody else has.
+- **The nudge:** the 3-hour "not taken yet" check (counting 7am to 9pm) asks the owner "hasn't replied … Wait, or try
+  the next tradie?" instead of "we're ringing round", and the team's queue says to ring that tradie.
+- **Safety net:** a held offer still runs out after 7 days (`HELD_OFFER_DAYS`), so no job can wait for ever.
+- **Not held:** an emergency (within the hour). It goes to everyone at once, their own tradie included, as before.
+- The tradie's offer says "Held" instead of "15 min", and their offer page says there is no time limit.
+- **Outside their own tradie's hours, the 15 minutes apply** (the founder, 3 Dec 2026: "that's when the 15 minute
+  rule applies"). A job that comes in while their own tradie is outside their working hours does not wait for them:
+  it goes to the tradies working now, first choice first, with the usual 15 minutes each.
+- STILL OWED: texts are not switched on (2026-12-01, fifth entry), so the owner's nudge and the tradie's "gone to
+  another tradie" text are queued but not sent until a text service is connected. The job page shows the button
+  either way.
 
 ---
 

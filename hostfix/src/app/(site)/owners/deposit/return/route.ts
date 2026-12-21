@@ -6,6 +6,7 @@ import { appSecret, baseUrl } from "@/lib/env";
 import { findCheckoutSession, fulfilDepositSession } from "@/lib/payments/deposit";
 import { configuredStripeAccounts } from "@/lib/payments/stripe";
 import { getStore } from "@/lib/store";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * Where Stripe sends the owner's browser after they pay. It double-checks the
@@ -37,7 +38,7 @@ export async function GET(request: Request) {
     }
   } catch (error) {
     // The webhook is the safety net: if this fails, Stripe still tells us there.
-    console.error("[deposit] could not confirm a returning payment:", error instanceof Error ? error.message : error);
+    await reportFailure({ area: "Payments", what: "Confirming a payment on return failed", effect: "Someone paid on Stripe but the app could not confirm it on their way back. Stripe's message usually fixes it.", error });
   }
   return NextResponse.redirect(done);
 }

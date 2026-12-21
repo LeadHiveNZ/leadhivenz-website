@@ -8,6 +8,7 @@ import { sendSms, smsSettings } from "./sms";
 import { STOP_LINE } from "./messages";
 import { pushSettings, sendPush, type PushSender } from "./push";
 import { raiseException } from "@/lib/ops/exceptions";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * THE OUTBOX. Every text and email the product sends is first written to the
@@ -324,6 +325,16 @@ export async function flushOutbox(db: Db, deps: FlushDeps = {}): Promise<{ sent:
     } catch (error) {
       const reason = (error instanceof Error ? error.message : String(error)).slice(0, 500);
       (deps.log ?? console).error(`[outbox] ${message.channel} "${message.template}" failed (try ${message.attempts}): ${reason}`);
+      // Someone is waiting on the sign-in page for this one: say so now, not after the third try (DECISIONS.md, 2026-12-15).
+      if (message.template === "sign_in_code" && message.attempts === 1) {
+        await reportFailure({
+          area: "Sign-in",
+          what: `A sign-in ${message.channel === "sms" ? "text" : "email"} did not send`,
+          effect: "Someone asked for a sign-in code and did not get it, so they cannot get into the app. It is tried again in a minute.",
+          error: reason,
+          key: `sign_in_code:${message.channel}`,
+        }, { db, fetchImpl: deps.fetchImpl });
+      }
       if (message.attempts >= MAX_SEND_ATTEMPTS) {
         await db.query("update public.notifications set status = 'failed', error = $2 where id = $1::uuid", [message.id, reason]);
         await deps.onGiveUp?.(db, { id: message.id, channel: message.channel, recipient: message.recipient, template: message.template, jobId: message.job_id, error: reason });

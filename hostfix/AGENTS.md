@@ -52,6 +52,7 @@ it when you change one.
 | Charging, paying tradies, credits, disputes, refunds | `src/lib/billing/settle.ts` |
 | Memberships and referrals | `src/lib/properties/service.ts` |
 | The dispatcher's queue | `src/lib/ops/exceptions.ts` |
+| Emailing Joe when the app itself fails (a crash, the timer, Stripe, a sign-in email), once an hour per problem | `src/lib/ops/failures.ts`, `src/instrumentation.ts` |
 | Arrival windows, surcharges settled at Arrived, distances | `src/lib/jobs/arrival.ts` |
 | The checks on every finished job: location at both taps, photos, time on site, the flags | `src/lib/jobs/checks.ts` |
 | A flagged job: the owner's answer, the 48 hours, trusted tradies, the dispatcher's Approve or Hold | `src/lib/jobs/confirm.ts` |
@@ -112,7 +113,9 @@ it when you change one.
   pair (one tradie, one property, made by an invite link from either side) takes 5% (`OWN_CLIENT_FEE_BPS`) below the
   line (3% above it, as every job) on
   everything the 15% applies to (menu share, surcharges, call-out, quotes, hourly), set on the job
-  (`jobs.platform_fee_bps`) when that tradie accepts; that tradie is first choice there in their trade. No pair
+  (`jobs.platform_fee_bps`) when that tradie accepts; that tradie is first choice there in their trade, with no 15
+  minutes: their offer is held until they pass or the owner taps "Try the next tradie" (DECISIONS.md, 2026-12-03;
+  `offers.held`, `tryNextTradie`), never on an emergency, with a 7-day safety net. No pair
   where HostFix already offered that tradie a job at that place, matched by normalised address or pin, never by
   account (`hostFixIntroduced`). Owners HostFix introduced stay at 15% through the app, with no time limit: the
   12-month rule and the NZ$250 buyout are gone. One rule replaces them: an app job is finished and paid in the

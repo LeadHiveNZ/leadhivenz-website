@@ -45,6 +45,7 @@ export const trades: Trade[] = [
   { key: "gardener", label: "Gardener or landscaper", licenceRequired: false },
   { key: "builder", label: "Builder (LBP)", licenceRequired: false, lbpRequired: true },
   { key: "painter", label: "Painter", licenceRequired: false, freeQuote: true },
+  { key: "glazier", label: "Glazier", licenceRequired: false },
   { key: "roofer", label: "Roofing and gutters", licenceRequired: false },
   { key: "pest_control", label: "Pest control", licenceRequired: false },
   { key: "carpet_cleaner", label: "Carpet and upholstery cleaning", licenceRequired: false },

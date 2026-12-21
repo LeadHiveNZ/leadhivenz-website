@@ -5,6 +5,7 @@ import { Lexer, type Token } from "marked";
 import { brand } from "@config/brand";
 import { payoutArrival, type Market } from "@config/markets";
 import { lowestBand } from "@/lib/markets/bands";
+import { bookingOpen } from "@/lib/markets/stage";
 import { OWN_CLIENT_FEE_BPS, surchargeShare } from "@/lib/jobs/pricing";
 import { formatMoney } from "@/lib/money";
 
@@ -44,6 +45,8 @@ import { formatMoney } from "@/lib/money";
  *   {{approval_limit}}                  quotes above this need the owner's yes
  *   {{parts_included}}                  small parts up to this are in the price
  *   {{parts_limit}}                     parts on a job above this need the owner's yes
+ *   {{once_open}}                       nothing once the market is live; before that " from the day we
+ *                                        open in Queenstown", for every response-time promise
  *   {{payout_days}}                     how long a tradie's money takes to
  *                                        reach their bank, for example
  *                                        "5 to 6 working days"
@@ -124,6 +127,9 @@ export function contentTokens(market: Market): Record<string, string> {
     tier_threshold: money(market.tierThresholdCents),
     above_tier_fee: `${market.aboveTierFeeBps / 100}%`,
     payout_days: payoutArrival(market.country),
+    // DECISIONS.md, 2026-12-21: response times are promised only for a town that is open (supply first). Before
+    // that, every "on site within" line says it starts from the day the town opens.
+    once_open: bookingOpen(market) ? "" : ` from the day we open in ${market.name}`,
   };
 }
 
