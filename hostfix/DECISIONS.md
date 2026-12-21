@@ -9,6 +9,33 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-15 — Joe is emailed the moment a key step in the app fails
+
+The website's tradie sign-up form failed for every full sign-up from 8 to 14 December 2026 and nobody knew. Joe asked
+on 15 December 2026 (NZ) for an alert whenever a key step fails. A failure alert is an email to `ALERT_EMAIL_TO`
+(hello@hostfix.co.nz), sent straight through Resend, never through the outbox, because the outbox may be what broke.
+
+- **What sends one** (`reportFailure` in `src/lib/ops/failures.ts`):
+  - any crash Next.js catches: a page, a button (server action) or an API call (`src/instrumentation.ts`,
+    `onRequestError`). Redirects and "not found" are left out (`isControlFlow`). Owner sign-up, adding a property,
+    booking a job, sign-in and Admin are all covered this way, because their buttons re-throw anything unexpected;
+  - the timer not running at all (`/api/cron/tick`) or any one of its steps failing (`onStepFailed` in `runTick`);
+  - a Stripe message that could not be processed, or that failed the signature check (usually a wrong
+    `STRIPE_NZ_WEBHOOK_SECRET`, which matters at Stripe go-live);
+  - charging a finished job or settling a cancelled one straight after the tap (`src/lib/after.ts`);
+  - a sign-in email or text failing on its first try (people are waiting), and any email failing for good after its
+    3 tries. Texts failing because texting is not switched on are left out until ClickSend is live;
+  - opening Stripe's card, bank or payout pages, and recording what happened on the way back; saving a photo or an
+    insurance certificate; reading the website's tradie sign-ups; the LINZ address lookup.
+- **Never more than one email an hour for the same problem.** `public.failure_alerts` keeps one row per problem; the
+  next email says how many more times it happened. If the database itself is down, it still sends, held back per
+  server instead.
+- **The dispatcher's queue is unchanged.** Business problems (nobody took a job, a card declined) still go there.
+  Failure alerts are for the app itself going wrong.
+- The email never carries a sign-in code or a link that opens anything.
+
+---
+
 ## 2026-12-15 — Switching Stripe from test to live: test-area leftovers are replaced, not used
 
 Stripe goes live on a **new Stripe account in HOSTFIX LIMITED's name** (not the founder's LeadHive account). The test key

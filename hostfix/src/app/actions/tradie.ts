@@ -25,6 +25,7 @@ import { paymentsFor } from "@/lib/payments";
 import { missingAtProvider } from "@/lib/payments/gateway";
 import { fileFromForm, saveInsuranceCertificate } from "@/lib/tradies/certificate";
 import { agreeToAgreement, getTradie, saveLicence, savePayoutAccount, setTradieAreas, setTradiePaused, TradieError, updateTradie } from "@/lib/tradies/service";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * EVERYTHING A TRADIE CAN DO. A tradie is known either by the link in the
@@ -421,7 +422,7 @@ export async function setUpPayouts(_previous: FormState, _formData: FormData): P
       accountId, tradieId: tradie.id, returnUrl: `${baseUrl()}/tradie/payouts/return`, refreshUrl: `${baseUrl()}/tradie/profile?payouts=again`,
     });
   } catch (error) {
-    console.error("[payouts] starting bank details set-up failed:", error instanceof Error ? error.message : error);
+    await reportFailure({ area: "Payments", what: "Starting a tradie's payout set-up failed", effect: "A tradie pressed to add their bank details for payouts and got an error.", error });
     return { message: "The bank details page could not be opened just now. Please try again." };
   }
   redirect(url);
@@ -439,7 +440,7 @@ export async function openPayoutAccount(_previous: FormState, _formData: FormDat
   try {
     url = await gateway.payoutDashboardUrl(tradie.payoutAccountId);
   } catch (error) {
-    console.error("[payouts] opening the payout account failed:", error instanceof Error ? error.message : error);
+    await reportFailure({ area: "Payments", what: "Opening a tradie's payout account failed", effect: "A tradie pressed to see their payouts and got an error.", error });
     return { message: "That page could not be opened just now. Please try again." };
   }
   if (!url) return { message: "There is nothing to change here in demo mode." };

@@ -3,6 +3,7 @@ import type { Db } from "@/lib/db/types";
 import { cardRefusal } from "@/lib/markets/launch";
 import type { PaymentsGateway } from "@/lib/payments/gateway";
 import { getBilling } from "./service";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * THE TWO PAGES AT THE PAYMENT COMPANY AN OWNER CAN OPEN FROM BILLING:
@@ -25,7 +26,7 @@ export async function openCardPage(
   try {
     return { ok: true, url: await gateway.billingPortalUrl({ customerId: billing.customerId, ownerId: input.ownerId, returnUrl: input.returnUrl }) };
   } catch (error) {
-    console.error("[billing] opening the card page failed:", error instanceof Error ? error.message : error);
+    await reportFailure({ area: "Payments", what: "Opening the card page failed", effect: "An owner pressed to add or change their card and got an error instead of the Stripe card page.", error });
     return { ok: false, message: "The card page could not be opened just now. Please try again." };
   }
 }
@@ -48,7 +49,7 @@ export async function openBankPage(
     const page = await gateway.startBankSetup({ customerId: billing.customerId, ownerId: input.ownerId, market, successUrl: input.successUrl, cancelUrl: input.cancelUrl });
     return { ok: true, url: page.url };
   } catch (error) {
-    console.error("[billing] opening the bank account page failed:", error instanceof Error ? error.message : error);
+    await reportFailure({ area: "Payments", what: "Opening the bank account page failed", effect: "An owner pressed to set up a bank debit and got an error instead of the Stripe page.", error });
     return { ok: false, message: "The bank account page could not be opened just now. Please try again." };
   }
 }
