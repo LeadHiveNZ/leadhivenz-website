@@ -198,6 +198,36 @@ await fetch("https://portal.leadhivenz.com/api/enquiry", {
 and set `LEADHIVE_PORTAL_KEY` in that Lovable project's secrets to the partner's key. (That edit
 is one small Lovable message per landing page; do it when you next touch the page.)
 
+## Calls from LeadHive's own numbers land live
+
+Partners on LeadHive's own tracking numbers (the Twilio set-up, not Nimbata) need no CSV. The portal
+collects their finished calls by itself:
+
+- every 5 minutes (`calls-pull`, the schedule is in `netlify.toml`), and
+- within seconds of a call, when the phone side nudges `POST /api/calls-sync` as a recording or an AI
+  summary becomes ready.
+
+A call shows up when it ends. Its recording, AI summary and job estimate are filled in a minute or two
+later. Each call is known by its id (kept in `calls.nimbata_call_id`), so it is never added twice, and a
+later CSV upload that holds the same call updates it instead of doubling it. What a partner tagged, and
+anything Joe typed over the summary or estimate, is never overwritten.
+
+Switch it on once:
+
+1. Supabase → SQL editor → paste `app/supabase/add-own-calls.sql` → Run. It lets the portal's own server
+   code fill in a call after it was added. Partners' limits do not change.
+2. On the phone side run `npm run portal-link`. It makes `partner-portal-setup.txt` with two values.
+3. Netlify → Environment variables → add `LEADHIVE_CALLS_FEED` and `LEADHIVE_CALLS_KEY` from that file,
+   then trigger a deploy.
+4. On the phone side, each client carries `portal_client_id` in its settings: the long id at the end of
+   the address when you open that partner in the portal. Clients without one stay out of the portal.
+
+Until step 3 is done the new code does nothing. If step 1 is skipped, new calls still arrive but their
+summaries are not filled in, and the function log says to run the file.
+
+Only active partners take calls, the same rule as the enquiry webhook. Enquiry forms are not part of
+this: they already arrive through `/api/enquiry`.
+
 ## Billing and slots (admin only)
 
 **One-off setup:** Supabase → SQL Editor → paste all of `app/supabase/add-billing.sql` (Raw view) →
