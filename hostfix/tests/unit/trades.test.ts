@@ -198,12 +198,12 @@ describe("a job not on the menu, when the owner is not sure of the trade", () =>
     const { property } = await member();
     const data = (await reportFormData(t.db, property, "owner"))!;
     const keys = data.offMenuTrades.map((trade) => trade.key);
-    expect(keys).toHaveLength(18);
+    expect(keys).toHaveLength(19);
     expect(keys.at(-1)).toBe("other");
     expect(data.offMenuTrades.at(-1)!.label).toBe("Not sure");
-    expect(keys).toEqual(expect.arrayContaining(["cleaner", "window_cleaner", "gardener", "builder", "painter", "roofer", "pest_control", "carpet_cleaner", "pool_spa", "drainage_septic"]));
+    expect(keys).toEqual(expect.arrayContaining(["cleaner", "window_cleaner", "gardener", "builder", "painter", "roofer", "pest_control", "carpet_cleaner", "pool_spa", "drainage_septic", "glazier"]));
     // No two choices read the same.
-    expect(new Set(data.offMenuTrades.map((trade) => trade.label)).size).toBe(18);
+    expect(new Set(data.offMenuTrades.map((trade) => trade.label)).size).toBe(19);
   });
 });
 

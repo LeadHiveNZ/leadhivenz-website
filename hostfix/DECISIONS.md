@@ -238,6 +238,19 @@ email: "that throws me out of the original email". Joe's decision: owners tap to
 
 ---
 
+## 2026-12-03 (second entry) — Glazier is a trade
+
+Joe, 3 December 2026: a Queenstown glazier put his hand up (as "Other"), and glaziers must be able to sign up.
+
+- New trade `glazier` ("Glazier") in `config/trades.ts`, no licence and no LBP needed. The same key is on both
+  website forms (hand-up and /tradies/join). Owners can now pick "Glazier" for work off the menu.
+- Glazing work is quote-first: the off-menu call-out, then the glazier's own price for the glass, approved by the
+  owner. No fixed hourly rate (not one of the four rated trades).
+- NO glazier menu items yet. Proposed items (GL-01 make safe and measure, GL-02 measure and quote) wait for Joe's
+  yes and a price from a local glazier. GD-01 stays a handyman item, switched off.
+
+---
+
 ## 2026-12-03 — The owner's own tradie has no 15-minute timer
 
 The founder, 3 Dec 2026: "with the owners, it doesn't go to the next person if their tradie doesn't go within 15
