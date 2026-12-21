@@ -9,6 +9,24 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-21 — Response times are promised from the day a town opens; plumbing is not called a fixed price
+
+Joe asked on 21 December 2026 to lock in the fixes from a full test of the app. The public owner pages promised "on site
+within 24 hours, or 4 when it's urgent" in Queenstown and Wānaka while neither town is open and Wānaka has no approved
+plumber (supply first), and showed plumbing as a fixed price with "no call-out fee on top" after plumbing became the
+call-out and first hour, then an hourly rate (2026-12-07).
+
+- New content placeholder `{{once_open}}` (`contentTokens` in `src/lib/content.ts`): empty once a market is live, and
+  " from the day we open in <town>" before that. Every response-time promise in `content/landing-owner.md` carries it, and
+  the 24h stat on the owner page says the same.
+- The owner page and the price list email say plumbing prices are the call-out and the first hour on site, with extra
+  time at a fixed hourly rate. The preview is titled "Prices for the common jobs", not "Fixed prices".
+- "What does it cost to join?" says the card is added once bookings open (pre-launch takes no card).
+- The old founding-deposit return page no longer links back to "the founding member offer" (dropped 17 Nov).
+- Texts: the pages still say owners get texts. ClickSend is being switched on at the same time (Joe, 21 Dec).
+
+---
+
 ## 2026-12-09 — The privacy statement names HOSTFIX LIMITED and says how verification documents are held
 
 HOSTFIX LIMITED was incorporated on 3 December 2026 (company 9476293, NZBN 9429054128989, registered office 5 Bovett

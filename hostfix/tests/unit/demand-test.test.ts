@@ -261,6 +261,7 @@ describe("the price list", () => {
   it("states every other charge with the market's own numbers", () => {
     expect(priceListNotes(launchMarket)).toEqual([
       "This is what your card is charged when the job is done, GST included. No call-out fee on top.",
+      "Plumbing prices are the call-out and the first hour on site. If it takes longer, extra time is at a fixed hourly rate, shown in the app.",
       "Need someone within 4 hours? Add NZ$50 and the tradie drops what they are doing, plus NZ$140 outside working hours (7am to 4:30pm, Monday to Friday).",
       "Not on the list? NZ$225 for a tradie to come and look, then a quote. Nothing over NZ$600 starts without your yes.",
       // DECISIONS.md, 2026-11-23: the parts rule, never "at cost" and never "retail".

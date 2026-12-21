@@ -189,8 +189,9 @@ export function OwnerLanding({ data }: { data: PublicMarket }) {
   const menu: MenuPreview | null =
     items.length > 0
       ? {
-          title: "Fixed prices for the common jobs",
-          note: `What your card is charged when the job is done, ${market.taxName} included. No call-out fee on top. ${data.menu.length > items.length ? `These are ${items.length} of the ${data.menu.length} jobs on the menu: the full list comes as soon as you ask for it.` : ""}`.trim(),
+          title: "Prices for the common jobs",
+          // DECISIONS.md, 2026-12-07: a plumbing price is the call-out and the first hour, then an hourly rate.
+          note: `What your card is charged when the job is done, ${market.taxName} included. No call-out fee on top.${items.some((item) => item.trade === "plumber") ? " Plumbing prices are the call-out and the first hour on site; extra time is at a fixed hourly rate." : ""} ${data.menu.length > items.length ? `These are ${items.length} of the ${data.menu.length} jobs on the menu: the full list comes as soon as you ask for it.` : ""}`.trim(),
           currency: market.currency,
           showPrices: true,
           priceLabel: `Prices include ${market.taxName}`,
@@ -212,8 +213,9 @@ export function OwnerLanding({ data }: { data: PublicMarket }) {
           : "Free to join. Take the price list now, and we will let you know the day we open."
       }
       proof={[
-        { value: `${tier?.responseHours ?? 24}h`, label: "A tradie on site, at a two-hour time they give you when they accept" },
-        { value: String(data.menu.length || 25), label: "Common jobs at a fixed price, shown before you book" },
+        // DECISIONS.md, 2026-12-21: before a town opens, the response times say they start when it does.
+        { value: `${tier?.responseHours ?? 24}h`, label: `A tradie on site, at a two-hour time they give you when they accept${live ? "" : `, from the day we open in ${market.name}`}` },
+        { value: String(data.menu.length || 25), label: "Common jobs with the price shown before you book" },
         { value: `${tier?.urgentResponseHours ?? 4}h`, label: `When it is urgent: the tradie drops what they are doing, for ${money(market.urgentSurchargeCents)} more, not charged if they are late` },
       ]}
       phone={<OwnerPhone example={example(data)} />}

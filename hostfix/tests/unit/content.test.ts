@@ -172,6 +172,8 @@ describe("placeholders", () => {
       parts_included: "NZ$20",
       parts_limit: "NZ$150",
       payout_days: "5 to 6 working days",
+      // DECISIONS.md, 2026-12-21: Queenstown is not open yet, so every response time says it starts then.
+      once_open: " from the day we open in Queenstown",
       // DECISIONS.md, 2026-11-23: 500 basis points is 5%; the payout guarantee is 100000 cents, NZ$1,000.
       own_client_fee: "5%",
       payout_guarantee: "NZ$1,000",
@@ -192,6 +194,11 @@ describe("placeholders", () => {
     expect(contentTokens(noosa)).toMatchObject({ market: "Noosa", deposit: "A$59", essential: "A$109", urgent: "A$95", urgent_share: "A$80.75", approval_limit: "A$750" });
     // Australian card money clears faster than New Zealand's, so the page says so.
     expect(contentTokens({ ...noosa, country: "AU" as const }).payout_days).toBe("3 to 4 working days");
+  });
+
+  it("promises response times plainly once a town is open, and from opening day before that", () => {
+    expect(contentTokens({ ...launchMarket, stage: "live" as const }).once_open).toBe("");
+    expect(contentTokens({ ...launchMarket, stage: "waitlist" as const }).once_open).toBe(" from the day we open in Queenstown");
   });
 
   it("still fill in the prices after a membership has been replaced by one with a new short code", () => {
@@ -247,8 +254,8 @@ describe("the real landing page files", () => {
   it("the owner page says joining is free, and that you only pay for what you got (no missed-promise credit)", () => {
     const content = loadLanding("owner", launchMarket);
     expect(content.intro.flatMap((block) => (block.type === "list" ? block.items.map(plainText) : []))).toEqual([
-      "Free to join. Jobs at fixed prices, charged only when something is fixed",
-      "A tradie on site within 24 hours, or 4 when it's urgent. Late on an urgent job? You don't pay the urgent fee",
+      "Free to join. Prices shown before you book, charged only when the job is done",
+      "A tradie on site within 24 hours from the day we open in Queenstown, or 4 when it's urgent. Late on an urgent job? You don't pay the urgent fee",
       "Your cleaner and your guests can report a problem from their phone",
     ]);
     // DECISIONS.md, 2026-11-18: missing the time no longer credits the call-out. The owner pays for what actually happened.
@@ -260,7 +267,7 @@ describe("the real landing page files", () => {
     const questions = content.sections.find((section) => section.id === "questions")!;
     const asked = questions.blocks.map((block) => (block.type === "card" ? plainText(block.title) : ""));
     expect(asked).toContain("What does it cost to join?");
-    expect(JSON.stringify(questions)).toContain("Nothing. You add your property and a card, and you only pay the fixed price when a job is done.");
+    expect(JSON.stringify(questions)).toContain("Nothing. You add your property, and a card once bookings open. You only pay when a job is done.");
     const text = JSON.stringify(content).toLowerCase();
     expect(text).not.toContain("founding deposit");
     expect(text).not.toContain("month's membership");

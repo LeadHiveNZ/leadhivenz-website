@@ -1,9 +1,9 @@
 # The shower's leaking in {{market}}. Your guest checks in at three.
 
-One place for every trade your holiday home needs. A checked local tradie on site within 24 hours, or 4 hours when it's urgent, at a fixed price you see before you book.
+One place for every trade your holiday home needs: a checked local tradie on site within 24 hours{{once_open}}, or 4 hours when it's urgent, at a price you see before you book.
 
-- Free to join. Jobs at fixed prices, charged only when something is fixed
-- A tradie on site within 24 hours, or 4 when it's urgent. Late on an urgent job? You don't pay the urgent fee
+- Free to join. Prices shown before you book, charged only when the job is done
+- A tradie on site within 24 hours{{once_open}}, or 4 when it's urgent. Late on an urgent job? You don't pay the urgent fee
 - Your cleaner and your guests can report a problem from their phone
 
 ## Sound familiar?
@@ -23,11 +23,11 @@ One place for every trade your holiday home needs. A checked local tradie on sit
 
 ### Free to join. Pay per job.
 
-A tradie on site within 24 hours, at the fixed menu price. Need someone within 4 hours? Add {{urgent}} on the day and the tradie drops what they are doing. An emergency, within the hour, is {{emergency}} more, offered whenever a tradie is working. Either way, add {{after_hours}} when they come outside working hours.
+A tradie on site within 24 hours{{once_open}}, at the menu price. Need someone within 4 hours? Add {{urgent}} on the day and the tradie drops what they are doing. An emergency, within the hour, is {{emergency}} more, offered whenever a tradie is working. Either way, add {{after_hours}} when they come outside working hours.
 
 ---
 
-Jobs are charged at the fixed price when the job is done, GST included. Small parts up to {{parts_included}} are in the price. Other parts are charged at the tradie's price, including GST. Above {{parts_limit}} of parts, nothing is bought without your yes. Cancel free until the tradie arrives; after that, the call-out is charged. Not on the menu? {{callout}} for a tradie to come and look, then a quote. Nothing over {{approval_limit}} starts without your yes.
+Jobs are charged at the menu price when the job is done, GST included. Plumbing is priced for the call-out and the first hour on site: if it takes longer, extra time is at a fixed hourly rate, shown in the app. Small parts up to {{parts_included}} are in the price. Other parts are charged at the tradie's price, including GST. Above {{parts_limit}} of parts, nothing is bought without your yes. Cancel free until the tradie arrives; after that, the call-out is charged. Not on the menu? {{callout}} for a tradie to come and look, then a quote. Nothing over {{approval_limit}} starts without your yes.
 
 ## You only pay for what you got
 
@@ -49,7 +49,7 @@ Keep him. We're who you call when he doesn't pick up on a Saturday in July.
 
 ### What does it cost to join?
 
-Nothing. You add your property and a card, and you only pay the fixed price when a job is done.
+Nothing. You add your property, and a card once bookings open. You only pay when a job is done.
 
 ### Are jobs dearer through you?
 
@@ -61,7 +61,7 @@ Local tradies and cleaners we've checked and approved. Plumbing, gas, electrical
 
 ### Can you do the cleaning too?
 
-Yes. Turnover, entry and exit cleans at a fixed price by the size of the house, deep cleans, oven cleans and a clean-up after a party. Need it done before today's check-in? Book it as urgent for {{urgent}} more and a cleaner is on site within 4 hours. We also send window and carpet cleaners, gardeners, roofers, painters, builders, pest control, spa pool techs and drainlayers. Anything not on the price list yet is booked as a job not on the menu.
+Yes. Turnover, entry and exit cleans at a fixed price by the size of the house, deep cleans, oven cleans and a clean-up after a party. Need it done before today's check-in? Book it as urgent for {{urgent}} more and a cleaner is on site within 4 hours{{once_open}}. We also send window and carpet cleaners, gardeners, roofers, painters, builders, pest control, spa pool techs and drainlayers. Anything not on the price list yet is booked as a job not on the menu.
 
 ### Not sure who you need?
 
