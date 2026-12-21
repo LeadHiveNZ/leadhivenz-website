@@ -68,6 +68,7 @@ it when you change one.
 | The words of every text | `src/lib/notify/messages.ts` |
 | Stripe | `src/lib/payments/stripe-gateway.ts`, `product-events.ts`, `deposit.ts` |
 | The owner's invoice per job, in the tradie's name (HostFix as agent); GST only for a GST-registered tradie | `src/lib/billing/invoices.ts`, `/app/jobs/[id]/invoice` |
+| The tradie's copy of that invoice, and the month's Xero import files (sales invoices, HostFix fee bills) | `tradieJobInvoice` in `invoices.ts`, `src/lib/billing/xero.ts`, `/tradie/jobs/[id]/invoice`, `/tradie/pay/xero` |
 | The criminal record check noted before a first approval | `markRecordCheckSeen`, `setTradieStatus` in `src/lib/tradies/service.ts` |
 
 ### Rules that must not be broken

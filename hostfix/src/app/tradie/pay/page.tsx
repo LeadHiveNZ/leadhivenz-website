@@ -123,6 +123,12 @@ export default async function TradiePayPage({ searchParams }: { searchParams: Se
                     </span>
                     <span className="block text-sm text-muted">
                       Job price {money(line.jobPriceCents)} · {brand.name} fee {money(line.feeCents)}
+                      <span className="no-print">
+                        {" · "}
+                        <Link href={`/tradie/jobs/${line.jobId}/invoice`} className="font-semibold underline underline-offset-2">
+                          Invoice
+                        </Link>
+                      </span>
                     </span>
                   </span>
                   <span className="tabular shrink-0 text-right font-semibold text-ink">
@@ -134,6 +140,23 @@ export default async function TradiePayPage({ searchParams }: { searchParams: Se
             })}
           </ul>
         )}
+        <div className="no-print mt-5 rounded-xl bg-tint px-4 py-3">
+          <p className="font-semibold text-ink">Use Xero?</p>
+          <p className="mt-1 text-sm text-muted">
+            We send the owner the invoice in your name, so you never write one. These two files bring this month&rsquo;s {brand.name} jobs into Xero in one go,
+            by the date the owner paid: the sales invoices (Invoices, Import; choose &ldquo;Tax inclusive&rdquo;) and our fee as bills (Bills to pay, Import).
+            Your payout in the bank feed is the invoice less the fee.
+            {tradie.gstRegistered ? ` ${market.taxName} is on the full job price the owner paid, not just your payout. Our fee has no ${market.taxName} in it: ${brand.name} is not registered for ${market.taxName} yet.` : ""}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href={`/tradie/pay/xero?month=${month}&kind=sales`} className={smallButtonClass}>
+              Sales invoices for Xero
+            </a>
+            <a href={`/tradie/pay/xero?month=${month}&kind=fees`} className={smallButtonClass}>
+              {brand.name} fees for Xero
+            </a>
+          </div>
+        </div>
         <p className="mt-4 text-sm text-muted">
           {tradie.businessName}
           {tradie.gstRegistered && tradie.gstNumber ? `, ${market.taxName} number ${tradie.gstNumber}` : ""}. Amounts are what was paid to you after the platform fee.
