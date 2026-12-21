@@ -10,13 +10,13 @@ The NZ Google Ads account is connected through Windsor, so Claude pauses and res
 | :-- | :-- | :-- | :-- | :-- |
 | Fellow Electrical (Matt Stewart) | Electrician, Wellington | Fri 18 Dec | Mon 11 Jan | Joe told him: paused from 18 Dec, no charge. Resume Sun 10 Jan. |
 | Leading Phase Electrical (Tane Howe) | Electrician, Tauranga | Fri 18 Dec | Not returning | CANCELLING: Lauren (accounts) emailed 17 Dec, December is their last month. Joe had told Tane he is paused from 18 Dec with the full break free (before the cancel notice). Keep the campaign paused, no resume. Month 3 ($1,725) covers 28 Nov to 27 Dec, no Month 4. Tauranga electrician area is free to re-sell. Reply and final-billing decision with Joe. |
-| Savage Electrical (Ben Savage) | Electrician, Hamilton | Fri 18 Dec | Mon 18 Jan | Replied 17 Dec. Joe has not replied. Break is 4+ weeks, so billing is undecided (free pause is 2 weeks). Pause 18 Dec, resume Sun 17 Jan. |
+| Savage Electrical (Ben Savage) | Electrician, Hamilton | Fri 18 Dec | Mon 18 Jan | Replied 17 Dec. Joe has not replied. Billing settled by the 21 Dec Christmas rule (partner-rules.md): his break is one month, so it's free and added to the end of his month. Joe still needs to tell him. Pause 18 Dec, resume Sun 17 Jan. |
 | Stechman Plumbing (Lucy) | Plumber, Wellington | Wed 23 Dec | Mon 11 Jan | Lucy said on 7 Dec they shut 23 Dec to 11 Jan, but one team member may work through (to confirm). Not confirmed. Check on 23 Dec. |
 | Crestmark Construction (Nick) | Handyman, Auckland | Sat 19 Dec | Not set | Joe asked for Auckland leads to be paused on 19 Dec. Auckland Handyman campaign paused the same day. No reason or resume date given yet. |
 | Next Gen Electrical (Dylan) | Electrician, South Auckland | Sun 20 Dec | Not set | Joe asked for South Auckland Electrician to be paused. Campaign paused 20 Dec. No reason or resume date given yet. Joe confirmed 21 Dec: both Auckland campaigns stay off until he says. |
-| Jack Electrical (Jack McCarthy) | Electrician, Christchurch | Wed 23 Dec | Fri 15 Jan | Jack replied 17 Dec: off the tools 23 Dec to 15 Jan. Joe had the campaign paused early, on Mon 21 Dec. Joe has not replied to Jack yet. Break is 3+ weeks, so billing is undecided (free pause is 2 weeks). Resume Thu 14 Jan evening. |
+| Jack Electrical (Jack McCarthy) | Electrician, Christchurch | Wed 23 Dec | Fri 15 Jan | Jack replied 17 Dec: off the tools 23 Dec to 15 Jan. Joe had the campaign paused early, on Mon 21 Dec. Joe has not replied to Jack yet. Billing settled by the 21 Dec Christmas rule (partner-rules.md): free, added to the end of his month. Resume Thu 14 Jan evening. |
 
-Billing: the free pause is up to 2 weeks and the time off is added to the end of the client's month. Joe pushed Stechman's invoice due date from Fri 18 Dec to Fri 25 Dec on 17 Dec.
+Billing: from 21 Dec the rules are in partner-rules.md. Christmas pauses follow the tradie's own shutdown dates, free, with the time added to the end of their month. Past a month, they pay as normal to keep their area. Joe pushed Stechman's invoice due date from Fri 18 Dec to Fri 25 Dec on 17 Dec.
 
 ## Staying on
 
