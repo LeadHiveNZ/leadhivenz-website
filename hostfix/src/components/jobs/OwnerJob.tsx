@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { OwnerCertificates } from "./Certificates";
-import { answerLater, answerQuote, cancelOwnerJob, confirmJob, goAhead, objectNotDescribed, reportProblem, stepDownToUrgent, tradieNotHere } from "@/app/actions/owner";
+import { answerLater, answerQuote, cancelOwnerJob, confirmJob, goAhead, objectNotDescribed, reportProblem, stepDownToUrgent, tradieNotHere, tryNextTradieAction } from "@/app/actions/owner";
 import { ActionForm, Area } from "@/components/forms/ActionForm";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { buttonClass, secondaryButtonClass } from "@/components/forms/styles";
@@ -25,7 +25,7 @@ import { ownerCheckWords, type CheckFlag } from "@/lib/jobs/checks";
 import { BeforeAfter, CostLines, Deadline, History, JobStatus, Panel, PhotoGrid } from "./JobParts";
 import { urgencyName } from "@/lib/jobs/pricing";
 
-export type OwnerJobFlash = { sent?: boolean; already?: boolean; cancelled?: boolean; answered?: boolean; told?: boolean; waiting?: boolean; absent?: boolean; confirmed?: boolean; stepped?: boolean };
+export type OwnerJobFlash = { sent?: boolean; already?: boolean; cancelled?: boolean; answered?: boolean; told?: boolean; waiting?: boolean; absent?: boolean; confirmed?: boolean; stepped?: boolean; next?: boolean };
 
 type Props = {
   view: JobView;
@@ -47,7 +47,9 @@ function explain(view: JobView): string {
     case "offering":
       return view.laterTime
         ? `${view.laterTime.tradieName} can't make it in time and has suggested a later time. Your answer is below.`
-        : "We are offering this job to our tradies now. You will get a text when one takes it.";
+        : view.priorityHold
+          ? `We've sent this to ${view.priorityHold.tradieName} first, because they know your place. It waits for their answer.`
+          : "We are offering this job to our tradies now. You will get a text when one takes it.";
     case "unfilled":
       return "Our team is arranging a tradie for you. You will get a text when one is booked.";
     case "accepted":
@@ -57,7 +59,11 @@ function explain(view: JobView): string {
     case "awaiting_approval":
       return "The tradie has found more to do and needs your answer before starting.";
     case "completed":
-      if (job.outcome === "no_access") return "The tradie could not get into the property, so only the call-out is charged.";
+      if (job.outcome === "no_access") {
+        // The calls they tried first (DECISIONS.md, 2026-12-04) are listed with their times in the history below.
+        const calls = view.callsTried.length;
+        return `The tradie could not get into the property${calls > 0 ? ` and tried calling ${calls === 1 ? "once" : `${calls} times`} (see the history below)` : ""}, so only the call-out is charged. Check the access notes for this property are right.`;
+      }
       if (job.outcome === "diagnosis_only") return "The tradie came and looked. The extra work did not go ahead, so only the call-out is charged.";
       return "Finished.";
     case "cancelled":
@@ -115,6 +121,11 @@ export function OwnerJob({ view, now, code, flash = {}, prices }: Props) {
       )}
       {flash.answered && (
         <Notice tone="good" title="Thanks, the tradie has been told" />
+      )}
+      {flash.next && (
+        <Notice tone="good" title={`Sent to the next ${brand.name} tradie`}>
+          We&rsquo;ll let you know when one takes it. Your own tradie can still take it if nobody else has, with no mark against them.
+        </Notice>
       )}
       {flash.waiting && (
         <Notice tone="good" title="Done: they will come at the time they suggested">
@@ -215,7 +226,9 @@ export function OwnerJob({ view, now, code, flash = {}, prices }: Props) {
               Yes, send a tradie{prices?.standard ? ` · ${fmt(prices.standard.ownerCents)}` : ""}
             </SubmitButton>
             <p className="text-center text-sm text-muted">On site within {prices?.standard?.responseHours ?? job.responseHours} hours.</p>
-            {prices?.noCover ? (
+            {prices?.freeQuote ? (
+              <p className="text-center text-sm text-muted">The visit to quote is free. Nothing is charged unless you say yes to their price.</p>
+            ) : prices?.noCover ? (
               <p className="text-center text-sm text-muted">{prices.noCover} Urgent and emergency are not available until then.</p>
             ) : (
               <>
@@ -251,6 +264,23 @@ export function OwnerJob({ view, now, code, flash = {}, prices }: Props) {
               Switch to within {market.tiers.find((tier) => tier.key === job.tierKey)?.urgentResponseHours ?? 4} hours · {fmt(Math.max(0, activeTotal - stepDownSaving(market)))}
             </SubmitButton>
             <p className="text-center text-sm text-muted">If you do nothing, we keep looking for someone within the hour, and our team is ringing round.</p>
+          </ActionForm>
+        </Card>
+      )}
+
+      {view.priorityHold && !view.laterTime && job.status === "offering" && (
+        <Card className="border-brand/30 sm:p-6">
+          <SectionTitle>Waiting for {view.priorityHold.tradieName}</SectionTitle>
+          <p className="text-ink">
+            Sent to them at {formatDeadline(view.priorityHold.sentAt, now, market.timezone)}. They know your place, so there is no time limit: it waits
+            until they take it, suggest another time, or pass.
+          </p>
+          <ActionForm action={tryNextTradieAction} className="mt-4 space-y-2.5">
+            {which}
+            <SubmitButton variant="secondary" pendingLabel="Sending..." className="w-full">
+              Try the next {brand.name} tradie
+            </SubmitButton>
+            <p className="text-center text-sm text-muted">Only if they haven&rsquo;t answered and you&rsquo;d rather not wait.</p>
           </ActionForm>
         </Card>
       )}

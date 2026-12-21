@@ -5,7 +5,7 @@ import { listUploads, type Upload } from "@/lib/files/uploads";
 import { formatMoney } from "@/lib/money";
 import type { Property } from "@/lib/properties/service";
 import { formatDeadline } from "@/lib/time";
-import { waitingLaterTime, type LaterTime } from "@/lib/dispatch/cascade";
+import { heldOffer, waitingLaterTime, type HeldOffer, type LaterTime } from "@/lib/dispatch/cascade";
 import { brand } from "@config/brand";
 import { windowBetween } from "./arrival";
 import { isRush } from "./pricing";
@@ -16,6 +16,7 @@ import { listParts, type JobPart } from "./parts";
 import { liveHold } from "@/lib/billing/card-holds";
 import { getBilling } from "@/lib/owners/service";
 import { depositNeeded } from "./work";
+import { callsTried, type CallTried } from "./no-access";
 import type { Job, JobLine, Quote, StatusTone } from "./types";
 
 /**
@@ -81,6 +82,8 @@ export type JobView = {
   money: JobMoney;
   /** The owner's chosen tradie has suggested a later time and is waiting for the owner's answer. */
   laterTime: LaterTime | null;
+  /** Waiting for the owner's own tradie, who has no time limit (DECISIONS.md, 2026-12-03). Not shown to a tradie. */
+  priorityHold: HeldOffer | null;
   /** Parts on the job (DECISIONS.md, 2026-11-20). For an owner, without the receipt itself. */
   parts: JobPart[];
   /** The parts receipts. Staff only: an owner never sees a receipt, and a tradie sees their own on the part. */
@@ -89,6 +92,8 @@ export type JobView = {
    * Big work waiting on its 50% deposit (DECISIONS.md, 2026-11-23, second entry): how much, how it is being paid, and
    * (for the owner) whether a bank account is saved. Null when no quote waiting needs one.
    */
+  /** Calls the tradie tapped from the "could not get in" box (DECISIONS.md, 2026-12-04), oldest first. */
+  callsTried: CallTried[];
   deposit: {
     quoteId: string; amountCents: number; status: "to_pay" | "charging" | "processing" | "failed"; method: "bank" | "card" | null;
     lastError: string | null; bankSaved: boolean; bankLabel: string | null;
@@ -136,7 +141,13 @@ function describe(row: AuditRow, audience: Audience, job: Job, market: Market): 
       return entry(audience === "owner" ? `You asked us to send it to another ${brand.name} tradie` : "The owner asked for someone sooner", "waiting");
     case "job.later_time_expired":
       return entry(audience === "tradie" ? "The owner did not answer in time" : `No answer in time, so we've sent it to another ${brand.name} tradie`, "waiting");
+    case "job.priority_skipped":
+      if (audience === "tradie") return null;
+      return entry(audience === "owner" ? `You asked us to try the next ${brand.name} tradie` : `The owner asked to try the next tradie: ${str(d.tradie) || "their own tradie"} had not answered`, "waiting");
     case "job.not_taken_yet":
+      if (audience !== "tradie" && d.held_for) {
+        return entry(audience === "owner" ? `${str(d.held_for)} hasn't answered yet` : `Still waiting for the owner's own tradie, ${str(d.held_for)}`, "alert", audience === "owner" ? `Keep waiting, or try the next ${brand.name} tradie.` : null);
+      }
       return audience === "tradie" ? null : entry(audience === "owner" ? "No tradie has taken it yet: our team is ringing round" : "Nobody has taken it yet: ring round", "alert", audience === "owner" ? "You pay nothing unless a tradie does the job." : null);
     case "job.surcharge_dropped": {
       const parts = [d.urgent ? "urgent" : null, d.emergency ? "emergency" : null, d.after_hours ? "after-hours" : null].filter(Boolean).join(" and ");
@@ -165,6 +176,11 @@ function describe(row: AuditRow, audience: Audience, job: Job, market: Market): 
         audience === "tradie" ? "You accepted the job" : `${str(d.tradie) || "A tradie"} accepted`, "active",
         audience === "staff" ? `By ${str(d.via)}${d.late ? ", after their 15 minutes" : ""}.${when ? ` ${when}` : ""}` : when,
       );
+    }
+    case "job.call_tried": {
+      const who = d.to === "owner" ? (audience === "owner" ? "you" : `the owner${str(d.name) ? `, ${str(d.name)}` : ""}`) : str(d.name) || "the on-site contact";
+      const title = audience === "tradie" ? `You called ${who}` : `${audience === "owner" ? "The tradie" : "Tradie"} tried calling ${who}`;
+      return entry(title, "alert", audience === "staff" && str(d.phone) ? str(d.phone) : audience === "owner" ? "From the property, about getting in." : null);
     }
     case "job.en_route":
       return entry(audience === "tradie" ? "You set off" : "Tradie on the way", "active");
@@ -321,8 +337,10 @@ export async function loadJobView(db: Db, job: Job, audience: Audience): Promise
       payoutWaitsCents: o && ["waiting", "due"].includes(o.rest_status ?? "") ? Number(o.waits_cents ?? 0) : 0,
     },
     laterTime: audience === "tradie" ? null : await waitingLaterTime(db, job.id),
+    priorityHold: audience === "tradie" || job.status !== "offering" ? null : await heldOffer(db, job.id),
     parts: (await listParts(db, job.id)).map((part) => (audience === "owner" ? { ...part, receiptUploadId: null, receiptTotalCents: null, amountCents: 0, tradieCents: 0 } : part)),
     receipts: audience === "staff" ? uploads.filter((upload) => upload.kind === "receipt") : [],
+    callsTried: await callsTried(db, job.id),
     deposit: await depositView(db, job, quotes, audience, context.market),
   };
 }

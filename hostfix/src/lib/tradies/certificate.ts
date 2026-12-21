@@ -3,6 +3,7 @@ import { now } from "@/lib/clock";
 import type { Db } from "@/lib/db/types";
 import type { FileStore } from "@/lib/files/store";
 import { checkFile, listUploads, newStorageKey, type Upload } from "@/lib/files/uploads";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * THE PUBLIC LIABILITY CERTIFICATE (DECISIONS.md, 2026-11-17). A tradie must
@@ -60,7 +61,7 @@ export async function saveInsuranceCertificate(
   try {
     await files.put(storageKey, input.bytes, input.contentType);
   } catch (error) {
-    console.error("[certificate] storing a certificate failed:", error instanceof Error ? error.message : error);
+    await reportFailure({ area: "Photos and documents", what: "Saving an insurance certificate failed", effect: "A tradie's insurance certificate was not saved.", error });
     return { ok: false, reason: "The certificate could not be saved just now. Please try again." };
   }
   const uploadId = await recordInsuranceCertificate(db, owner, {

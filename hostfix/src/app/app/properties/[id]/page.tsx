@@ -30,6 +30,7 @@ import { paymentsProblem } from "@/lib/payments";
 import { membershipLabel } from "@/lib/properties/display";
 import { getPortfolio, openPortfolio } from "@/lib/properties/portfolio";
 import { addressLine, getProperty } from "@/lib/properties/service";
+import { displayPhone } from "@/lib/phone";
 import { qrSvg } from "@/lib/qr";
 import { mapTiles } from "@/lib/maps/tiles";
 import { PinCard } from "@/components/properties/PinCard";
@@ -455,7 +456,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
       {/* DETAILS */}
       {property.pinConfirmedAt && <PinCard property={property} centre={market.mapCentre} tiles={mapTiles()} />}
 
-      <Reveal label="Address, access notes and guest reports" open={Boolean(query.edit)}>
+      <Reveal label="Address, access, who to call and guest reports" open={Boolean(query.edit)}>
         <ActionForm action={saveProperty} className="space-y-4">
           <input type="hidden" name="propertyId" value={property.id} />
           <Field label="Name" name="name" required maxLength={80} defaultValue={property.name} />
@@ -467,6 +468,26 @@ export default async function PropertyPage({ params, searchParams }: { params: P
           </div>
           <AreaPicker areas={market.areas} defaultValue={property.area} />
           <Area label="How does a tradie get in?" name="accessNotes" rows={4} maxLength={1500} defaultValue={property.accessNotes} hint="Only shown to the tradie who takes a job, never before. If the tradie can't get in, the call-out is charged, so keep it right. Changing a code after a job is up to you." />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label="If the tradie can't get in, who should they call? (optional)"
+              name="siteContactName"
+              maxLength={80}
+              defaultValue={property.siteContactName}
+              placeholder="Sarah, property manager"
+              hint="Leave empty and they call you."
+            />
+            <Field
+              label="Their phone"
+              name="siteContactPhone"
+              type="tel"
+              inputMode="tel"
+              maxLength={40}
+              defaultValue={property.siteContactPhone ? displayPhone(property.siteContactPhone) : ""}
+              placeholder="021 123 4567"
+              hint="Only shown to the tradie who has a job here, while it is under way."
+            />
+          </div>
           <Area label="Anything a tradie should know to stay safe?" name="hazards" rows={3} maxLength={3000} defaultValue={property.hazards} placeholder="Steep drive, roof access, asbestos in an older home, a dog, a fragile deck..." hint="Shown to tradies before they accept, so they can come prepared. Under health and safety law we share the duty to warn them of hazards you know of. Hazards tradies find are added here too." />
           <Tick
             name="guestAutoDispatch"

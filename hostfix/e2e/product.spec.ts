@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 import { E2E } from "../playwright.config";
 
 /**
@@ -554,10 +554,45 @@ test("a new owner joins free, adds a card and gets their QR card", async ({ page
   await expect(shown(page, "Monthly membership")).toHaveCount(0);
 });
 
+test("an owner taps the link in the sign-in email and lands back where they were, in another browser", async ({ page, browser }) => {
+  // Jo's problem (DECISIONS.md, 2026-12-04): the email app opens links in its own browser, which never saw the
+  // sign-in page. The link must work there on its own and take her to the page she was trying to reach.
+  await open(page, "/app/billing");
+  await page.waitForURL(/sign-in\?next=/);
+  await ready(page);
+  await page.getByLabel(/Email or mobile/).fill("sam@example.com");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL(/sign-in\/code/);
+  await ready(page);
+  await expect(shown(page, "Check your email").first()).toBeVisible();
+  const link = await page.locator("[data-demo-link]").getAttribute("href");
+  expect(link).toMatch(/^\/s\/[A-Za-z0-9]{24}$/);
+
+  const emailApp = await browser.newContext({ ...devices["Pixel 7"], baseURL: BASE });
+  const inEmail = await emailApp.newPage();
+  await inEmail.goto(`${BASE}${link}`);
+  await ready(inEmail);
+  // Opening the link signs nobody in: virus checkers open links too.
+  await expect(shown(inEmail, "Sign in to HostFix").first()).toBeVisible();
+  await expect(shown(inEmail, "We will take you back to the page you were on.").first()).toBeVisible();
+  await inEmail.getByRole("button", { name: "Sign me in" }).click();
+  await inEmail.waitForURL(/\/app\/billing/);
+  await ready(inEmail);
+
+  // Used once, it is gone, and so is the code that came with it.
+  await inEmail.goto(`${BASE}${link}`);
+  await ready(inEmail);
+  await expect(shown(inEmail, "That link did not work").first()).toBeVisible();
+  await emailApp.close();
+  await page.getByLabel("Six-digit code").fill((await page.locator("[data-demo-code]").innerText()).trim());
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.locator('form [role="alert"]').first()).toContainText("That code has run out.");
+});
+
 test("a tradie signs in with their mobile, adds bank details and their insurance", async ({ page }) => {
   await open(page, "/sign-in?next=/tradie/profile");
   await page.getByLabel(/Email or mobile/).fill("021 123 4506");
-  await page.getByRole("button", { name: "Send me a code" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL(/sign-in\/code/);
   await ready(page);
   const code = (await page.locator("[data-demo-code]").innerText()).trim();

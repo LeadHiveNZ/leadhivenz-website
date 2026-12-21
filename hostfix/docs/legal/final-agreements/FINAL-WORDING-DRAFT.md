@@ -149,6 +149,16 @@ Everything not listed here stays as it is on the site today.
 
 ---
 
+### Both agreements: could not get in (added 4 December 2026, DECISIONS.md 2026-12-04)
+
+Owner terms, add after "If the tradie can't get in, the call-out is charged": *"Before that, the tradie calls the
+person you named for the property as who to call, or you, from the app, and waits 10 minutes. Each call is shown on
+the job. Keep the access notes and that number right."*
+
+Tradie agreement, replace the "Could not get in" line: *"If you cannot get in, call the contact shown in the app
+(the button records the call) and wait 10 minutes from Arrived. Then tap Could not get in with a photo, and you are
+paid the call-out."*
+
 ## What has to be true before the final version is sent
 
 | Item | State on 3 December 2026 |

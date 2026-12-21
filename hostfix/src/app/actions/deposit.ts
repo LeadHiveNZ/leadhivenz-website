@@ -7,6 +7,7 @@ import { currentLead } from "@/lib/leads/current";
 import { currentMarket, foundingSpotsTaken, spotsLeft } from "@/lib/leads/founding";
 import { DepositNotAllowedError, startDepositCheckout } from "@/lib/payments/deposit";
 import { getStore } from "@/lib/store";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * Runs when an owner presses "Take a founding spot" on the thank-you page (or
@@ -33,7 +34,7 @@ export async function startDeposit(): Promise<void> {
     }
   } catch (error) {
     if (!(error instanceof DepositNotAllowedError)) {
-      console.error("[deposit] could not start the card payment:", error instanceof Error ? error.message : error);
+      await reportFailure({ area: "Payments", what: "Starting a card payment failed", effect: "Someone pressed to pay and got an error instead of the Stripe payment page.", error });
     }
     redirect("/owners/thanks?deposit=unavailable");
   }

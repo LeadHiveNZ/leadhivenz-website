@@ -67,6 +67,13 @@ export type Property = {
   hazards: string;
   /** The key of the market's service area it is in (DECISIONS.md, 2026-11-26). Null: none matched; offered to every tradie. */
   area: string | null;
+  /**
+   * Who to call if a tradie cannot get in: a manager, cleaner or key holder (DECISIONS.md, 2026-12-04). Both empty:
+   * the owner is called. The phone is stored in international form (+6421...). Shown only to the tradie who has a job
+   * here, while it is under way, the same as the owner's own number.
+   */
+  siteContactName: string;
+  siteContactPhone: string;
 };
 
 export type PinSource = "looked_up" | "owner_moved" | "none";
@@ -80,6 +87,7 @@ type PropertyRow = {
   portfolio_id: string | null;
   pin_lat?: number | string | null; pin_lng?: number | string | null; pin_source?: PinSource | null;
   pin_confirmed_at?: Date | null; pin_lookup_at?: Date | null; hazards?: string | null; area?: string | null;
+  site_contact_name?: string | null; site_contact_phone?: string | null;
 };
 
 const date = (value: Date | null) => (value ? new Date(value) : null);
@@ -99,6 +107,8 @@ export function rowToProperty(row: PropertyRow): Property {
     pinLookupAt: date(row.pin_lookup_at ?? null),
     hazards: row.hazards ?? "",
     area: row.area ?? null,
+    siteContactName: row.site_contact_name ?? "",
+    siteContactPhone: row.site_contact_phone ?? "",
   };
 }
 
@@ -244,9 +254,32 @@ export async function setPropertyAreaForStaff(db: Db, propertyId: string, area: 
   return rows[0] ? rowToProperty(rows[0]) : null;
 }
 
+/** The longest the access notes may be: the same limit as the owner's own form (src/app/actions/owner.ts). */
+export const ACCESS_NOTES_MAX = 3000;
+
+/**
+ * Staff add access details to a property the owner already has (4 Dec 2026): a manager sends back the property
+ * details sheet for places already on their account, and the paste on the admin owner page adds the new details
+ * under what is there, never in place of it. Details already in the notes are not added twice, so pasting the same
+ * list again changes nothing. Says what happened: added, already there (or nothing to add), or too long to fit.
+ */
+export async function addAccessNotesForStaff(db: Db, property: Property, notes: string, actor: string): Promise<"added" | "already_there" | "too_long"> {
+  const extra = notes.trim();
+  const fold = (value: string) => value.toLowerCase().replace(/\s+/g, " ").trim();
+  if (!extra || fold(property.accessNotes).includes(fold(extra))) return "already_there";
+  const combined = property.accessNotes.trim() ? `${property.accessNotes.trim()}\n${extra}` : extra;
+  if (combined.length > ACCESS_NOTES_MAX) return "too_long";
+  await db.query("update public.properties set access_notes = $3 where id = $1::uuid and owner_id = $2::uuid", [property.id, property.ownerId, combined]);
+  await audit(db, { actor, action: "property.access_notes_added", entity: "property", entityId: property.id, detail: { added_letters: extra.length } });
+  return "added";
+}
+
 export type PropertyPatch = Partial<Pick<PropertyInput, "name" | "addressLine1" | "addressLine2" | "suburb" | "postcode" | "accessNotes" | "hazards" | "area">> & {
   guestAutoDispatch?: boolean;
   spendLimitCents?: number | null;
+  /** Who to call if a tradie cannot get in (DECISIONS.md, 2026-12-04). The phone already in international form, or empty. */
+  siteContactName?: string;
+  siteContactPhone?: string;
 };
 
 export async function updateProperty(db: Db, ownerId: string, propertyId: string, patch: PropertyPatch): Promise<Property | null> {
@@ -268,6 +301,7 @@ export async function updateProperty(db: Db, ownerId: string, propertyId: string
     `update public.properties set
         name = $3, address_line1 = $4, address_line2 = $5, suburb = $6, postcode = $7, access_notes = $8,
         guest_auto_dispatch = $9, spend_limit_cents = $10, hazards = $12, area = $13,
+        site_contact_name = $14, site_contact_phone = $15,
         pin_lat = case when $11::boolean then null else pin_lat end,
         pin_lng = case when $11::boolean then null else pin_lng end,
         pin_source = case when $11::boolean then 'none' else pin_source end,
@@ -288,6 +322,8 @@ export async function updateProperty(db: Db, ownerId: string, propertyId: string
       moved,
       patch.hazards === undefined ? current.hazards : patch.hazards.trim().slice(0, 3000),
       area,
+      patch.siteContactName === undefined ? current.siteContactName : patch.siteContactName.trim().slice(0, 80),
+      patch.siteContactPhone === undefined ? current.siteContactPhone : patch.siteContactPhone.trim(),
     ],
   );
   await audit(db, { actor: `owner:${ownerId}`, action: "property.updated", entity: "property", entityId: propertyId, detail: { fields: Object.keys(patch), pin_cleared: moved && current.pin !== null } });

@@ -15,15 +15,15 @@ export default function SignInPage({ searchParams }: { searchParams: SearchParam
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-10 sm:py-16">
       <h1 className="display text-4xl text-ink">Sign in</h1>
-      <p className="mt-2 text-muted">Enter your email or mobile and we will send you a six-digit code. There is no password to remember.</p>
+      <p className="mt-2 text-muted">Enter your email and we will email you a button to tap to sign in. There is no password to remember.</p>
       <div className="mt-6 rounded-3xl border border-line bg-surface p-5 shadow-sm sm:p-7">
         <ActionForm action={startSignIn}>
           <Suspense fallback={null}>
             <Next searchParams={searchParams} />
           </Suspense>
           <Field label="Email or mobile number" name="identifier" autoComplete="username" required maxLength={254} placeholder="you@example.com or 021 123 4567" />
-          <SubmitButton pendingLabel="Sending your code..." className="w-full">
-            Send me a code
+          <SubmitButton pendingLabel="Sending..." className="w-full">
+            Continue
           </SubmitButton>
         </ActionForm>
       </div>

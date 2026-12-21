@@ -13,7 +13,7 @@ import { confirmPin } from "@/lib/properties/pin";
 import type { Property } from "@/lib/properties/service";
 import { flagCounts, recentFlags, tradieTrust } from "@/lib/tradies/reliability";
 import { testDb } from "./db";
-import { arrive, auditActions, gatewayFor, HOUSE, liveMarket, logJob, makeOwner, makeProperty, makeTradie, MONDAY_10AM, offersFor, openExceptions, photo, messagesTo } from "./factory";
+import { arrive, auditActions, gatewayFor, HOUSE, liveMarket, logJob, makeOwner, makeProperty, makeTradie, MONDAY_10AM, offersFor, openExceptions, photo, messagesTo, calledAndWaited } from "./factory";
 
 /**
  * IS THE JOB REALLY DONE? (DECISIONS.md, 2026-11-19)
@@ -289,12 +289,15 @@ describe("time on site", () => {
     const look = await doJob(s, await accepted(s, s.property, { menuItemId: null, offMenuTrade: "plumber", offMenuTitle: "Noise in the pipes" }), { minutes: 2 });
     expect(look).toMatchObject({ outcome: "diagnosis_only", minutesOnSite: 2, checkFlags: [] });
 
+    // "Could not get in" waits 10 minutes (DECISIONS.md, 2026-12-04), so the shortest time is checked against 20.
+    await liveMarket(t.db, { min_minutes_on_site: 20 });
     const locked = await accepted(s, s.property, { code: "PL-03" });
     setTestNow(addHours(MONDAY_10AM, 3));
     await arrive(t.db, locked.id, s.tradie.tradieId, HOUSE);
     setTestNow(addMinutes(addHours(MONDAY_10AM, 3), 1));
+    await calledAndWaited(t.db, locked.id, s.tradie.tradieId);
     const result = await reportNoAccess(t.db, locked.id, s.tradie.tradieId, { note: "Lockbox code did not work, nobody answering.", uploadIds: [await photo(t.db, `tradie:${s.tradie.tradieId}`)], ...HOUSE });
-    expect(result).toMatchObject({ ok: true, job: { outcome: "no_access", minutesOnSite: 1, checkFlags: [] } });
+    expect(result).toMatchObject({ ok: true, job: { outcome: "no_access", minutesOnSite: 11, checkFlags: [] } });
   });
 });
 

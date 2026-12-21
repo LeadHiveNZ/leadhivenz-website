@@ -45,12 +45,14 @@ it when you change one.
 | Emergency (within the hour, everyone at once), the step-down to urgent; each tradie's own hours, a standard job waiting for them | `stepDownEmergencies`/`switchToUrgent`/`offerWaitingJobs` in `src/lib/dispatch/cascade.ts`, `eligibleTradies` in `src/lib/tradies/service.ts` |
 | Who is on right now (Urgent and Emergency only offered then), after-hours cover per trade | `src/lib/tradies/cover.ts` |
 | The trades, which need a licence, which need an LBP number | `config/trades.ts` |
+| A tradie working in more than one town: home town, other towns, and the one question every network rule asks | `worksIn`, `tradieMarkets`, `setTradieMarkets` in `src/lib/tradies/service.ts`, `tradies.also_markets` |
 | Service areas (no travel charge): each market's areas, a property's area from its suburb, the areas a tradie covers | `src/lib/markets/areas.ts`, `areas` in `config/markets.ts`, `setTradieAreas` and the `area` criterion in `src/lib/tradies/service.ts` |
 | Pre-launch: who can join, what is open before a market is live, the words, the one email on go-live | `src/lib/markets/stage.ts`, `src/lib/markets/launch.ts`, `markets.pre_launch`, `src/lib/owners/card-pages.ts` |
 | Everything the clock drives | `src/lib/dispatch/tick.ts`, called by `/api/cron/tick` |
 | Charging, paying tradies, credits, disputes, refunds | `src/lib/billing/settle.ts` |
 | Memberships and referrals | `src/lib/properties/service.ts` |
 | The dispatcher's queue | `src/lib/ops/exceptions.ts` |
+| Emailing Joe when the app itself fails (a crash, the timer, Stripe, a sign-in email), once an hour per problem | `src/lib/ops/failures.ts`, `src/instrumentation.ts` |
 | Arrival windows, surcharges settled at Arrived, distances | `src/lib/jobs/arrival.ts` |
 | The checks on every finished job: location at both taps, photos, time on site, the flags | `src/lib/jobs/checks.ts` |
 | A flagged job: the owner's answer, the 48 hours, trusted tradies, the dispatcher's Approve or Hold | `src/lib/jobs/confirm.ts` |
@@ -110,7 +112,9 @@ it when you change one.
   pair (one tradie, one property, made by an invite link from either side) takes 5% (`OWN_CLIENT_FEE_BPS`) below the
   line (3% above it, as every job) on
   everything the 15% applies to (menu share, surcharges, call-out, quotes, hourly), set on the job
-  (`jobs.platform_fee_bps`) when that tradie accepts; that tradie is first choice there in their trade. No pair
+  (`jobs.platform_fee_bps`) when that tradie accepts; that tradie is first choice there in their trade, with no 15
+  minutes: their offer is held until they pass or the owner taps "Try the next tradie" (DECISIONS.md, 2026-12-03;
+  `offers.held`, `tryNextTradie`), never on an emergency, with a 7-day safety net. No pair
   where HostFix already offered that tradie a job at that place, matched by normalised address or pin, never by
   account (`hostFixIntroduced`). Owners HostFix introduced stay at 15% through the app, with no time limit: the
   12-month rule and the NZ$250 buyout are gone. One rule replaces them: an app job is finished and paid in the
@@ -229,6 +233,9 @@ it when you change one.
   and "job yours" included: those are only on the job page), and STOP is obeyed per number (sign-in codes
   excepted). Job done, receipts and payment/payout notices go by email to anyone with an email address. Offers go
   by app notification first when it is on; owners' updates go by notification instead of text.
+- **A tradie has one home town and may work in others** (DECISIONS.md, 2026-12-06). Any query that asks "which
+  tradies are in this town" uses `worksIn("$1")` (home town or `also_markets`), never `t.market = $1` alone. Towns
+  shared by a tradie must be in one country and time zone, and no two towns may use the same area key.
 - **No insurance, no jobs.** A tradie needs public liability insurance (insurer, policy number, expiry) on
   file and the certificate of currency uploaded (an `insurance_certificate` file, `src/lib/tradies/certificate.ts`)
   before approval, and the offer query skips anyone whose insurance has run out or has no certificate, the
@@ -311,6 +318,14 @@ it when you change one.
   to the saved value (`src/components/jobs/ReportForm.tsx`, `src/components/forms/Fields.tsx`).
 - Next keeps the page you came from in the DOM, hidden. Browser tests must look at visible text only
   (`shown()` in `e2e/product.spec.ts`).
+- Never use a form someone can type into as a `<Suspense>` fallback. The fallback is on screen at once and is
+  thrown away when the per-visit part arrives (seconds later on a slow phone), with whatever was typed in it. Keep
+  the form in the fixed page and have the per-visit part send nothing unless its answer differs (`FormSlot` in
+  `src/components/landing/pages.tsx`; `e2e/leads.spec.ts` checks each lead form is sent once).
+- The browser tests' copies of the site redraw the whole page once just after it loads (they are built without
+  demo mode and run with it, so the "DEMO" strip arrives late; never on the live site). A test that types the
+  moment a page opens loses its first field. Wait first: `leadFormReady` in `e2e/helpers.ts` for the lead forms,
+  `settled` in `e2e/prelaunch-helpers.ts` elsewhere.
 
 ### Before saying something is done
 

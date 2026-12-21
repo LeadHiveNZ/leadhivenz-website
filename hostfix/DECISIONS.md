@@ -9,6 +9,235 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-21 — Response times are promised from the day a town opens; plumbing is not called a fixed price
+
+Joe asked on 21 December 2026 to lock in the fixes from a full test of the app. The public owner pages promised "on site
+within 24 hours, or 4 when it's urgent" in Queenstown and Wānaka while neither town is open and Wānaka has no approved
+plumber (supply first), and showed plumbing as a fixed price with "no call-out fee on top" after plumbing became the
+call-out and first hour, then an hourly rate (2026-12-07).
+
+- New content placeholder `{{once_open}}` (`contentTokens` in `src/lib/content.ts`): empty once a market is live, and
+  " from the day we open in <town>" before that. Every response-time promise in `content/landing-owner.md` carries it, and
+  the 24h stat on the owner page says the same.
+- The owner page and the price list email say plumbing prices are the call-out and the first hour on site, with extra
+  time at a fixed hourly rate. The preview is titled "Prices for the common jobs", not "Fixed prices".
+- "What does it cost to join?" says the card is added once bookings open (pre-launch takes no card).
+- The old founding-deposit return page no longer links back to "the founding member offer" (dropped 17 Nov).
+- Texts: the pages still say owners get texts. ClickSend is being switched on at the same time (Joe, 21 Dec).
+
+---
+
+## 2026-12-15 — Joe is emailed the moment a key step in the app fails
+
+The website's tradie sign-up form failed for every full sign-up from 8 to 14 December 2026 and nobody knew. Joe asked
+on 15 December 2026 (NZ) for an alert whenever a key step fails. A failure alert is an email to `ALERT_EMAIL_TO`
+(hello@hostfix.co.nz), sent straight through Resend, never through the outbox, because the outbox may be what broke.
+
+- **What sends one** (`reportFailure` in `src/lib/ops/failures.ts`):
+  - any crash Next.js catches: a page, a button (server action) or an API call (`src/instrumentation.ts`,
+    `onRequestError`). Redirects and "not found" are left out (`isControlFlow`). Owner sign-up, adding a property,
+    booking a job, sign-in and Admin are all covered this way, because their buttons re-throw anything unexpected;
+  - the timer not running at all (`/api/cron/tick`) or any one of its steps failing (`onStepFailed` in `runTick`);
+  - a Stripe message that could not be processed, or that failed the signature check (usually a wrong
+    `STRIPE_NZ_WEBHOOK_SECRET`, which matters at Stripe go-live);
+  - charging a finished job or settling a cancelled one straight after the tap (`src/lib/after.ts`);
+  - a sign-in email or text failing on its first try (people are waiting), and any email failing for good after its
+    3 tries. Texts failing because texting is not switched on are left out until ClickSend is live;
+  - opening Stripe's card, bank or payout pages, and recording what happened on the way back; saving a photo or an
+    insurance certificate; reading the website's tradie sign-ups; the LINZ address lookup.
+- **Never more than one email an hour for the same problem.** `public.failure_alerts` keeps one row per problem; the
+  next email says how many more times it happened. If the database itself is down, it still sends, held back per
+  server instead.
+- **The dispatcher's queue is unchanged.** Business problems (nobody took a job, a card declined) still go there.
+  Failure alerts are for the app itself going wrong.
+- The email never carries a sign-in code or a link that opens anything.
+
+---
+
+## 2026-12-15 — Switching Stripe from test to live: test-area leftovers are replaced, not used
+
+Stripe goes live on a **new Stripe account in HOSTFIX LIMITED's name** (not the founder's LeadHive account). The test key
+and the live key see different objects, so anything the app saved while in test mode is unknown to the live key:
+"No such account/customer ... a similar object exists in test mode" (`resource_missing`). Before this change a tradie
+who had opened the test bank-details page (Ohmwards did, 14 Dec) would get "The bank details page could not be
+opened" forever after the switch.
+
+- **Tradie bank details** (`setUpPayouts`): a saved payout account Stripe says is missing is dropped and a new one made.
+  Any other error is passed on, so an outage or a wrong key never forgets a real account.
+- **Owner's customer** (`ensureCustomer`): a saved customer Stripe says is missing, or that was deleted, is replaced.
+  The card page then saves the new card against the new customer.
+- **Not automatic:** a tradie whose test bank details were finished ("can be paid" in Admin) before the switch stays
+  marked as payable, and an owner with a test card saved keeps it. Check both at the switch. Pre-launch keeps no
+  owner card, and no tradie had finished the test page by 15 Dec as far as is known.
+- The cut-over steps (account, Connect, webhook, keys, first real job) are in `SETUP.md` step 6 and
+  `docs/STRIPE-TEST-CHECKLIST.md` section C.
+
+Tests: `tests/unit/stripe-sandbox.test.ts` ("switching Stripe from test to live").
+
+---
+
+## 2026-12-09 — The privacy statement names HOSTFIX LIMITED and says how verification documents are held
+
+HOSTFIX LIMITED was incorporated on 3 December 2026 (company 9476293, NZBN 9429054128989, registered office 5 Bovett
+Place, Wānaka). Joe asked on 9 December 2026 for the privacy statement to name it, and a cleaner prospect asked how
+tradie documents are handled.
+
+- `/legal/privacy` names the company (section 1 and the footer, through `LegalPage`'s `operator`). The terms, the
+  tradie agreement and `brand.legalName` still say Joe Ingram: moving the contracts is a separate step.
+- New paragraph on verification documents, written from the code: the certificate is copied from the website's private
+  `tradie-docs` bucket by a 10-minute link and kept in the app's private bucket (`canView`: the tradie and staff only);
+  the record check is never copied, only `record_check_seen_at/by`.
+- Promise: uploaded record checks and certificates are deleted within 3 months of not being approved or leaving. Nothing
+  deletes them automatically yet. Until it does, someone on the team does it by hand.
+- Texts are described as coming once texting is switched on (ClickSend is not live).
+- The public website's own `/privacy` page (Lovable) was rewritten the same day to match.
+
+---
+
+## 2026-12-07 — Painting is priced by a free quote; small parts stay NZ$20; no retainer for now
+
+Joe's decisions on 7 December 2026, after a full review of every rate against live Admin.
+
+- **Painting: a free visit to quote, then the painter's own price.** Joe did not know what a fair fixed or hourly
+  painting price is, so painting is priced by quote. The owner books "Painter" (its own tile on the report form,
+  "Free quote"), and the painter comes to look and send a price. **The visit is free** (Joe picked free over the
+  NZ$225 call-out credited back, 7 Dec): NZ painters quote for free, and HostFix earns its 15% on the quote once the
+  owner approves it. This replaces the NZ$90 + GST an hour idea of 3 December (which had a travel charge that clashed
+  with "no travel charge anywhere", 2026-11-26) and the Remarkable Coatings re-price of PT-01 to PT-03.
+  - Built as a trade flag, `freeQuote` in `config/trades.ts` (`isFreeQuoteTrade`); painter only. An off-menu job in such
+    a trade starts with one NZ$0 line, "Free quote visit" (`initialLines`), so nothing is held, charged or paid for the
+    visit, the call-out credit is NZ$0, and "could not get in" or a cancel after Arrived also come to NZ$0.
+  - Always booked as **standard** (create, preview, the owner's go-ahead): no urgent, emergency or after-hours on a
+    quote visit. The target is the usual 24 hours.
+  - **The painter's quote always waits for the owner's yes** (`submitQuote` in `src/lib/jobs/work.ts`), even under the
+    property's no-ask limit: the owner booked a price, not the work.
+  - Words changed: the report form, the owner's go-ahead card, the tradie's offer page and job page. Tests:
+    `tests/unit/free-quote.test.ts`.
+  - **Admin, by hand:** switch off PT-01, PT-02 and PT-03 in Queenstown and Wānaka, so painting is only booked by quote.
+    The seed file is unchanged (it only fills an empty database).
+  - Not changed: the owner terms and the tradie agreement still describe only the paid call-out. They change once,
+    with the final version (2026-12-03). A "Not sure" job that staff later move to painter keeps its NZ$225 call-out
+    line; staff can adjust it by hand.
+- **Small parts included: NZ$20**, as already set (2026-11-23). The NZ$30 in an older review was wrong.
+- **No retainer for the first months.** The Portfolio retainer stays hidden (`PORTFOLIO_OFFERED = false`, 2026-11-30)
+  and is to be unticked "Offered to new members" in Admin (Queenstown and Wānaka).
+- **Heat pump add-ons stay off** (HP-01 extra unit, PV-03 filter clean, NZ$105 each): the app cannot attach an
+  add-on to a job yet, and no heat pump technician has checked the price.
+
+---
+
+## 2026-12-07 — Plumbing: NZ$260 call-out and first hour, then the hourly rate
+
+Approved by the founder (7 Dec 2026), after plumbers turned down one fixed price per job ("too many variables").
+Migration `20261218000000_plumbing_call_out_first_hour.sql`. No code change.
+
+- **Every plumbing menu job (PL-01 to PL-08, WI-01 to WI-04) in Queenstown and Wānaka is now NZ$260 for the owner,
+  NZ$221 for the plumber** (85%; NZ$192.17 + GST). It is the call-out and the first hour on site, whatever the job.
+- **After the first hour**: the existing quote at the fixed plumber rate, NZ$170 an hour for the owner (NZ$144.50,
+  i.e. NZ$125.65 + GST, for the plumber), in quarter hours, up to NZ$1,000. Over NZ$1,000 the plumber prices it their
+  own way and the owner always approves (50% deposit rule unchanged). Parts on top, as before.
+- **Surcharges unchanged** and still stack: urgent +NZ$50 (plumber NZ$42.50), emergency +NZ$150 (NZ$127.50), after
+  hours +NZ$140 (NZ$119). The plumber's take for the call-out and first hour, before GST: standard 192, urgent 229,
+  emergency 303, after hours 296, urgent + after hours 333, emergency + after hours 407.
+- **What this sent**: the 7 Dec win-back email to 36 plumbers states exactly these numbers.
+- **Not changed, still to decide**: the market-wide off-menu call-out (`diagnosis_fee_cents`, NZ$225 / NZ$190) also
+  applies to off-menu plumbing and to "not the job described" on a plumbing job; a per-trade call-out would need code.
+  `seed/menu-queenstown.json` keeps the old plumbing prices (it only fills an empty database; the tests use it).
+
+---
+
+## 2026-12-06 — A tradie can work in more than one town
+
+Joe asked on 6 December 2026 why a tradie could not sit in both Queenstown and Wānaka. There was no business reason:
+each tradie had been given exactly one market when the app was built. The towns are an hour apart and share tradies
+(4 of the first 13 website sign-ups ticked areas in both), and Wānaka had two tradies of its own.
+
+- **One home town, plus any others.** `tradies.market` stays the home town (their hours, their payout account's
+  country, their admin page). `tradies.also_markets` is the other towns they take jobs in. `tradies.areas` now holds
+  the area keys of every town they work in, so no two towns may use the same area key (`tests/unit/tradie-towns.test.ts`).
+- **Every "who is in this town's network" rule asks home or also** (`worksIn` in `src/lib/tradies/service.ts`): who is
+  offered a job, who can still accept, first choice and backup, the ready counts, area cover, scorecards, the tradie
+  list, after-hours cover, and who is texted about a fee change. Never write `t.market = $1` for that again.
+- **Same country and time zone only.** A payout account belongs to one country and a tradie's hours are one set of
+  clock times, so a town in another country is refused in words.
+- **Staff switch a town on** on the tradie's admin page ("Towns they work in"). Switching one on adds all its areas,
+  narrowed on the areas list below; switching it off takes its areas and any slot held there. The tradie sees every
+  town's areas on their own profile and can narrow them, but cannot add a town themselves.
+- **Website sign-ups**: areas ticked in a second open town make them a tradie there too (`planSignup`, `also`). The
+  four already brought in or signed (Sean Du Preez, Sam Burton, Nicholas Vinsen, Mark Taylor) get their Wānaka areas
+  from the migration `20261216000000_tradie_also_markets.sql`, matched by website sign-up.
+- **Set from their sign-up, not from memory** (Joe, 7 December 2026: "I can't remember which tradie did what"). The
+  migration `20261217000000_towns_from_signups.sql` gives each of the 13 website tradies any town and area from their
+  sign-up that they are missing, and never takes one away. A sign-up with no boxes ticked who typed both towns
+  (HighTech Electrical) works in both, every area; `planSignup` now does the same for anyone new. The migration says
+  what it found in the build log ("[database] note: ..."), because `scripts/migrate.ts` now prints notices.
+- A first-choice or backup slot is per town: first choice in Queenstown is not first choice in Wānaka until set there.
+- NOT DONE: the "Add a tradie" form and the old lead-to-tradie path only set a home town; add other towns on the
+  tradie's page afterwards. Scorecard figures are the tradie's whole record, not split by town.
+
+---
+
+## 2026-12-04 — The admin paste adds new access details to properties already there
+
+Joe's decision on 4 December 2026. Managers are sent a property details spreadsheet (Quick and Full versions) to fill
+in, and staff paste its "For HostFix" tab into Admin > the owner's page > "Load a list of properties for them". Most
+of the people it went to already have some properties in the app, and the paste used to leave an existing address
+alone, so the details on the sheet (toby, power board, contacts) never reached the tradie.
+
+- A pasted line for an address the owner already has is still not added again. If it carries access details that are
+  not already in that property's notes, they are added underneath, never in place of what is there
+  (`addAccessNotesForStaff` in `src/lib/properties/service.ts`, `notesActor` in `saveRowsByTown`).
+- Pasting the same list again changes nothing. Details that would take the notes past 3,000 letters are left out and
+  the page says how many, to be added by hand.
+- Staff loads only. The owner's own "Add many at once" never changes an existing property.
+- Each addition is written to the audit log (`property.access_notes_added`) under the staff member.
+
+---
+
+## 2026-12-04 — "Could not get in": call first, then 10 minutes
+
+Joe, 4 December 2026: owners will not always change a lockbox code, and will forget, above all with 10 or more
+properties. A call from the door fixes most of these, so the tradie is not paid a call-out for a two-minute fix, the
+owner is not charged for one, and there is less to refund or dispute.
+
+- **Who to call, per property.** The property page has "If the tradie can't get in, who should they call?": a name and
+  a phone (a manager, cleaner or key holder). Optional; empty means the owner. Same privacy as the owner's number:
+  shown only to the tradie who has a job there, while it is under way (`properties.site_contact_name`,
+  `site_contact_phone`; migration `20261214000000_site_contact.sql`).
+- **Call buttons in the "Could not get in?" box**, in order: the on-site contact, whoever reported the job from the
+  property (cleaner, co-host or guest) when it was not the owner, then the owner (`whoToCall` in
+  `src/lib/jobs/no-access.ts`). The tradie's own phone makes the call. Each tap writes `job.call_tried` to the job's
+  history, once a minute per person, which the owner, the admin job page, the dispute box and the evidence pack show.
+- **"I could not get in" opens only after 10 minutes on site and at least one call** (`NO_ACCESS_WAIT_MINUTES`,
+  `noAccessBlock`). With no number on file it is the wait alone. The server refuses it too (`reportNoAccess`).
+- **The money is unchanged**: the call-out is charged and the tradie paid their share (`noAccessLines`).
+- **No texts.** Nothing here sends a text or an alert: ClickSend is not live.
+- **Not done:** the agreements are not edited (2026-12-03, "change once"); the new wording is in
+  `docs/legal/final-agreements/FINAL-WORDING-DRAFT.md` ("Both agreements: could not get in"). The add-a-property form and the Admin paste do not
+  take a contact yet; it is set on each property's page.
+
+---
+
+## 2026-12-04 — Tap to sign in: the sign-in email carries a button as well as the code
+
+An owner (4 Dec 2026) went to fill in her property details from an email, was asked to sign in, and got a code by
+email: "that throws me out of the original email". Joe's decision: owners tap to sign in.
+
+- **The sign-in email has a "Sign in to HostFix" button** (`emails.signInCode`, drawn as a button by `emailHtml` in
+  `src/lib/notify/outbox.ts`, so no web address is shown). It opens `/s/<link>` (`src/app/s/[token]/page.tsx`).
+- **It works in any browser**, including the one inside an email app that never saw the sign-in page: where the
+  person was going (and a new owner's sign-up details) is saved with the link (`sign_in_codes.link_next`), not in a
+  cookie. After signing in they land on the page they were trying to reach.
+- **Opening the link signs nobody in. The page has one "Sign me in" button.** Outlook's Safe Links and work virus
+  checkers open every link in an email first; if opening signed in, that would use the one-time link up before the
+  owner tapped it. One extra tap is the price of it always working.
+- **The code stays**, in the email and its subject, for signing in on a different phone or computer. The link and the
+  code are one sign-in (`src/lib/auth/codes.ts`): either one uses up both, both last 10 minutes, a newer email or five
+  wrong codes stop both. Only a fingerprint of the link is stored.
+- Email only. A code sent by text has no link (texts are not switched on yet).
+
+---
+
 ## 2026-12-03 (second entry) — Glazier is a trade
 
 Joe, 3 December 2026: a Queenstown glazier put his hand up (as "Other"), and glaziers must be able to sign up.
@@ -19,6 +248,37 @@ Joe, 3 December 2026: a Queenstown glazier put his hand up (as "Other"), and gla
   owner. No fixed hourly rate (not one of the four rated trades).
 - NO glazier menu items yet. Proposed items (GL-01 make safe and measure, GL-02 measure and quote) wait for Joe's
   yes and a price from a local glazier. GD-01 stays a handyman item, switched off.
+
+---
+
+## 2026-12-03 — The owner's own tradie has no 15-minute timer
+
+The founder, 3 Dec 2026: "with the owners, it doesn't go to the next person if their tradie doesn't go within 15
+minutes … they have to specifically say they cannot do it, pass on the job … or say a different time … and only if
+they pass from then is it go to the next. Because we want to prioritise tradesmen because they know the job, they
+know the house, they know the landlord." And: "or the owner can say if the tradie hasn't actioned in a while to try
+the next tradie."
+
+- **Who:** the tradie of an own-client pair at that property (made by an invite link from either side), who is
+  already first choice there in their trade (2026-11-23). The market's first choice and backup, chosen by our team,
+  keep the 15 minutes, as does everyone after them.
+- **What:** their offer is held (`offers.held`): no 15 minutes. It moves on only when they pass, or after they suggest
+  a later time and the owner sends it on (as before), or when the owner presses **Try the next HostFix tradie** on the
+  job page (`tryNextTradie` in `src/lib/dispatch/cascade.ts`). That works like a pass: the job goes to the next stage at
+  once, the tradie is told with no mark against them, and they can still take it if nobody else has.
+- **The nudge:** the 3-hour "not taken yet" check (counting 7am to 9pm) asks the owner "hasn't replied … Wait, or try
+  the next tradie?" instead of "we're ringing round", and the team's queue says to ring that tradie.
+- **Safety net:** a held offer still runs out after 7 days (`HELD_OFFER_DAYS`), so no job can wait for ever.
+- **Not held:** an emergency (within the hour). It goes to everyone at once, their own tradie included, as before.
+- The tradie's offer says "Held" instead of "15 min", and their offer page says there is no time limit.
+- **Outside their own tradie's hours, the 15 minutes apply** (the founder, 3 Dec 2026: "that's when the 15 minute
+  rule applies"). A job that comes in while their own tradie is outside their working hours does not wait for them:
+  it goes to the tradies working now, first choice first, with the usual 15 minutes each.
+- STILL OWED: texts are not switched on (2026-12-01, fifth entry), so the owner's nudge and the tradie's "gone to
+  another tradie" text are queued but not sent until a text service is connected. The job page shows the button
+  either way.
+
+---
 
 ## 2026-12-03 — One final agreement, a NZ$1,000 guarantee, and "target" for 24 hours
 
@@ -44,6 +304,11 @@ Joe's decisions on 3 December 2026, after both of us read the Consumer Guarantee
   "Standard: on site within 24 hours" in section 3; that changes with the final version.
 - **Counts are properties, not people.** "Over 100 properties signed up" and "over 200 on the launch list" are the
   true forms. Never "100 sign-ups".
+- **How a come-back runs** (agreed 3 December 2026). The first tradie gets one chance with a deadline. If they do
+  not go back, a partner tradie is sent so the owner is fixed fast, and the cost comes off the first tradie's
+  payments (or they are invoiced), up to NZ$1,000. HostFix carries it only when it cannot be recovered, and that
+  tradie is off the network. Done by hand for now: there is no "send this come-back to another tradie and bill the
+  first" button, and it is not worth building until come-backs are actually happening.
 - STILL OWED with the final version: a tick at sign-up that the property is let or managed as a business; owners
   accept the final terms before a first booking; the NZ$1,000 figure replaces "the price of that job"; the tradie
   repays a guarantee payment. Insurance for HostFix Limited itself is not started.

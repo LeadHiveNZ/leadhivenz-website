@@ -5,6 +5,7 @@ import { getBilling, saveBank } from "@/lib/owners/service";
 import { stripeAccount } from "@/lib/payments/stripe";
 import { bankFromSetupCheckout } from "@/lib/payments/stripe-gateway";
 import { isUuid } from "@/lib/uuid";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * Where Stripe's "add your bank account" page sends an owner back to (DECISIONS.md, 2026-11-23, second entry). The
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
         await saveBank(db, { ownerId: viewer.ownerId, country: "NZ", provider: "stripe", customerId: saved.customerId, bank: saved.bank });
       }
     } catch (error) {
-      console.error("[billing] reading the finished bank account page failed:", error instanceof Error ? error.message : error);
+      await reportFailure({ area: "Payments", what: "Finishing a bank debit set-up failed", effect: "An owner set up a bank debit on Stripe but the app could not record it on their way back.", error });
     }
   }
   return to(back);

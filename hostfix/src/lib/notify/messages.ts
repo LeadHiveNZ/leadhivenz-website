@@ -43,6 +43,8 @@ type OfferWords = {
   urgentShareCents?: number | null;
   /** Within the hour (DECISIONS.md, 2026-11-26, third entry): said as EMERGENCY; urgentShareCents is then the emergency share. */
   emergency?: boolean;
+  /** The owner's own tradie (DECISIONS.md, 2026-12-03): no time limit, so the text says it is held for them instead of the minutes. */
+  held?: boolean;
 };
 
 function offerHead(o: OfferWords): string {
@@ -63,7 +65,9 @@ export const texts = {
   // ---- to tradies -------------------------------------------------------
   // An urgent offer says the urgent share is only paid if they are there by the deadline (DECISIONS.md, 2026-11-18).
   // An urgent offer leaves out the minutes to fit one text: the offer page shows how long is left.
-  offer: (o: OfferWords) => ((o.urgent || o.emergency) && o.urgentShareCents ? `${offerHead(o)} ${o.link}` : `${offerHead(o)} ${o.minutes} min: ${o.link}`),
+  // The owner's own tradie has no time limit (DECISIONS.md, 2026-12-03): "Held" instead of the minutes.
+  offer: (o: OfferWords) =>
+    (o.urgent || o.emergency) && o.urgentShareCents ? `${offerHead(o)} ${o.link}` : o.held ? `${offerHead(o)} Held: ${o.link}` : `${offerHead(o)} ${o.minutes} min: ${o.link}`,
 
   offerOpen: (o: OfferWords) => `${offerHead(o)} Open: ${o.link}`,
 
@@ -187,6 +191,10 @@ export const texts = {
   notTakenYet: (o: { property: string; link: string }) =>
     `${B}: no tradie for ${clip(o.property, 16)} yet. We're ringing round. No charge unless it's done. ${o.link}`,
 
+  /** Their own tradie has not answered in the market's hours (3): keep waiting, or try the next tradie (DECISIONS.md, 2026-12-03). */
+  priorityNotAnswered: (o: { tradie: string; property: string; link: string }) =>
+    `${B}: ${clip(o.tradie, 16)} hasn't replied re ${clip(o.property, 14)}. Wait, or try the next tradie? ${o.link}`,
+
   laterTimeOffered: (o: { tradie: string; hours: number; when: string; link: string }) =>
     `${B}: ${clip(o.tradie, 14)} can come ${o.when}, not in ${o.hours}h. Wait? ${o.link}`,
 
@@ -292,9 +300,16 @@ export const texts = {
 } as const;
 
 export const emails = {
-  signInCode: (code: string) => ({
+  /**
+   * With `link` (DECISIONS.md, 2026-12-04): a "Sign in to HostFix" button (drawn by `emailHtml`, so no web address is
+   * shown), with the code kept for signing in on a different device. The code stays in the subject so it can be
+   * read from a phone's lock screen.
+   */
+  signInCode: (code: string, link?: string | null) => ({
     subject: `${code} is your ${B} sign-in code`,
-    body: `Your ${B} sign-in code is ${code}.\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email. Do not share the code with anyone.`,
+    body: link
+      ? `Tap the button to sign in to ${B}. It takes you straight back to where you were.\n\n[Sign in to ${B}](${link})\n\nOn a different phone or computer? Type this code on the sign-in page instead: ${code}\n\nThe button and the code work once, for 10 minutes. If you did not ask to sign in, you can ignore this email. Do not share this email with anyone.`
+      : `Your ${B} sign-in code is ${code}.\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email. Do not share the code with anyone.`,
   }),
 
   /** `opensSoonIn`: the area's name while it is in pre-launch (DECISIONS.md, 2026-11-27, second entry), so nothing here promises a booking yet. */

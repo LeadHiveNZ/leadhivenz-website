@@ -37,14 +37,14 @@ export default async function MarketsPage() {
     `select m.slug as market,
             (select count(*) from public.properties p where p.market = m.slug and p.status in ('active', 'past_due')) as members,
             (select count(*) from public.properties p where p.market = m.slug and p.status = 'setup') as set_up,
-            (select count(*) from public.tradies t where t.market = m.slug and t.status = 'approved') as tradies
+            (select count(*) from public.tradies t where (t.market = m.slug or m.slug = any(t.also_markets)) and t.status = 'approved') as tradies
        from public.markets m`,
   );
   const count = new Map(counts.map((row) => [row.market, row]));
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageTitle title="Markets" back={{ href: "/admin/more", label: "More" }} intro="A market is one town or region. Each has its own currency, tax, prices, menu, hours and tradies. Nothing is shared between them unless you copy it." />
+      <PageTitle title="Markets" back={{ href: "/admin/more", label: "More" }} intro="A market is one town or region. Each has its own currency, tax, prices, menu and hours. A tradie has a home town and can also be switched on for another town in the same country, on their own page." />
 
       <div className="space-y-2.5">
         {markets.map((market) => {

@@ -110,6 +110,9 @@ export default async function EvidencePage({ params }: { params: Promise<{ id: s
             { label: "Arrived", value: `${when(job.arrivedAt)}${job.arrivedAt ? `, at ${where(job.arrivalCheck, job.arrivalDistanceM, job.arrivedLat, job.arrivedLng)}` : ""}` },
             { label: "Job done", value: `${when(job.completedAt)}${job.completedAt ? `, at ${where(job.finishCheck, job.finishDistanceM, job.finishedLat, job.finishedLng)}` : ""}` },
             { label: "Time on site", value: job.minutesOnSite === null ? "not recorded" : `${job.minutesOnSite} minutes` },
+            ...(job.outcome === "no_access"
+              ? [{ label: "Calls tried before \"could not get in\"", value: view.callsTried.length > 0 ? view.callsTried.map((call) => `${when(call.at)} to ${call.name}`).join("; ") : "none recorded" }]
+              : []),
             { label: "Property's map pin", value: property.pin ? `${property.pin.lat.toFixed(5)}, ${property.pin.lng.toFixed(5)}${property.pinConfirmedAt ? ", confirmed by the owner" : ""}` : "none" },
             { label: "Owner's confirmation", value: job.confirmStatus ? (CONFIRM[job.confirmStatus] ?? job.confirmStatus) : "not asked" },
           ]}

@@ -7,6 +7,7 @@ import { stripeAccount } from "@/lib/payments/stripe";
 import { cardFromSetupCheckout, membershipFromCheckout } from "@/lib/payments/stripe-gateway";
 import { activatePortfolio, getPortfolio } from "@/lib/properties/portfolio";
 import { activateFreeMembership, activateMembership, getProperty } from "@/lib/properties/service";
+import { reportFailure } from "@/lib/ops/failures";
 
 /**
  * Where the card page sends an owner back to. If the payment went through
@@ -44,7 +45,7 @@ export async function GET(request: NextRequest) {
           if (activated) return to("/app/billing?member=1");
         }
       } catch (error) {
-        console.error("[membership] reading the finished Portfolio card page failed:", error instanceof Error ? error.message : error);
+        await reportFailure({ area: "Payments", what: "Finishing a Portfolio card set-up failed", effect: "An owner added a card on Stripe but the app could not record it on their way back. Stripe's message usually fixes it.", error });
       }
     }
     return to("/app/billing?pending=1");
@@ -77,7 +78,7 @@ export async function GET(request: NextRequest) {
         if (activated) return to(`/app/properties/${property.id}?member=1`);
       }
     } catch (error) {
-      console.error("[membership] reading the finished card page failed:", error instanceof Error ? error.message : error);
+      await reportFailure({ area: "Payments", what: "Finishing a card set-up failed", effect: "An owner added a card on Stripe but the app could not record it on their way back. Stripe's message usually fixes it.", error });
     }
   }
   return to(`/app/properties/${property.id}?pending=1`);

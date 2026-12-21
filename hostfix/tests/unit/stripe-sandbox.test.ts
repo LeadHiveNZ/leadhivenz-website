@@ -9,7 +9,7 @@ import { completeJob } from "@/lib/jobs/work";
 import { saveBilling } from "@/lib/owners/service";
 import type { StripeMessage } from "@/lib/payments/deposit";
 import { DEMO_CARD_OK } from "@/lib/payments/demo-gateway";
-import { PlatformBalanceTooLow, TransferRefused, type PaymentsGateway } from "@/lib/payments/gateway";
+import { missingAtProvider, PlatformBalanceTooLow, TransferRefused, type PaymentsGateway } from "@/lib/payments/gateway";
 import { handleProductMessage } from "@/lib/payments/product-events";
 import type { StripeAccount } from "@/lib/payments/stripe";
 import { createStripeGateway, payoutAccountProfile } from "@/lib/payments/stripe-gateway";
@@ -409,6 +409,54 @@ describe("a hold on the card, sent to Stripe (DECISIONS.md, 2026-11-23)", () => 
     try {
       const gateway = createStripeGateway(stripe.account);
       expect(await gateway.captureHold({ paymentIntentId: "pi_hold", amountCents: 22500, idempotencyKey: "k" })).toMatchObject({ status: "gone" });
+    } finally {
+      await stripe.close();
+    }
+  });
+});
+
+describe("switching Stripe from test to live (DECISIONS.md, 2026-12-15)", () => {
+  const testModeOnly = {
+    status: 404,
+    body: { error: { type: "invalid_request_error", code: "resource_missing", message: "No such customer: 'cus_test1'; a similar object exists in test mode, but a live mode key was used to make this request." } },
+  };
+
+  it("a customer made in the test area is replaced by a new one", async () => {
+    const stripe = await standInStripe((path) => (path === "/v1/customers/cus_test1" ? testModeOnly : { status: 200, body: { id: "cus_live1", object: "customer" } }));
+    try {
+      const gateway = createStripeGateway(stripe.account);
+      expect(await gateway.ensureCustomer({ ownerId: "o-1", name: "Ana", email: "a@example.com", phone: null, existingCustomerId: "cus_test1" })).toBe("cus_live1");
+      expect(stripe.requests.map((request) => request.path)).toEqual(["/v1/customers/cus_test1", "/v1/customers"]);
+    } finally {
+      await stripe.close();
+    }
+  });
+
+  it("a customer Stripe knows is kept, and an outage is not taken for a missing customer", async () => {
+    const known = await standInStripe(() => ({ status: 200, body: { id: "cus_1", object: "customer" } }));
+    try {
+      const gateway = createStripeGateway(known.account);
+      expect(await gateway.ensureCustomer({ ownerId: "o-1", name: "Ana", email: null, phone: null, existingCustomerId: "cus_1" })).toBe("cus_1");
+      expect(known.requests.map((request) => request.path)).toEqual(["/v1/customers/cus_1"]);
+    } finally {
+      await known.close();
+    }
+    const down = await standInStripe(() => ({ status: 400, body: { error: { type: "invalid_request_error", code: "parameter_invalid", message: "Something else" } } }));
+    try {
+      const gateway = createStripeGateway(down.account);
+      await expect(gateway.ensureCustomer({ ownerId: "o-1", name: "Ana", email: null, phone: null, existingCustomerId: "cus_1" })).rejects.toBeInstanceOf(Error);
+      expect(down.requests.some((request) => request.path === "/v1/customers")).toBe(false);
+    } finally {
+      await down.close();
+    }
+  });
+
+  it("a payout account made in the test area reads as missing", async () => {
+    const stripe = await standInStripe(() => testModeOnly);
+    try {
+      const gateway = createStripeGateway(stripe.account);
+      const thrown = await gateway.payoutAccountStatus("acct_test1").then(() => null, (e: unknown) => e);
+      expect(missingAtProvider(thrown)).toBe(true);
     } finally {
       await stripe.close();
     }

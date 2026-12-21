@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { getMarket } from "@/lib/markets/store";
 import { paymentsFor } from "@/lib/payments";
 import { getTradie, savePayoutAccount } from "@/lib/tradies/service";
+import { reportFailure } from "@/lib/ops/failures";
 
 /** Where the bank details page sends a tradie back to. Checks whether they can now be paid. */
 export async function GET(request: NextRequest) {
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
     await savePayoutAccount(db, tradie.id, { provider: gateway.provider, accountId: tradie.payoutAccountId, payoutsEnabled: status.payoutsEnabled });
     return to(`/tradie/profile?payouts=${status.payoutsEnabled ? "done" : status.detailsSubmitted ? "checking" : "again"}`);
   } catch (error) {
-    console.error("[payouts] checking a payout account failed:", error instanceof Error ? error.message : error);
+    await reportFailure({ area: "Payments", what: "Checking a tradie's payout account failed", effect: "A tradie came back from Stripe's payout set-up and the app could not check it. The timer checks again later.", error });
     return to("/tradie/profile?payouts=checking");
   }
 }

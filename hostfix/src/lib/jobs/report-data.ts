@@ -1,4 +1,4 @@
-import { jobTrades, NOT_SURE_TRADE } from "@config/trades";
+import { isFreeQuoteTrade, jobTrades, NOT_SURE_TRADE } from "@config/trades";
 import { menuGroup, tradeGroup } from "@/lib/markets/menu-groups";
 import { now } from "@/lib/clock";
 import type { Db } from "@/lib/db/types";
@@ -78,6 +78,8 @@ export type GoAheadPrices = {
   urgent: PricePreview | null;
   emergency: PricePreview | null;
   noCover: string | null;
+  /** A free quote visit (painters, DECISIONS.md, 2026-12-07): standard only, nothing charged unless a quote is approved. */
+  freeQuote?: boolean;
 };
 
 /** The prices on the owner's "Send a tradie?" buttons for a report waiting for their yes, with the same cover rule as the form. */
@@ -85,7 +87,9 @@ export async function goAheadPrices(db: Db, property: Property, job: Pick<Job, "
   const market = await getMarket(db, property.market);
   const at = now();
   const cover = market ? await coverNow(db, market, job.trade, at, job.licenceRequired, property.area) : { onNow: true, nextFrom: null };
-  const standard = await previewPrice(db, property, { menuItemId: job.menuItemId, urgent: false });
+  const standard = await previewPrice(db, property, { menuItemId: job.menuItemId, trade: job.trade, urgent: false });
+  // A free quote visit (painters, DECISIONS.md, 2026-12-07) is only ever booked as standard.
+  if (!job.menuItemId && isFreeQuoteTrade(job.trade)) return { standard, urgent: null, emergency: null, noCover: null, freeQuote: true };
   if (!cover.onNow) return { standard, urgent: null, emergency: null, noCover: noCoverWords(cover, at, market!.timezone) };
   return {
     standard,
