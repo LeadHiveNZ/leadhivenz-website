@@ -13,18 +13,20 @@ The NZ Google Ads account is connected through Windsor, so Claude pauses and res
 | Savage Electrical (Ben Savage) | Electrician, Hamilton | Fri 18 Dec | Mon 18 Jan | Replied 17 Dec. Joe has not replied. Break is 4+ weeks, so billing is undecided (free pause is 2 weeks). Pause 18 Dec, resume Sun 17 Jan. |
 | Stechman Plumbing (Lucy) | Plumber, Wellington | Wed 23 Dec | Mon 11 Jan | Lucy said on 7 Dec they shut 23 Dec to 11 Jan, but one team member may work through (to confirm). Not confirmed. Check on 23 Dec. |
 | Crestmark Construction (Nick) | Handyman, Auckland | Sat 19 Dec | Not set | Joe asked for Auckland leads to be paused on 19 Dec. Auckland Handyman campaign paused the same day. No reason or resume date given yet. |
-| Next Gen Electrical (Dylan) | Electrician, South Auckland | Sun 20 Dec | Not set | Joe asked for South Auckland Electrician to be paused. Campaign paused 20 Dec. No reason or resume date given yet. |
+| Next Gen Electrical (Dylan) | Electrician, South Auckland | Sun 20 Dec | Not set | Joe asked for South Auckland Electrician to be paused. Campaign paused 20 Dec. No reason or resume date given yet. Joe confirmed 21 Dec: both Auckland campaigns stay off until he says. |
+| Jack Electrical (Jack McCarthy) | Electrician, Christchurch | Wed 23 Dec | Fri 15 Jan | Jack replied 17 Dec: off the tools 23 Dec to 15 Jan. Joe had the campaign paused early, on Mon 21 Dec. Joe has not replied to Jack yet. Break is 3+ weeks, so billing is undecided (free pause is 2 weeks). Resume Thu 14 Jan evening. |
 
 Billing: the free pause is up to 2 weeks and the time off is added to the end of the client's month. Joe pushed Stechman's invoice due date from Fri 18 Dec to Fri 25 Dec on 17 Dec.
 
 ## Staying on
 
-- Watchdog Security & Electrical (Duncan): working through.
-- South Maintenance (Ian): running through the break. December invoices paid 17 Dec.
+- Watchdog Security & Electrical (Duncan): replied 17 Dec, available all the way through, leave the ads on. Manawatu Electrician stays live. Joe asked on 21 Dec to check when Duncan wants a pause if he goes away; reply drafted, not sent.
+- South Maintenance (Ian): running through the break. December invoices paid 17 Dec. Both of his campaigns stay live (Christchurch Handyman and West Coast / Greymouth).
+- Stechman Plumbing (Greg): replied 17 Dec, leads stay on and one of the team takes them. Wellington Plumber stays live. Greg will confirm the dates around the workshop move.
 
 ## No reply yet (assume working if silent by Mon 21 Dec)
 
-Crestmark Construction (Nick), Jack Electrical, K Build (Kaleb). Next Gen Electrical (Dylan) was asked separately on 14 and 17 Dec.
+Crestmark Construction (Nick), K Build (Kaleb). Next Gen Electrical (Dylan) was asked separately on 14 and 17 Dec. As of 21 Dec all three campaigns are paused anyway (Auckland Handyman, Wellington Handyman, South Auckland Electrician).
 
 ## Not emailed (Joe's call, 17 Dec)
 
@@ -32,7 +34,7 @@ Keystone Homes (Michael), Pro Flo Plumbing, Fine Line Builders, Litework Constru
 
 ## Campaign ids
 
-Read from the live NZ Google Ads account on 19 Dec 2026.
+Read from the live NZ Google Ads account on 19 Dec 2026. Checked again on 21 Dec: four campaigns are live (Wellington Plumber, Christchurch Handyman, West Coast / Greymouth, Manawatu Electrician).
 
 | Campaign | Id | Status on 19 Dec |
 | :-- | :-- | :-- |
@@ -42,7 +44,7 @@ Read from the live NZ Google Ads account on 19 Dec 2026.
 | Wellington Handyman | 23895411299 | Paused |
 | Auckland Handyman | 23948412164 | Paused 19 Dec |
 | Wellington Plumber | 23786579227 | Live |
-| Christchurch Electrician | 24149145098 | Live |
+| Christchurch Electrician | 24149145098 | Paused 21 Dec |
 | Christchurch Handyman | 23952485717 | Live |
 | Christchurch Handyman - West Coast (Greymouth) | 24590703010 | Live |
 | South Auckland Electrician | 24131470029 | Paused 20 Dec |
