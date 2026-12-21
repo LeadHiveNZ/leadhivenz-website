@@ -112,8 +112,8 @@ async function Confirmation() {
         without paying, nothing was charged.
       </p>
       <p className="text-base">
-        <Link href="/owners/thanks" className="font-medium text-brand underline">
-          Back to the founding member offer
+        <Link href="/owners" className="font-medium text-brand underline">
+          See how HostFix works
         </Link>
         {contact && (
           <>

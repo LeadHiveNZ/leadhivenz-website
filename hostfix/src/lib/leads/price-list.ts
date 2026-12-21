@@ -52,6 +52,8 @@ export function priceListNotes(market: Market): string[] {
   const urgentHours = membership?.urgentResponseHours ?? 4;
   return [
     `This is what your card is charged when the job is done, ${market.taxName} included. No call-out fee on top.`,
+    // DECISIONS.md, 2026-12-07: plumbing is the call-out and the first hour, then the plumber hourly rate.
+    "Plumbing prices are the call-out and the first hour on site. If it takes longer, extra time is at a fixed hourly rate, shown in the app.",
     `Need someone within ${urgentHours} hours? Add ${money(market.urgentSurchargeCents)} and the tradie drops what they are doing, plus ${money(market.afterHoursSurchargeCents)} outside working hours (${workingHours(market)}).`,
     `Not on the list? ${money(market.diagnosisFeeCents)} for a tradie to come and look, then a quote. Nothing over ${money(market.approvalThresholdCents)} starts without your yes.`,
     partsWords(market),

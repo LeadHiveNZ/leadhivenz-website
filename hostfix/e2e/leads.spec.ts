@@ -14,7 +14,7 @@ test.describe("owner landing page on a phone", () => {
     await page.goto("/owners");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Queenstown");
     // HostFix is free to join (DECISIONS.md, 2026-11-17): no monthly price, and the form offers the price list only.
-    await expect(page.getByText("Free to join. Jobs at fixed prices, charged only when something is fixed").first()).toBeVisible();
+    await expect(page.getByText("Free to join. Prices shown before you book, charged only when the job is done").first()).toBeVisible();
     await expect(page.getByText("NZ$99 a month")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Get the full price list" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Take a founding spot" })).toHaveCount(0);
@@ -33,7 +33,7 @@ test.describe("owner landing page on a phone", () => {
     }
     await page.goto("/owners");
     // A few of the researched Queenstown prices (seed/menu-queenstown.json), GST included.
-    const menu = page.getByRole("region", { name: "Fixed prices for the common jobs" });
+    const menu = page.getByRole("region", { name: "Prices for the common jobs" });
     await expect(menu).toContainText("Blocked toilet, sink or shower drain");
     await expect(menu).toContainText("NZ$245");
     await expect(page.getByText(/priority/i)).toHaveCount(0);
