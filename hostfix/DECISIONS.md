@@ -238,6 +238,35 @@ email: "that throws me out of the original email". Joe's decision: owners tap to
 
 ---
 
+## 2026-12-03 — The owner's own tradie has no 15-minute timer
+
+The founder, 3 Dec 2026: "with the owners, it doesn't go to the next person if their tradie doesn't go within 15
+minutes … they have to specifically say they cannot do it, pass on the job … or say a different time … and only if
+they pass from then is it go to the next. Because we want to prioritise tradesmen because they know the job, they
+know the house, they know the landlord." And: "or the owner can say if the tradie hasn't actioned in a while to try
+the next tradie."
+
+- **Who:** the tradie of an own-client pair at that property (made by an invite link from either side), who is
+  already first choice there in their trade (2026-11-23). The market's first choice and backup, chosen by our team,
+  keep the 15 minutes, as does everyone after them.
+- **What:** their offer is held (`offers.held`): no 15 minutes. It moves on only when they pass, or after they suggest
+  a later time and the owner sends it on (as before), or when the owner presses **Try the next HostFix tradie** on the
+  job page (`tryNextTradie` in `src/lib/dispatch/cascade.ts`). That works like a pass: the job goes to the next stage at
+  once, the tradie is told with no mark against them, and they can still take it if nobody else has.
+- **The nudge:** the 3-hour "not taken yet" check (counting 7am to 9pm) asks the owner "hasn't replied … Wait, or try
+  the next tradie?" instead of "we're ringing round", and the team's queue says to ring that tradie.
+- **Safety net:** a held offer still runs out after 7 days (`HELD_OFFER_DAYS`), so no job can wait for ever.
+- **Not held:** an emergency (within the hour). It goes to everyone at once, their own tradie included, as before.
+- The tradie's offer says "Held" instead of "15 min", and their offer page says there is no time limit.
+- **Outside their own tradie's hours, the 15 minutes apply** (the founder, 3 Dec 2026: "that's when the 15 minute
+  rule applies"). A job that comes in while their own tradie is outside their working hours does not wait for them:
+  it goes to the tradies working now, first choice first, with the usual 15 minutes each.
+- STILL OWED: texts are not switched on (2026-12-01, fifth entry), so the owner's nudge and the tradie's "gone to
+  another tradie" text are queued but not sent until a text service is connected. The job page shows the button
+  either way.
+
+---
+
 ## 2026-12-03 — One final agreement, a NZ$1,000 guarantee, and "target" for 24 hours
 
 Joe's decisions on 3 December 2026, after both of us read the Consumer Guarantees Act 1993 and the Fair Trading Act

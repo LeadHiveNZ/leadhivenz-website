@@ -113,7 +113,7 @@ async function Opened({ params, searchParams }: { params: Params; searchParams: 
   const lines = await listLines(db, job.id);
   const photos = await countUploads(db, job.id, "report");
   const trade = findTrade(job.trade);
-  const late = offer.status === "expired" || offer.expiresAt.getTime() <= at.getTime();
+  const late = offer.status === "expired" || (!offer.held && offer.expiresAt.getTime() <= at.getTime());
   // A normal job: the tradie picks when they will be there, inside the promise (DECISIONS.md, 2026-11-18).
   const windows = windowsForAccepting(job, market, at);
   const urgentLine = lines.find((line) => (line.kind === "urgent" || line.kind === "emergency") && line.status === "active");
@@ -148,6 +148,8 @@ async function Opened({ params, searchParams }: { params: Params; searchParams: 
         <p className={`mt-4 rounded-xl px-4 py-3 text-sm font-semibold ${late ? "bg-wait-soft text-wait" : "bg-tint text-brand"}`}>
           {late ? (
             "Your time to answer ran out, but nobody else has taken it. It is still yours if you want it."
+          ) : offer.held ? (
+            "This is your client, so it is held for you with no time limit. Take it, suggest another time, or pass so it can go to another tradie."
           ) : (
             <>
               Held for you for <Countdown until={offer.expiresAt.toISOString()} fallback={`${market.offerMinutes} minutes`} done="a moment longer" />. Then it is offered to the next tradie.
