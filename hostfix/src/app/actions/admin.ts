@@ -2,7 +2,8 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { adminSettings, requireAdmin } from "@/lib/auth/admin";
+import { adminSettings } from "@/lib/auth/admin";
+import { requireAdminRole } from "@/lib/auth/current";
 import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, createAdminToken, passwordMatches } from "@/lib/auth/admin-session";
 import { baseUrl } from "@/lib/env";
 import { sendAlert, testAlertContent, type ChannelOutcome } from "@/lib/notify/alerts";
@@ -53,9 +54,14 @@ export async function signOut(): Promise<void> {
 
 export type TestAlertState = { sms?: ChannelOutcome; email?: ChannelOutcome };
 
-/** Sends a test text and email to the alert addresses, and reports how each went. */
+/**
+ * Sends a test text and email to the alert addresses, and reports how each went.
+ * Uses the same check as the Leads page, so an admin signed in with their own
+ * email can use it too (it used to accept only the admin password, which sent
+ * email-signed-in admins back to the sign-in page as if signed out).
+ */
 export async function sendTestAlert(): Promise<TestAlertState> {
-  await requireAdmin();
+  await requireAdminRole();
   let store = null;
   try {
     store = getStore();

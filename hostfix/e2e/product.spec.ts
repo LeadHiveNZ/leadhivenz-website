@@ -752,3 +752,11 @@ test("a manager prints every QR card at once and pastes a spreadsheet of propert
   // Every property without a checked pin is asked about: her ten from before, and these two.
   await expect(shown(page, "Check where 12 houses are on the map").first()).toBeVisible();
 });
+
+test("an admin signed in with their own email can send a test alert and stays signed in", async ({ page }) => {
+  await be(page, "Admin (you)");
+  await open(page, "/admin/leads");
+  await page.getByRole("button", { name: "Send me a test alert" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Text:" })).toBeVisible();
+  await expect(page).toHaveURL(`${BASE}/admin/leads`);
+});
