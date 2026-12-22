@@ -422,7 +422,7 @@ export function ReportForm(props: Props) {
           <div className="flex items-center justify-between gap-3">
             {showPrices && (
               <span>
-                <span className="block text-xs text-white/75">{choice === OFF_MENU ? "To come and look" : "Fixed price"}</span>
+                <span className="block text-xs text-white/75">{choice === OFF_MENU ? "To come and look" : selected?.trade === "plumber" ? "Call-out and first hour" : "Fixed price"}</span>
                 <span className="tabular display block text-2xl">{formatMoney(total, currency)}</span>
               </span>
             )}
@@ -430,6 +430,7 @@ export function ReportForm(props: Props) {
               {sendLabel}
             </SubmitButton>
           </div>
+          {/* Plumbing is a call-out and first hour, then hourly, never a "fixed price" (DECISIONS.md, 2026-12-07 and 2026-12-21). */}
           {/* The hold on the card at booking (DECISIONS.md, 2026-11-23). A team member asking the owner first holds nothing yet. */}
           {showPrices && (
             <p className="mt-2 text-xs text-white/75">

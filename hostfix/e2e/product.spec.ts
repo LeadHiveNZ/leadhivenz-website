@@ -260,6 +260,7 @@ test("an offer nobody answers moves on to the backup after 15 minutes", async ({
   await page.getByRole("button", { name: /Plumbing/ }).click();
   await page.getByRole("radio", { name: /Running toilet or cistern repair/ }).click();
   await expect(shown(page, "NZ$235").last().first()).toBeVisible();
+  await expect(shown(page, "Call-out and first hour").first()).toBeVisible();
   // Sending without saying whether a guest is staying asks that first.
   await page.getByRole("button", { name: "Send a tradie" }).click();
   await expect(shown(page, "One quick answer first").first()).toBeVisible();

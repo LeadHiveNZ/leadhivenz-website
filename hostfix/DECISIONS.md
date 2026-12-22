@@ -20,6 +20,7 @@ screen, so it looked like nothing had happened. The form is shared by owners, cl
 - Once a job is chosen, the price, the card-hold words and the send button stay on screen.
 - **Owners, cleaners and staff must now answer "Is a guest staying?"** ("Not sure" is an answer). The send button is on
   screen before that question is, and unanswered it let the tradie let themselves in. The form asks; the server does not insist.
+- The price bar says "Call-out and first hour" for a plumber's job, not "Fixed price" (Joe, 22 December).
 - No price, fee or promise changed. Back links across the app are easier to tap.
 
 ---
