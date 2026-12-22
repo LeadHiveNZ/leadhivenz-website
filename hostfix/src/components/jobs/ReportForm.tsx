@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { FormState } from "@/lib/forms";
+import { searchJobs } from "@/lib/jobs/report-search";
+import { groupIcon } from "@/lib/markets/menu-groups";
 import { formatMoney } from "@/lib/money";
 import { isFreeQuoteTrade, NOT_SURE_TRADE } from "@config/trades";
-import { ActionForm, Area, Field } from "../forms/ActionForm";
+import { ActionForm, Area, Field, RepeatMessage } from "../forms/ActionForm";
 import { PhotoUploader } from "../forms/PhotoUploader";
 import { SubmitButton } from "../forms/SubmitButton";
-import { labelClass } from "../forms/styles";
-import { Icon } from "../ui/Icon";
+import { inputClass, labelClass } from "../forms/styles";
+import { Icon, type IconName } from "../ui/Icon";
 
 export type ReportItem = { id: string; name: string; trade: string; tradeLabel: string; ownerCents: number; tryFirst: string };
 
@@ -52,8 +54,7 @@ const OFF_MENU = "off-menu";
 
 const rowClass = (on: boolean) =>
   `flex w-full cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-left transition ${on ? "border-brand bg-tint ring-2 ring-brand/20" : "border-line bg-white hover:border-brand/40"}`;
-const tileClass = (on: boolean) =>
-  `rounded-2xl border px-4 py-3 text-left transition ${on ? "border-brand bg-tint ring-2 ring-brand/20" : "border-line bg-white hover:border-brand/40"}`;
+const tileClass = "flex min-h-16 items-center gap-2.5 rounded-2xl border border-line bg-white px-3 py-3 text-left transition hover:border-brand/40";
 
 /**
  * One choice in a list. These are drawn here rather than being the browser's
@@ -75,9 +76,25 @@ function Choice({ kind = "radio", on, onPick, children }: { kind?: "radio" | "ch
   );
 }
 
+/** One kind of problem: a picture, its name, and a line under it. */
+function Tile({ icon, title, detail, onPick }: { icon: IconName; title: string; detail: string; onPick: () => void }) {
+  return (
+    <button type="button" onClick={onPick} className={tileClass}>
+      <Icon name={icon} size={22} className="text-brand" />
+      <span className="min-w-0">
+        <span className="block leading-snug font-bold text-ink">{title}</span>
+        <span className="block text-sm text-muted">{detail}</span>
+      </span>
+    </button>
+  );
+}
+
 /**
  * Report a problem. One screen, top to bottom: what is wrong, how urgent,
- * anything worth knowing, photos, send. The price is worked out here so the
+ * anything worth knowing, photos, send. "What is wrong" shows one thing at a
+ * time (the kinds of problem, or one kind's jobs, or what a search found), so
+ * a tap always changes what is in front of the person. Once a job is chosen
+ * the price and the send button stay on screen. The price is worked out here so the
  * person sees it before they commit, and again on the server when it is sent,
  * which is the one that counts.
  */
@@ -93,6 +110,12 @@ export function ReportForm(props: Props) {
   const mayLetIn = letIn ?? !(guest === "yes" || guest === "not_sure");
   // "Not sure" until the person picks a trade: our team then picks it (DECISIONS.md, 2026-11-24).
   const [offTrade, setOffTrade] = useState<string>(props.offMenuTrades.some((trade) => trade.key === NOT_SURE_TRADE) ? NOT_SURE_TRADE : (props.offMenuTrades[0]?.key ?? NOT_SURE_TRADE));
+  const [search, setSearch] = useState("");
+  /** They pressed send without saying whether a guest is staying: the question is pointed out. */
+  const [askGuest, setAskGuest] = useState(false);
+  const what = useRef<HTMLFieldSetElement>(null);
+  const guestQuestion = useRef<HTMLFieldSetElement>(null);
+  const moved = useRef(false);
   const showPrices = audience !== "guest";
   const selected = items.find((item) => item.id === choice) ?? null;
   // Who is on right now for this trade (DECISIONS.md, 2026-11-26, third entry). Nobody: only Standard is offered.
@@ -112,8 +135,47 @@ export function ReportForm(props: Props) {
   const groups = new Map<string, ReportItem[]>();
   for (const item of items) groups.set(item.tradeLabel, [...(groups.get(item.tradeLabel) ?? []), item]);
 
+  const sendLabel = audience === "guest" ? "Report it" : props.asksOwner ? "Send to the owner" : "Send a tradie";
+  const searching = search.trim().length > 1;
+  const found = searching ? searchJobs(items, search) : [];
+  const notSure = props.offMenuTrades.some((trade) => trade.key === NOT_SURE_TRADE) ? NOT_SURE_TRADE : (props.offMenuTrades[0]?.key ?? NOT_SURE_TRADE);
+
+  /** Open one kind of problem, or go back to all of them (""). Its jobs take the place of the tiles. */
+  const show = (group: string) => {
+    moved.current = true;
+    setOpen(group);
+    setChoice(group === OFF_MENU ? OFF_MENU : "");
+  };
+  const describeIt = (trade: string) => {
+    setOffTrade(trade);
+    show(OFF_MENU);
+  };
+  // The tiles are taller than a phone. Bring what replaced them into view, whichever tile was tapped.
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    what.current?.scrollIntoView({ block: "start" });
+    what.current?.focus({ preventScroll: true });
+  }, [open]);
+
+  // The send button is on screen before the guest question is, so it is asked for here. It decides whether a tradie may let themselves in.
+  const beforeSending = (event: FormEvent<HTMLFormElement>) => {
+    if (audience === "guest" || choice === "" || guest !== "") return;
+    event.preventDefault();
+    setAskGuest(true);
+    guestQuestion.current?.scrollIntoView({ block: "center" });
+    guestQuestion.current?.focus({ preventScroll: true });
+  };
+
+  const jobChoice = (item: ReportItem) => (
+    <Choice key={item.id} on={choice === item.id} onPick={() => setChoice(item.id)}>
+      <span className="flex-1 font-semibold text-ink">{item.name}</span>
+      {showPrices && <span className="tabular shrink-0 font-bold text-ink">{formatMoney(item.ownerCents, currency)}</span>}
+    </Choice>
+  );
+
   return (
-    <ActionForm action={props.action} className="space-y-6">
+    <ActionForm action={props.action} onSubmit={beforeSending} className="space-y-6">
       {Object.entries(props.hidden).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
@@ -123,69 +185,77 @@ export function ReportForm(props: Props) {
       <input type="hidden" name="urgency" value={urgency} />
       <input type="hidden" name="offMenuTrade" value={offTrade} />
 
-      <fieldset>
+      <fieldset ref={what} tabIndex={-1} className="scroll-mt-20 focus:outline-none">
         <legend className="display text-2xl text-ink">What needs fixing?</legend>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {[...groups.entries()].map(([label, group]) => (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={open === label}
-              onClick={() => {
-                setOpen(label);
-                if (selected?.tradeLabel !== label) setChoice("");
-              }}
-              className={tileClass(open === label)}
-            >
-              <span className="block font-bold text-ink">{label}</span>
-              <span className="block text-sm text-muted">
-                {group.length} {group.length === 1 ? "job" : "jobs"}
-              </span>
-            </button>
-          ))}
-          {props.offMenuTrades.filter((trade) => isFreeQuoteTrade(trade.key)).map((trade) => (
-            <button
-              key={trade.key}
-              type="button"
-              aria-pressed={open === OFF_MENU && offTrade === trade.key}
-              onClick={() => {
-                setOpen(OFF_MENU);
-                setChoice(OFF_MENU);
-                setOffTrade(trade.key);
-              }}
-              className={tileClass(open === OFF_MENU && offTrade === trade.key)}
-            >
-              <span className="block font-bold text-ink">{trade.label}</span>
-              <span className="block text-sm text-muted">Free quote</span>
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-pressed={open === OFF_MENU && !isFreeQuoteTrade(offTrade)}
-            onClick={() => {
-              setOpen(OFF_MENU);
-              setChoice(OFF_MENU);
-              if (isFreeQuoteTrade(offTrade)) setOffTrade(props.offMenuTrades.some((trade) => trade.key === NOT_SURE_TRADE) ? NOT_SURE_TRADE : (props.offMenuTrades[0]?.key ?? NOT_SURE_TRADE));
-            }}
-            className={tileClass(open === OFF_MENU && !isFreeQuoteTrade(offTrade))}
-          >
-            <span className="block font-bold text-ink">Something else</span>
-            <span className="block text-sm text-muted">{showPrices ? `Not on the list. ${formatMoney(props.diagnosisCents, currency)} to come and look` : "Not on the list"}</span>
-          </button>
-        </div>
 
-        {open && open !== OFF_MENU && (
-          <div className="mt-4" role="radiogroup" aria-label={open}>
-            <p className="mb-2 text-sm font-bold tracking-wide text-muted uppercase">{open}</p>
-            <div className="space-y-2">
-              {(groups.get(open) ?? []).map((item) => (
-                <Choice key={item.id} on={choice === item.id} onPick={() => setChoice(item.id)}>
-                  <span className="flex-1 font-semibold text-ink">{item.name}</span>
-                  {showPrices && <span className="tabular shrink-0 font-bold text-ink">{formatMoney(item.ownerCents, currency)}</span>}
-                </Choice>
-              ))}
+        {open === "" ? (
+          <>
+            <div className="relative mt-3">
+              <Icon name="search" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
+              <input
+                type="search"
+                aria-label="Search for a job"
+                placeholder="Search: tap, heat pump, lock..."
+                value={search}
+                maxLength={60}
+                autoComplete="off"
+                enterKeyHint="search"
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setChoice("");
+                }}
+                // Enter searches. It must not send the form.
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter") return;
+                  event.preventDefault();
+                  event.currentTarget.blur();
+                }}
+                className={`${inputClass} border-line pl-12`}
+              />
             </div>
-          </div>
+            {searching ? (
+              <div className="mt-3 space-y-2">
+                <p role="status" className="text-sm text-muted">
+                  {found.length === 0 ? "Nothing on the list matches that." : `${found.length} ${found.length === 1 ? "job matches" : "jobs match"}`}
+                </p>
+                {found.length > 0 && (
+                  <div className="space-y-2" role="radiogroup" aria-label="Jobs that match">
+                    {found.map(jobChoice)}
+                  </div>
+                )}
+                <button type="button" onClick={() => describeIt(notSure)} className="flex min-h-11 items-center gap-1.5 font-semibold text-brand underline underline-offset-2">
+                  {found.length === 0 ? "Describe the problem instead" : "Not here? Describe the problem"}
+                </button>
+              </div>
+            ) : (
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {[...groups.entries()].map(([label, group]) => (
+                  <Tile key={label} icon={groupIcon(label)} title={label} detail={`${group.length} ${group.length === 1 ? "job" : "jobs"}`} onPick={() => show(label)} />
+                ))}
+                {props.offMenuTrades.filter((trade) => isFreeQuoteTrade(trade.key)).map((trade) => (
+                  <Tile key={trade.key} icon="brush" title={trade.label} detail="Free quote" onPick={() => describeIt(trade.key)} />
+                ))}
+                <Tile icon="help" title="Something else" detail={showPrices ? `${formatMoney(props.diagnosisCents, currency)} to come and look` : "Not on the list"} onPick={() => describeIt(notSure)} />
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <p className="flex items-center gap-2 text-lg font-bold text-ink">
+                <Icon name={open !== OFF_MENU ? groupIcon(open) : freeQuote ? "brush" : "help"} size={22} className="text-brand" />
+                {open !== OFF_MENU ? open : freeQuote ? (props.offMenuTrades.find((trade) => trade.key === offTrade)?.label ?? "Something else") : "Something else"}
+              </p>
+              <button type="button" onClick={() => show("")} className="-mr-2 inline-flex min-h-11 shrink-0 items-center gap-1 px-2 text-sm font-semibold text-brand">
+                <Icon name="back" size={16} /> See all
+              </button>
+            </div>
+            {open !== OFF_MENU && (
+              <div className="mt-2 space-y-2" role="radiogroup" aria-label={open}>
+                {(groups.get(open) ?? []).map(jobChoice)}
+              </div>
+            )}
+          </>
         )}
         {open === OFF_MENU && showPrices && (
           <p className="mt-3 text-sm text-muted">
@@ -208,7 +278,7 @@ export function ReportForm(props: Props) {
 
       {choice === OFF_MENU && (
         <div className="space-y-4 rounded-2xl border border-line bg-white p-4">
-          <Field label="In a few words, what is wrong?" name="offMenuTitle" required maxLength={100} placeholder="Water coming through the ceiling" />
+          <Field label="In a few words, what is wrong?" name="offMenuTitle" required maxLength={100} defaultValue={search.trim() || undefined} placeholder="Water coming through the ceiling" />
           <div role="radiogroup" aria-label="What kind of problem is it?">
             <p className={labelClass}>What kind of problem is it?</p>
             <p className="-mt-1 mb-2 text-sm text-muted">Not sure? Leave it on &ldquo;Not sure&rdquo; and our team picks the right tradie.</p>
@@ -294,8 +364,13 @@ export function ReportForm(props: Props) {
       <PhotoUploader kind="report" label="Photos (they help the tradie bring the right parts)" token={props.uploadToken} max={6} />
 
       {audience !== "guest" && (
-        <fieldset className="space-y-2.5">
+        <fieldset ref={guestQuestion} tabIndex={-1} className="space-y-2.5 focus:outline-none">
           <legend className={labelClass}>Is a guest staying at the time?</legend>
+          {askGuest && guest === "" && (
+            <p role="alert" className="rounded-xl border border-wait/30 bg-wait-soft px-4 py-3 font-semibold text-ink">
+              One quick answer first, so the tradie knows whether to expect someone.
+            </p>
+          )}
           <input type="hidden" name="guestStaying" value={guest} />
           <input type="hidden" name="mayLetIn" value={mayLetIn ? "yes" : "no"} />
           <div className="grid gap-2 sm:grid-cols-3">
@@ -333,23 +408,37 @@ export function ReportForm(props: Props) {
         </div>
       )}
 
-      {showPrices && choice !== "" && (
-        <div className="on-dark flex items-center justify-between gap-4 rounded-2xl bg-brand px-5 py-4 text-white">
-          <span>
-            <span className="block text-sm text-white/75">{choice === OFF_MENU ? "To come and look" : "Fixed price"}</span>
-            {/* The hold on the card at booking (DECISIONS.md, 2026-11-23). A team member asking the owner first holds nothing yet. */}
-            <span className="block text-sm text-white/75">
+      {choice === "" ? (
+        <div className="space-y-3">
+          <p className="text-center text-sm text-muted">Choose what needs fixing above, then send.</p>
+          <SubmitButton pendingLabel="Sending..." className="w-full">
+            {sendLabel}
+          </SubmitButton>
+        </div>
+      ) : (
+        // Stays on screen from the moment a job is chosen. Signed-in pages have the phone's bottom bar to sit above.
+        <div className={`on-dark sticky z-20 rounded-2xl bg-brand px-4 py-3 text-white shadow-lg shadow-brand/25 ${audience === "owner" ? "bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:bottom-4" : "bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))]"}`}>
+          <RepeatMessage className="mb-2 text-sm font-semibold text-accent" />
+          <div className="flex items-center justify-between gap-3">
+            {showPrices && (
+              <span>
+                <span className="block text-xs text-white/75">{choice === OFF_MENU ? "To come and look" : selected?.trade === "plumber" ? "Call-out and first hour" : "Fixed price"}</span>
+                <span className="tabular display block text-2xl">{formatMoney(total, currency)}</span>
+              </span>
+            )}
+            <SubmitButton variant="accent" pendingLabel="Sending..." className={showPrices ? "" : "w-full"}>
+              {sendLabel}
+            </SubmitButton>
+          </div>
+          {/* Plumbing is a call-out and first hour, then hourly, never a "fixed price" (DECISIONS.md, 2026-12-07 and 2026-12-21). */}
+          {/* The hold on the card at booking (DECISIONS.md, 2026-11-23). A team member asking the owner first holds nothing yet. */}
+          {showPrices && (
+            <p className="mt-2 text-xs text-white/75">
               {props.asksOwner ? "Held on the owner's card once they say yes. Only charged once it's fixed." : audience === "owner" ? `We hold ${formatMoney(total, currency)} on your card now. You're only charged once it's fixed.` : `We hold ${formatMoney(total, currency)} on the owner's card now. They're only charged once it's fixed.`}
-            </span>
-          </span>
-          <span className="tabular display text-3xl">{formatMoney(total, currency)}</span>
+            </p>
+          )}
         </div>
       )}
-
-      {choice === "" && <p className="text-center text-sm text-muted">Choose what needs fixing above, then send.</p>}
-      <SubmitButton pendingLabel="Sending..." className="w-full">
-        {audience === "guest" ? "Report it" : props.asksOwner ? "Send to the owner" : "Send a tradie"}
-      </SubmitButton>
     </ActionForm>
   );
 }

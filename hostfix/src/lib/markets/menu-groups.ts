@@ -8,6 +8,8 @@
  * its trade's group, so a job added later always lands somewhere sensible.
  */
 
+import type { IconName } from "@/components/ui/Icon";
+
 const GROUPS_BY_TRADE: Record<string, string> = {
   handyman: "Odd jobs and repairs",
   plumber: "Plumbing",
@@ -71,4 +73,31 @@ export function groupMenu<T extends { code: string; trade: string }>(items: T[])
     groups.set(group, [...(groups.get(group) ?? []), item]);
   }
   return [...groups.entries()].map(([group, entries]) => ({ group, items: entries }));
+}
+
+/** The picture beside each group on the report form. A group added later gets the plain spanner. */
+const GROUP_ICONS: Record<string, IconName> = {
+  "Odd jobs and repairs": "tradie",
+  Cleaning: "sparkle",
+  Plumbing: "drop",
+  "Power and lights": "bulb",
+  "Gas and hot water": "flame",
+  "Heating and cooling": "heat",
+  Appliances: "washer",
+  "Locks and keys": "key",
+  "Spa and pool": "waves",
+  "Winter and frozen pipes": "snow",
+  "Safety checks": "shield",
+  "Breakages and lost things": "glass",
+  "Glass and glazing": "glass",
+  Upkeep: "settings",
+  Outside: "leaf",
+  "Roof and gutters": "roof",
+  "Building and painting": "brush",
+  Pests: "bug",
+  "Drains and septic": "drain",
+};
+
+export function groupIcon(group: string): IconName {
+  return GROUP_ICONS[group] ?? "tradie";
 }

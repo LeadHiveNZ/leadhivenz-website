@@ -238,6 +238,20 @@ test("the dispatcher gives a job nobody accepted to a tradie they have rung", as
   await expect(tradie.filter({ hasText: /job \d+ is yours\. The address and access notes are here:/ }).last()).toBeVisible();
 });
 
+test("a tapped kind of problem shows its jobs on screen, and the search finds a job by everyday words", async ({ page }) => {
+  await be(page, "Sam Taylor");
+  await open(page, "/app/jobs/new");
+  await page.getByRole("link", { name: /Lakeview Apartment/ }).click();
+  await ready(page);
+  await page.getByRole("button", { name: /Roof and gutters/ }).click();
+  await expect(page.getByRole("radio", { name: /Gutter clean, single storey/ })).toBeInViewport();
+  await expect(page.getByRole("button", { name: /Plumbing/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "See all" }).click();
+  await page.getByLabel("Search for a job").fill("aircon");
+  await page.getByRole("radio", { name: /Heat pump fault diagnosis/ }).click();
+  await expect(page.getByRole("button", { name: "Send a tradie" })).toBeInViewport();
+});
+
 test("an offer nobody answers moves on to the backup after 15 minutes", async ({ page }) => {
   await be(page, "Sam Taylor");
   await open(page, "/app/jobs/new");
@@ -246,6 +260,11 @@ test("an offer nobody answers moves on to the backup after 15 minutes", async ({
   await page.getByRole("button", { name: /Plumbing/ }).click();
   await page.getByRole("radio", { name: /Running toilet or cistern repair/ }).click();
   await expect(shown(page, "NZ$235").last().first()).toBeVisible();
+  await expect(shown(page, "Call-out and first hour").first()).toBeVisible();
+  // Sending without saying whether a guest is staying asks that first.
+  await page.getByRole("button", { name: "Send a tradie" }).click();
+  await expect(shown(page, "One quick answer first").first()).toBeVisible();
+  await page.getByRole("radio", { name: "No", exact: true }).click();
   await page.getByRole("button", { name: "Send a tradie" }).click();
   await page.waitForURL(/sent=1/);
   const jobUrl = page.url().split("?")[0]!;
@@ -700,6 +719,7 @@ test("an owner adds a cleaner by name and mobile; she proves her phone once and 
   await expect(page.getByLabel("Your name")).toHaveCount(0);
   await page.getByRole("button", { name: /Plumbing/ }).click();
   await page.getByRole("radio", { name: "Toilet seat or cistern parts" }).click();
+  await page.getByRole("radio", { name: "Not sure", exact: true }).click();
   await page.getByRole("button", { name: "Send to the owner" }).click();
   await page.waitForURL(/\/sent\?w=owner/);
   await ready(page);

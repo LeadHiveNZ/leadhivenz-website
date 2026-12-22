@@ -9,6 +9,22 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-22 — Reporting a problem: jobs show where you tap, a search box, and the price and send button stay on screen
+
+Joe agreed on 22 December 2026 after a phone review: tapping a kind of problem opened its jobs below all 18 tiles, off the
+screen, so it looked like nothing had happened. The form is shared by owners, cleaners, guests and staff
+(`src/components/jobs/ReportForm.tsx`).
+
+- One kind's jobs take the place of the tiles, with "See all" to go back. Each kind has a picture (`groupIcon`).
+- A search box finds a job by its name or an everyday word (`src/lib/jobs/report-search.ts`).
+- Once a job is chosen, the price, the card-hold words and the send button stay on screen.
+- **Owners, cleaners and staff must now answer "Is a guest staying?"** ("Not sure" is an answer). The send button is on
+  screen before that question is, and unanswered it let the tradie let themselves in. The form asks; the server does not insist.
+- The price bar says "Call-out and first hour" for a plumber's job, not "Fixed price" (Joe, 22 December).
+- No price, fee or promise changed. Back links across the app are easier to tap.
+
+---
+
 ## 2026-12-21 — Response times are promised from the day a town opens; plumbing is not called a fixed price
 
 Joe asked on 21 December 2026 to lock in the fixes from a full test of the app. The public owner pages promised "on site

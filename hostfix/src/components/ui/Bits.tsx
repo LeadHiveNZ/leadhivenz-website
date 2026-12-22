@@ -33,7 +33,7 @@ export function PageTitle({ title, intro, back, action }: { title: string; intro
   return (
     <div className="mb-5">
       {back && (
-        <Link href={back.href} className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
+        <Link href={back.href} className="-mt-3 -ml-2 inline-flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-muted hover:text-ink">
           <Icon name="back" size={16} /> {back.label}
         </Link>
       )}
