@@ -21,6 +21,11 @@
 [functions."calls-pull"]
   schedule = "*/5 * * * *"
 
+# The safety net for those calls: every 15 minutes it has the phone side check itself and emails Joe if
+# something is wrong; once an hour it refreshes a second copy of every call in a private storage bucket.
+[functions."calls-safety"]
+  schedule = "*/15 * * * *"
+
 # Friendly API paths → functions
 [[redirects]]
   from = "/api/*"

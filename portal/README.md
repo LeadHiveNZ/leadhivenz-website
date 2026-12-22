@@ -228,6 +228,36 @@ summaries are not filled in, and the function log says to run the file.
 Only active partners take calls, the same rule as the enquiry webhook. Enquiry forms are not part of
 this: they already arrive through `/api/enquiry`.
 
+### The safety net for those calls
+
+`calls-safety` runs by itself every 15 minutes (the schedule is in `netlify.toml`). It needs no new
+set-up: it uses the same two variables as the call feed, and does nothing without them.
+
+- **Watch.** Every run asks the phone side to check itself: Twilio's own call log against what was
+  saved (a missed call is put back there and then; the last 6 hours on every run, 3 days each hour,
+  14 days four times a day), the numbers, the balance, and whether Google Ads is still collecting. Anything wrong is emailed to Joe through Resend: at once, then once a day while it
+  lasts, and once more when everything is back to normal. If the phone side does not answer at all,
+  that is emailed as urgent, because calls may be failing.
+- **Second copy.** The first run of each hour collects every call and form in full, for every client
+  (linked to a partner or not), and files them in a private Supabase Storage bucket called
+  `own-calls-backup`: `calls/YYYY-MM-DD.json`, `forms/YYYY-MM.json`, and `state.json` for its own
+  notes. The bucket is made by the function the first time, private, and it refuses to use it if it
+  has been made public. A call in the copy is never removed, and a call that comes back without its
+  summary or transcript keeps the one the copy has. Four times a day the copy looks back 45 days
+  instead of 3. Recordings (the audio) are not copied; they stay on Twilio.
+
+The copy never touches the tables partners see, and no partner can read the bucket.
+
+Emails go to `LEADHIVE_ALERT_EMAIL` if it is set, otherwise to `REPLY_TO_EMAIL`. They need
+`RESEND_API_KEY`, the same one the portal's other emails use. Without it the checks and the copy still
+run, and the function log says what the email would have said.
+
+Run it by hand: `POST /api/calls-sync` with the `x-leadhive-key` header and the body
+`{"safety": true}` (add `"deep": true` for 45 days). The answer has counts only. With
+`{"safety": true, "test_email": true}` it only sends Joe a test email, which proves the alerts can reach him.
+
+Checks: `node scripts/test-calls-safety.js` (nothing leaves the computer).
+
 ## Billing and slots (admin only)
 
 **One-off setup:** Supabase → SQL Editor → paste all of `app/supabase/add-billing.sql` (Raw view) →
