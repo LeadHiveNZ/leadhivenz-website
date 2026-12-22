@@ -33,7 +33,7 @@ Keeping a tradie beats finding a new one, so pauses are generous.
 
   | Price | Trades |
   | :-- | :-- |
-  | $1,500 | Handyman, painter, fencing, tiler, landscaper, concreter, kitchen renovation, insulation, pest control, garage doors, glazier, arborist, security/CCTV |
+  | $1,500 | Handyman, painter, fencing, tiler, landscaper, concreter, kitchen renovation, insulation, pest control, garage doors, glazier, arborist, security/CCTV, solar, water damage |
   | $2,000 | Plumber, electrician, heat pumps |
   | $2,500 | Bathroom renovation |
   | $3,000 | Builder, roofer |
@@ -50,7 +50,7 @@ Keeping a tradie beats finding a new one, so pauses are generous.
   | $3,500 | Plumber, garage doors, water damage |
   | $4,000 | Electrician, roofer |
 
-- **Proven vs provisional:** plumber, electrician and handyman prices come from our own campaigns. Every other trade is provisional: sign one founding partner, run 30–60 days, then reset that trade's price from its real results.
+- **Proven vs provisional:** NZ plumber, electrician and handyman prices come from our own campaigns. Every other trade, and every AU price, is provisional: sign one founding partner, run 30–60 days, then reset that trade's price from its real results.
 - **Trades we don't sell:** locksmith, carpet cleaning, rubbish removal, appliance repair, gutter cleaning, house or roof washing, movers. The jobs are too small for a monthly fee.
 - **Selling the price:** marketing says "from $1,500 a month, priced by your trade". The exact price is given on the call or the area check. Never tell a tradie our ad spend or click costs.
 
