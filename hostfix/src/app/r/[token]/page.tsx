@@ -229,7 +229,7 @@ async function TeamHouseReport({ db, token, house, many }: { db: Db; token: stri
     <div className="space-y-6">
       <div>
         {many && (
-          <Link href={`/r/${token}`} className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
+          <Link href={`/r/${token}`} className="-mt-3 -ml-2 inline-flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-muted hover:text-ink">
             <Icon name="back" size={16} /> All my houses
           </Link>
         )}

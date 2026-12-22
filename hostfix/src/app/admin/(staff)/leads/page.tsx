@@ -94,7 +94,7 @@ async function LeadsDashboard({ searchParams }: { searchParams: SearchParams }) 
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/admin/more" className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
+          <Link href="/admin/more" className="-mt-3 -ml-2 inline-flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-muted hover:text-ink">
             <Icon name="back" size={16} /> More
           </Link>
           <h1 className="display text-[1.75rem] text-ink sm:text-4xl">Leads</h1>

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useActionState, useContext, useEffect, useId, useRef, type ReactNode } from "react";
+import { createContext, useActionState, useContext, useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
 import type { FormState } from "@/lib/forms";
 import { CheckboxGroup, FileField, FormMessage, SelectField, TextField } from "./Fields";
 import { inputClass, labelClass } from "./styles";
@@ -17,7 +17,15 @@ const FormContext = createContext<FormState>({});
 
 type Action = (previous: FormState, formData: FormData) => Promise<FormState>;
 
-export function ActionForm({ action, children, className = "space-y-4" }: { action: Action; children: ReactNode; className?: string }) {
+type ActionFormProps = {
+  action: Action;
+  children: ReactNode;
+  className?: string;
+  /** Runs before the form is sent. Call preventDefault to stop it, for example to ask one more question first. */
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+};
+
+export function ActionForm({ action, children, className = "space-y-4", onSubmit }: ActionFormProps) {
   const [state, formAction] = useActionState(action, {});
   const ref = useRef<HTMLFormElement>(null);
 
@@ -29,7 +37,7 @@ export function ActionForm({ action, children, className = "space-y-4" }: { acti
   }, [state]);
 
   return (
-    <form ref={ref} action={formAction} className={className}>
+    <form ref={ref} action={formAction} onSubmit={onSubmit} className={className}>
       <FormContext.Provider value={state}>
         {state.message && <FormMessage>{state.message}</FormMessage>}
         {state.done && (
@@ -41,6 +49,12 @@ export function ActionForm({ action, children, className = "space-y-4" }: { acti
       </FormContext.Provider>
     </form>
   );
+}
+
+/** The form's message again, for a send button that stays on screen while the top of a long form does not. */
+export function RepeatMessage({ className = "" }: { className?: string }) {
+  const { message } = useContext(FormContext);
+  return message ? <p className={className}>{message}</p> : null;
 }
 
 function saved(state: FormState, name: string): string | undefined {
