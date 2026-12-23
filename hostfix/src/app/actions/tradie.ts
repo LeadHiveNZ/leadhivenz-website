@@ -22,7 +22,7 @@ import { addCertificates } from "@/lib/jobs/certificates";
 import { getMarket } from "@/lib/markets/store";
 import { now } from "@/lib/clock";
 import { paymentsFor } from "@/lib/payments";
-import { payoutAccountMissing } from "@/lib/payments/gateway";
+import { payoutAccountMissing, PayoutsNotApproved } from "@/lib/payments/gateway";
 import { fileFromForm, saveInsuranceCertificate } from "@/lib/tradies/certificate";
 import { agreeToAgreement, getTradie, saveLicence, savePayoutAccount, setTradieAreas, setTradiePaused, TradieError, updateTradie } from "@/lib/tradies/service";
 import { reportFailure } from "@/lib/ops/failures";
@@ -423,7 +423,15 @@ export async function setUpPayouts(_previous: FormState, _formData: FormData): P
       accountId, tradieId: tradie.id, returnUrl: `${baseUrl()}/tradie/payouts/return`, refreshUrl: `${baseUrl()}/tradie/profile?payouts=again`,
     });
   } catch (error) {
-    await reportFailure({ area: "Payments", what: "Starting a tradie's payout set-up failed", effect: "A tradie pressed to add their bank details for payouts and got an error.", error });
+    if (error instanceof PayoutsNotApproved) {
+      await reportFailure({
+        area: "Payments", what: "Stripe has not approved HostFix to pay tradies yet",
+        effect: "A tradie pressed to add their bank details and was told it is not open yet. No tradie can add them until the Connect set-up is finished in the Stripe dashboard.",
+        error, details: [{ label: "Tradie", value: tradie.businessName }],
+      });
+      return { message: "Bank details can't be added just yet. Nothing is wrong at your end: we're finishing the set-up with our payment company, and we'll let you know as soon as it's open." };
+    }
+    await reportFailure({ area: "Payments", what: "Starting a tradie's payout set-up failed", effect: "A tradie pressed to add their bank details for payouts and got an error.", error, details: [{ label: "Tradie", value: tradie.businessName }] });
     return { message: "The bank details page could not be opened just now. Please try again." };
   }
   redirect(url);

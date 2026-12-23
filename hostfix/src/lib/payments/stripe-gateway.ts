@@ -1,8 +1,9 @@
 import Stripe from "stripe";
 import { brand } from "@config/brand";
 import type { Market } from "@config/markets";
+import { now } from "@/lib/clock";
 import { formatMoney } from "@/lib/money";
-import { missingAtProvider, PlatformBalanceTooLow, TransferRefused, type BankSummary, type CaptureResult, type DebitResult, type CardSummary, type ChargeResult, type HoldResult, type InvoiceSummary, type MembershipStart, type PaymentsGateway, type TierForBilling } from "./gateway";
+import { missingAtProvider, PayoutsNotApproved, PlatformBalanceTooLow, TransferRefused, type BankSummary, type CaptureResult, type DebitResult, type CardSummary, type ChargeResult, type HoldResult, type InvoiceSummary, type MembershipStart, type PaymentsGateway, type TierForBilling } from "./gateway";
 import { stripeClient, type StripeAccount } from "./stripe";
 
 /**
@@ -103,6 +104,25 @@ export function invoiceSubscriptionId(invoice: Stripe.Invoice): string | null {
 
 function periodEnd(subscription: Stripe.Subscription): Date {
   return unix(subscription.items?.data?.[0]?.current_period_end);
+}
+
+/** A definite "no" that Stripe is repeating from an earlier try with the same idempotency key (docs.stripe.com/api/idempotent_requests). */
+function repeatedRefusal(error: unknown): boolean {
+  return (
+    error instanceof Stripe.errors.StripeError && !(error instanceof Stripe.errors.StripeIdempotencyError) &&
+    error.statusCode !== undefined && error.statusCode >= 400 && error.statusCode < 500 && error.statusCode !== 409 && error.statusCode !== 429 &&
+    error.headers?.["idempotent-replayed"] === "true"
+  );
+}
+
+/**
+ * Stripe will not let HostFix make live accounts yet. The first wording was seen live on 23 Dec 2026; the others are
+ * the ones Stripe gives when the platform profile, or the "responsibilities of managing losses", is not finished.
+ */
+function platformNotApproved(error: unknown): boolean {
+  if (!(error instanceof Stripe.errors.StripeError)) return false;
+  return error.code === "platform_account_required" ||
+    /approved Connect platform setup|complete your platform profile|responsibilities of managing losses/i.test(error.message);
 }
 
 function plainReason(error: unknown): { reason: string; code: string | null; paymentIntentId: string | null } {
@@ -689,7 +709,7 @@ export function createStripeGateway(account: StripeAccount): PaymentsGateway {
       // Stripe's page shows them for the tradie to confirm. business_type "individual": most tradies are sole
       // traders, and the app does not ask. The terms (tos_acceptance) are never set here: Stripe collects
       // those itself, as the API only lets the platform set them where the platform collects the details.
-      const created = await stripe.accounts.create(
+      const create = (idempotencyKey: string) => stripe.accounts.create(
         {
           country: account.country,
           ...(input.email ? { email: input.email } : {}),
@@ -703,8 +723,21 @@ export function createStripeGateway(account: StripeAccount): PaymentsGateway {
           capabilities: { transfers: { requested: true } },
           metadata: { hostfix_tradie: input.tradieId },
         },
-        { idempotencyKey: `hostfix-account-${input.tradieId}` },
+        { idempotencyKey },
       );
+      const key = `hostfix-account-${input.tradieId}`;
+      let created: Stripe.Account;
+      try {
+        // Stripe repeats a saved refusal for the same key for 24 hours, even once its cause is fixed. A repeated
+        // refusal made nothing, so ask again with a new key (the same one for a minute, so a double tap is one account).
+        created = await create(key).catch((error: unknown) => {
+          if (!repeatedRefusal(error)) throw error;
+          return create(`${key}-${Math.floor(now().getTime() / 60_000)}`);
+        });
+      } catch (error) {
+        if (platformNotApproved(error)) throw new PayoutsNotApproved(error instanceof Error ? error.message : String(error));
+        throw error;
+      }
       return { accountId: created.id };
     },
 

@@ -94,6 +94,17 @@ export class PlatformBalanceTooLow extends Error {
 }
 
 /**
+ * Thrown by createPayoutAccount() when the payment company has not yet approved HostFix itself to set up accounts
+ * for tradies. Nothing the tradie does will help: Joe finishes the set-up in the Stripe dashboard (SETUP.md, step 6).
+ */
+export class PayoutsNotApproved extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PayoutsNotApproved";
+  }
+}
+
+/**
  * The payment company answered and definitely refused the transfer: nothing was sent. Only then may the next
  * try use a new idempotency key (Stripe replays a saved error for the same key for 24 hours). A timeout, a
  * network error, a 409 or a 5xx leaves it unknown whether money moved, so those keep the same key
