@@ -3,7 +3,8 @@ import { HOUR, setTestNow } from "@/lib/clock";
 import { failureAlertContent, reportFailure, resetFailureMemory } from "@/lib/ops/failures";
 import { areaForPath, isControlFlow, requestFailure } from "@/lib/ops/request-failures";
 import { runTick } from "@/lib/dispatch/tick";
-import { enqueue, flushOutbox } from "@/lib/notify/outbox";
+import { emails } from "@/lib/notify/messages";
+import { enqueue, flushOutbox, listMessages } from "@/lib/notify/outbox";
 import { testDb } from "./db";
 import { fakeFetch, jsonReply } from "./helpers";
 
@@ -129,5 +130,19 @@ describe("where the alerts are wired in", () => {
     expect(alert?.subject).toBe("HostFix FAILED: A sign-in email did not send");
     // The code itself never travels in the alert.
     expect(alert?.text).not.toContain("123456");
+  });
+
+  it("a sign-in email goes out with its code, and the message log keeps neither the code nor the link", async () => {
+    const mail = emails.signInCode("654321", "https://app.hostfix.co.nz/s/Abc23Def45");
+    await enqueue(t.db, { channel: "email", to: "olive@example.com", template: "sign_in_code", subject: mail.subject, body: mail.body });
+    const net = fakeFetch(() => jsonReply({ id: "em_3" }));
+    await flushOutbox(t.db, { fetchImpl: net.fetch });
+    expect(emailsTo(net.requests)[0]?.subject).toContain("654321");
+    const [stored] = await t.db.query<{ subject: string; body: string }>("select subject, body from public.notifications");
+    expect(`${stored!.subject} ${stored!.body}`).not.toMatch(/654321|Abc23Def45/);
+    // One stored before the fix, with its code still in it, is blanked on the screen too.
+    await t.db.query("update public.notifications set subject = $1, body = $2", [mail.subject, mail.body]);
+    const [shown] = await listMessages(t.db);
+    expect(`${shown!.subject} ${shown!.body}`).not.toMatch(/654321|Abc23Def45/);
   });
 });

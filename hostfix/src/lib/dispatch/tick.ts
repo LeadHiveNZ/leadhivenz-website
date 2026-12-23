@@ -12,8 +12,9 @@ import { ownerJobUrl } from "@/lib/jobs/context";
 import { texts } from "@/lib/notify/messages";
 import { enqueue, flushOutbox, type FlushDeps } from "@/lib/notify/outbox";
 import { raiseException } from "@/lib/ops/exceptions";
-import { addMonths } from "@/lib/payments/gateway";
+import { addMonths, payoutAccountMissing } from "@/lib/payments/gateway";
 import { endMembership, recordRenewal } from "@/lib/properties/service";
+import { payoutAccountStopped } from "@/lib/tradies/payout-account";
 import { savePayoutAccount } from "@/lib/tradies/service";
 import { baseUrl } from "@/lib/env";
 import { randomToken } from "@/lib/ids";
@@ -277,16 +278,22 @@ async function renewDemoPortfolios(db: Db): Promise<number> {
   return renewed;
 }
 
-/** Asks the payment company whether tradies who have started adding bank details have finished. */
+/**
+ * Asks the payment company whether tradies who have started adding bank details have finished (hourly), and whether
+ * those who had finished can still be paid (daily). An account made in the payment company's test area cannot be paid
+ * by the live key, but stayed marked as ready after the switch, so its tradie would have been offered jobs we could
+ * not pay them for (DECISIONS.md, 2026-12-23).
+ */
 async function refreshPayoutAccounts(db: Db, gatewayFor: GatewayFor): Promise<number> {
   const at = now();
-  const rows = await db.query<{ id: string; payout_account_id: string; country: "NZ" | "AU" }>(
-    `select t.id, t.payout_account_id, m.country
+  const rows = await db.query<{ id: string; payout_account_id: string; payouts_enabled: boolean; country: "NZ" | "AU" }>(
+    `select t.id, t.payout_account_id, t.payouts_enabled, m.country
        from public.tradies t join public.markets m on m.slug = t.market
-      where t.payout_account_id is not null and not t.payouts_enabled and t.payout_provider = 'stripe'
-        and (t.payout_checked_at is null or t.payout_checked_at <= $1::timestamptz)
+      where t.payout_account_id is not null and t.payout_provider = 'stripe' and t.status <> 'removed'
+        and (t.payout_checked_at is null or t.payout_checked_at <= case when t.payouts_enabled then $2::timestamptz else $1::timestamptz end)
+      order by t.payouts_enabled, t.payout_checked_at nulls first
       limit 25`,
-    [addHours(at, -1).toISOString()],
+    [addHours(at, -1).toISOString(), addHours(at, -24).toISOString()],
   );
   let enabled = 0;
   for (const row of rows) {
@@ -294,10 +301,15 @@ async function refreshPayoutAccounts(db: Db, gatewayFor: GatewayFor): Promise<nu
     if (!gateway || gateway.provider !== "stripe") continue;
     try {
       const status = await gateway.payoutAccountStatus(row.payout_account_id);
+      if (row.payouts_enabled && !status.payoutsEnabled) {
+        await payoutAccountStopped(db, row.id, "stopped");
+        continue;
+      }
       await savePayoutAccount(db, row.id, { provider: "stripe", accountId: row.payout_account_id, payoutsEnabled: status.payoutsEnabled });
-      if (status.payoutsEnabled) enabled += 1;
-    } catch {
-      await db.query("update public.tradies set payout_checked_at = $2::timestamptz where id = $1::uuid", [row.id, at.toISOString()]);
+      if (status.payoutsEnabled && !row.payouts_enabled) enabled += 1;
+    } catch (error) {
+      if (row.payouts_enabled && payoutAccountMissing(error)) await payoutAccountStopped(db, row.id, "missing");
+      else await db.query("update public.tradies set payout_checked_at = $2::timestamptz where id = $1::uuid", [row.id, at.toISOString()]);
     }
   }
   return enabled;

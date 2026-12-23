@@ -9,6 +9,27 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-23 — A tradie marked as ready to be paid is checked every day, and sign-in codes really are blanked
+
+Joe asked on 23 December 2026 for the whole app to be tested again after the bank details errors. No price or fee changed.
+
+- **A tradie who set up bank details while Stripe was in test mode stayed "Bank details set up"** after the live key went
+  in, so they would have been offered jobs we could not pay them for (found on Clark and Co). The timer only asked about
+  accounts still waiting. It now asks about finished ones once a day too. One Stripe does not know, or has stopped paying,
+  is marked not ready, the team gets one queue item, and the tradie sees "Add bank details" again
+  (`src/lib/tradies/payout-account.ts`). An outage or a permissions error changes nothing. The account number is kept, so
+  a wrong key put right marks everybody ready again by itself.
+- A tradie whose payouts page Stripe refuses to open was told "nothing to change here in demo mode". They now get the
+  real reason, and Joe is emailed when it is a fault.
+- **Sign-in codes are blanked in the message log once sent**, in the subject and the body, as the page and the privacy
+  policy already said. Before, only links were.
+- Admin shows the name of the team member who saw a record check or dealt with a queue item, not their id.
+- The first choice and backup note on Admin > Tradies was garbled. Fixed.
+
+Tests: `tests/unit/payout-setup.test.ts`, `tests/unit/failures.test.ts`.
+
+---
+
 ## 2026-12-23 — A tradie's test-area payout account is replaced on Stripe's real wording
 
 Ohmwards pressed "Add bank details" on 23 December 2026, the first try on the live key, and got an error. The 15

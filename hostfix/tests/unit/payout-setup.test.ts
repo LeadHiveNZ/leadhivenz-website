@@ -1,8 +1,9 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setUpPayouts } from "@/app/actions/tradie";
-import { setTestNow } from "@/lib/clock";
+import { openPayoutAccount, setUpPayouts } from "@/app/actions/tradie";
+import { addHours, setTestNow } from "@/lib/clock";
+import { runTick } from "@/lib/dispatch/tick";
 import type { PaymentsGateway } from "@/lib/payments/gateway";
 import { createStripeGateway } from "@/lib/payments/stripe-gateway";
 import { getTradie, savePayoutAccount } from "@/lib/tradies/service";
@@ -15,6 +16,7 @@ import { liveMarket, makeTradie, MONDAY_10AM } from "./factory";
  */
 
 const world = vi.hoisted(() => ({ db: null as unknown, tradieId: "", gateway: null as unknown, failures: [] as string[] }));
+vi.mock("next/cache", async (original) => ({ ...(await original<typeof import("next/cache")>()), revalidatePath: () => {} }));
 vi.mock("next/navigation", async (original) => ({
   ...(await original<typeof import("next/navigation")>()),
   redirect: (url: string) => { throw new Error(`REDIRECT ${url}`); },
@@ -59,7 +61,7 @@ beforeEach(async () => {
     requests.push(line);
     if (line === "POST /v1/accounts") keys.push(String(req.headers["idempotency-key"]));
     const { status, body, headers = {} }: { status: number; body: unknown; headers?: Record<string, string> } =
-      line === "GET /v1/accounts/acct_test1" ? answer
+      line === "GET /v1/accounts/acct_test1" || line === "POST /v1/accounts/acct_test1/login_links" ? answer
         : line === "POST /v1/accounts" ? create(keys.at(-1)!)
           : { status: 200, body: { object: "account_link", url: "https://connect.stripe.com/setup/x" } };
     req.resume();
@@ -143,5 +145,58 @@ describe("a tradie presses Add bank details", () => {
     create = () => ({ status: 400, body: { error: { type: "invalid_request_error", message: "Something else" } } });
     expect((await press()).message).toMatch(/could not be opened just now/);
     expect(keys).toHaveLength(1);
+  });
+});
+
+describe("a tradie already marked as ready to be paid", () => {
+  const tick = () => runTick(t.db, { gatewayFor: () => world.gateway as PaymentsGateway, log: { error: () => {} } });
+  const ready = async () => (await getTradie(t.db, world.tradieId))!.payoutsEnabled;
+  const queued = () => t.db.query<{ summary: string }>("select summary from public.exceptions where tradie_id = $1::uuid and status = 'open' and dedupe_key like 'payouts_stopped:%'", [world.tradieId]);
+  beforeEach(async () => {
+    await savePayoutAccount(t.db, world.tradieId, { provider: "stripe", accountId: "acct_test1", payoutsEnabled: true });
+    setTestNow(addHours(MONDAY_10AM, 25));
+  });
+
+  it("with an account from the test area is marked not ready, the team is told once, and they can add it again", async () => {
+    answer = noAccess;
+    await tick();
+    expect(await ready()).toBe(false);
+    expect((await queued()).map((row) => row.summary)).toEqual([expect.stringContaining("Sparky was marked as ready to be paid")]);
+    setTestNow(addHours(MONDAY_10AM, 27));
+    await tick();
+    expect(await queued()).toHaveLength(1);
+    await expect(press()).rejects.toThrow("REDIRECT https://connect.stripe.com/setup/x");
+    expect(await savedAccount()).toBe("acct_live1");
+  });
+
+  it("whose payouts Stripe has stopped is marked not ready, and is ready again by itself once Stripe says so", async () => {
+    answer = { status: 200, body: { id: "acct_test1", object: "account", payouts_enabled: false } };
+    await tick();
+    expect(await ready()).toBe(false);
+    expect((await queued())[0]!.summary).toContain("has stopped paying out to Sparky");
+    answer = { status: 200, body: { id: "acct_test1", object: "account", payouts_enabled: true, capabilities: { transfers: "active" } } };
+    setTestNow(addHours(MONDAY_10AM, 27));
+    await tick();
+    expect(await ready()).toBe(true);
+    expect(await savedAccount()).toBe("acct_test1");
+  });
+
+  it("stays ready through an outage, and is asked about once a day at most", async () => {
+    answer = { status: 403, body: { error: { type: "invalid_request_error", message: "The provided key does not have the required permissions for this endpoint." } } };
+    await tick();
+    expect(await ready()).toBe(true);
+    expect(await queued()).toHaveLength(0);
+    requests = [];
+    setTestNow(addHours(MONDAY_10AM, 30));
+    await tick();
+    expect(requests).toEqual([]);
+  });
+
+  it("who opens their payouts page with a test-area account is told to add it again, not that this is the demo", async () => {
+    answer = noAccess;
+    const result = await openPayoutAccount({}, new FormData());
+    expect(result.message).toMatch(/need to be added again/);
+    expect(await ready()).toBe(false);
+    expect(world.failures).toEqual([]);
   });
 });

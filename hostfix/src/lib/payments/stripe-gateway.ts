@@ -760,11 +760,7 @@ export function createStripeGateway(account: StripeAccount): PaymentsGateway {
     },
 
     async payoutDashboardUrl(accountId) {
-      try {
-        return (await stripe.accounts.createLoginLink(accountId)).url;
-      } catch {
-        return null;
-      }
+      return (await stripe.accounts.createLoginLink(accountId)).url;
     },
 
     async transfer(input) {

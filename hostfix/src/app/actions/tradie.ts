@@ -24,6 +24,7 @@ import { now } from "@/lib/clock";
 import { paymentsFor } from "@/lib/payments";
 import { payoutAccountMissing, PayoutsNotApproved } from "@/lib/payments/gateway";
 import { fileFromForm, saveInsuranceCertificate } from "@/lib/tradies/certificate";
+import { payoutAccountStopped } from "@/lib/tradies/payout-account";
 import { agreeToAgreement, getTradie, saveLicence, savePayoutAccount, setTradieAreas, setTradiePaused, TradieError, updateTradie } from "@/lib/tradies/service";
 import { reportFailure } from "@/lib/ops/failures";
 
@@ -449,7 +450,12 @@ export async function openPayoutAccount(_previous: FormState, _formData: FormDat
   try {
     url = await gateway.payoutDashboardUrl(tradie.payoutAccountId);
   } catch (error) {
-    await reportFailure({ area: "Payments", what: "Opening a tradie's payout account failed", effect: "A tradie pressed to see their payouts and got an error.", error });
+    if (payoutAccountMissing(error)) {
+      await payoutAccountStopped(db, tradie.id, "missing");
+      revalidatePath("/tradie", "layout");
+      return { message: "Your bank details need to be added again. Go to your profile and press \"Add bank details\"." };
+    }
+    await reportFailure({ area: "Payments", what: "Opening a tradie's payout account failed", effect: "A tradie pressed to see their payouts and got an error.", error, details: [{ label: "Tradie", value: tradie.businessName }] });
     return { message: "That page could not be opened just now. Please try again." };
   }
   if (!url) return { message: "There is nothing to change here in demo mode." };

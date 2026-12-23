@@ -201,13 +201,14 @@ test.describe("robots", () => {
   test("a form sent faster than a person could type is not saved", async ({ page }) => {
     const owner = ownerDetails({ name: "Robot Too Fast" });
     await page.goto("/owners");
-    // Wait for the page to finish starting up, then submit straight away.
     await expect(page.locator('input[name="startedAt"]')).not.toHaveValue("");
-    await page.locator('input[name="startedAt"]').evaluate((input: HTMLInputElement) => {
-      input.value = String(Date.now());
-    });
     await fillOwnerForm(page, owner);
-    await priceListButton(page).click();
+    // The start time is set and the button pressed in one step. Playwright's own click first scrolls the button into
+    // view and waits for it to stop moving, which can take longer than the time a robot is allowed to give itself away.
+    await priceListButton(page).evaluate((button: HTMLButtonElement) => {
+      button.form!.querySelector<HTMLInputElement>('input[name="startedAt"]')!.value = String(Date.now());
+      button.click();
+    });
     await expect(page).toHaveURL(`${BASE}/owners/thanks`);
 
     await signIn(page);
