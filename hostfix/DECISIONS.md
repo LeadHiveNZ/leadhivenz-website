@@ -17,6 +17,14 @@ access to account 'acct_...' (or that account does not exist)". `payoutAccountMi
 now counts both, and `setUpPayouts` makes a new account. An outage, a permissions error, or an account that can
 already be paid still changes nothing. Owners' customers do answer `resource_missing`, so that part is unchanged.
 
+Later that day the next block showed: Stripe had not approved HOSTFIX LIMITED's own Connect set-up, so it refused to
+make any live tradie account. Only the founder can finish that, in the Stripe dashboard (`SETUP.md`, step 6).
+
+- Until it is approved, a tradie is told bank details can't be added just yet and nothing is wrong at their end, and
+  the alert to Joe says what to finish (`PayoutsNotApproved`). Payout alerts now name the tradie.
+- Stripe repeats a saved refusal for the same request key for 24 hours, so a tradie who tried before the approval would
+  have kept getting it afterwards. `createPayoutAccount` spots a repeated refusal and asks again with a new key.
+
 Tests: `tests/unit/payout-setup.test.ts`.
 
 ---

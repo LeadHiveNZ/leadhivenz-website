@@ -34,26 +34,37 @@ const t = testDb();
 let server: http.Server;
 let requests: string[];
 let answer: { status: number; body: unknown };
+/** What Stripe says to making a new account, given the request's idempotency key. */
+let create: (key: string) => { status: number; body: unknown; headers?: Record<string, string> };
+let keys: string[];
 
 const noAccess = {
   status: 403,
   body: { error: { type: "invalid_request_error", message: "The provided key 'sk_live_***DI7D' does not have access to account 'acct_test1' (or that account does not exist). Application access may have been revoked." } },
 };
 
+/** Stripe's words on the live key, 23 Dec 2026. */
+const notApproved = {
+  error: { type: "invalid_request_error", message: "Creating live connected accounts requires an approved Connect platform setup. Go to https://dashboard.stripe.com/connect/accounts/overview to check your setup status. Complete any remaining tasks, and if you haven't submitted your setup, follow the Dashboard prompt to submit it." },
+};
+
 beforeEach(async () => {
   setTestNow(MONDAY_10AM);
   requests = [];
+  keys = [];
+  create = () => ({ status: 200, body: { id: "acct_live1", object: "account" } });
   world.failures = [];
   server = http.createServer((req, res) => {
     const line = `${req.method} ${(req.url ?? "").split("?")[0]}`;
     requests.push(line);
-    const { status, body } =
+    if (line === "POST /v1/accounts") keys.push(String(req.headers["idempotency-key"]));
+    const { status, body, headers = {} }: { status: number; body: unknown; headers?: Record<string, string> } =
       line === "GET /v1/accounts/acct_test1" ? answer
-        : line === "POST /v1/accounts" ? { status: 200, body: { id: "acct_live1", object: "account" } }
+        : line === "POST /v1/accounts" ? create(keys.at(-1)!)
           : { status: 200, body: { object: "account_link", url: "https://connect.stripe.com/setup/x" } };
     req.resume();
     req.on("end", () => {
-      res.writeHead(status, { "content-type": "application/json" });
+      res.writeHead(status, { "content-type": "application/json", ...headers });
       res.end(JSON.stringify(body));
     });
   });
@@ -105,5 +116,32 @@ describe("a tradie presses Add bank details", () => {
     answer = noAccess;
     expect(await press()).toHaveProperty("message");
     expect(await savedAccount()).toBe("acct_test1");
+  });
+
+  it("before Stripe has approved HostFix, they are told it is not open yet, and Joe is told what to finish", async () => {
+    answer = noAccess;
+    create = () => ({ status: 400, body: notApproved });
+    const result = await press();
+    expect(result.message).toMatch(/^Bank details can't be added just yet\. Nothing is wrong at your end/);
+    expect(world.failures).toEqual(["Stripe has not approved HostFix to pay tradies yet"]);
+    expect(await savedAccount()).toBe("acct_test1");
+  });
+
+  it("once approved, Stripe repeating yesterday's refusal for the old key does not stop them", async () => {
+    answer = noAccess;
+    create = (key) => (key === `hostfix-account-${world.tradieId}`
+      ? { status: 400, body: notApproved, headers: { "idempotent-replayed": "true" } }
+      : { status: 200, body: { id: "acct_live1", object: "account" } });
+    await expect(press()).rejects.toThrow("REDIRECT https://connect.stripe.com/setup/x");
+    expect(new Set(keys).size).toBe(2);
+    expect(await savedAccount()).toBe("acct_live1");
+    expect(world.failures).toEqual([]);
+  });
+
+  it("a first refusal is not asked again", async () => {
+    answer = noAccess;
+    create = () => ({ status: 400, body: { error: { type: "invalid_request_error", message: "Something else" } } });
+    expect((await press()).message).toMatch(/could not be opened just now/);
+    expect(keys).toHaveLength(1);
   });
 });

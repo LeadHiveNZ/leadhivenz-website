@@ -204,6 +204,9 @@ Do all of this in Stripe's **sandbox** first (its test area, where no real money
    responsible if a payment is disputed: the site is built for **you (the platform) to collect the money
    and pay tradies afterwards**, with tradies using Stripe's own simple page to enter their bank details.
    (The exact wording of Stripe's questions could not be confirmed.)
+   In live mode Stripe must also **approve** this set-up before any tradie can add bank details: check
+   https://dashboard.stripe.com/connect/accounts/overview for tasks left to do. Then add HostFix's name, colour
+   and icon in the **Connect settings**, which Stripe's bank details page needs before the first tradie uses it.
 6. Switch on the **customer portal**, which is the page owners use to change their card:
    **Settings > Billing > Customer portal**. Allow customers to **update payment methods** and **view
    invoices**. Save it. (It has to be saved once in the sandbox and once in live mode.)
