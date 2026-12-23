@@ -9,6 +9,18 @@ price, a fee or a promise, add a line here saying what and why.
 
 ---
 
+## 2026-12-23 — A tradie's test-area payout account is replaced on Stripe's real wording
+
+Ohmwards pressed "Add bank details" on 23 December 2026, the first try on the live key, and got an error. The 15
+December fix looked for `resource_missing`, but for a payout account Stripe answers "The provided key does not have
+access to account 'acct_...' (or that account does not exist)". `payoutAccountMissing` (`src/lib/payments/gateway.ts`)
+now counts both, and `setUpPayouts` makes a new account. An outage, a permissions error, or an account that can
+already be paid still changes nothing. Owners' customers do answer `resource_missing`, so that part is unchanged.
+
+Tests: `tests/unit/payout-setup.test.ts`.
+
+---
+
 ## 2026-12-22 — Reporting a problem: jobs show where you tap, a search box, and the price and send button stay on screen
 
 Joe agreed on 22 December 2026 after a phone review: tapping a kind of problem opened its jobs below all 18 tiles, off the

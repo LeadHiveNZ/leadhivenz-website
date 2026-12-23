@@ -22,7 +22,7 @@ import { addCertificates } from "@/lib/jobs/certificates";
 import { getMarket } from "@/lib/markets/store";
 import { now } from "@/lib/clock";
 import { paymentsFor } from "@/lib/payments";
-import { missingAtProvider } from "@/lib/payments/gateway";
+import { payoutAccountMissing } from "@/lib/payments/gateway";
 import { fileFromForm, saveInsuranceCertificate } from "@/lib/tradies/certificate";
 import { agreeToAgreement, getTradie, saveLicence, savePayoutAccount, setTradieAreas, setTradiePaused, TradieError, updateTradie } from "@/lib/tradies/service";
 import { reportFailure } from "@/lib/ops/failures";
@@ -405,11 +405,12 @@ export async function setUpPayouts(_previous: FormState, _formData: FormData): P
     let accountId = tradie.payoutProvider === gateway.provider ? tradie.payoutAccountId : null;
     if (accountId) {
       // An account made while Stripe was in test mode is unknown to the live key: start a new one
-      // (DECISIONS.md, 2026-12-15). Any other error is passed on, so a Stripe outage forgets nothing.
+      // (DECISIONS.md, 2026-12-23). Any other error is passed on, so a Stripe outage forgets nothing, and an
+      // account that can already be paid is never replaced here.
       try {
         await gateway.payoutAccountStatus(accountId);
       } catch (error) {
-        if (!missingAtProvider(error)) throw error;
+        if (tradie.payoutsEnabled || !payoutAccountMissing(error)) throw error;
         accountId = null;
       }
     }

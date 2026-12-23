@@ -115,6 +115,19 @@ export function missingAtProvider(error: unknown): boolean {
   return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "resource_missing";
 }
 
+/**
+ * The same question for a tradie's payout account. Stripe words this one differently: asked with the live key for
+ * an account made in the test area, it says the key "does not have access to account 'acct_...' (or that account
+ * does not exist)", a 403 (seen live, 23 Dec 2026). A key that is merely short of a permission has other words
+ * and does not count, nor does an outage.
+ */
+export function payoutAccountMissing(error: unknown): boolean {
+  if (missingAtProvider(error)) return true;
+  if (typeof error !== "object" || error === null) return false;
+  const { code, message } = error as { code?: unknown; message?: unknown };
+  return code === "account_invalid" || (typeof message === "string" && /does not have access to account 'acct_/.test(message));
+}
+
 export type TierForBilling = { id: string; key: string; name: string; priceCents: number; providerProductId: string | null };
 
 export interface PaymentsGateway {
