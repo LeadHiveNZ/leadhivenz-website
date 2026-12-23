@@ -12,6 +12,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
 import { findTrade, trades } from "@config/trades";
 import { requireStaff } from "@/lib/auth/current";
+import { staffNames } from "@/lib/auth/users";
 import { now } from "@/lib/clock";
 import { getDb } from "@/lib/db";
 import { fileStoreReady } from "@/lib/files/store";
@@ -66,6 +67,7 @@ export default async function StaffTradiePage({ params, searchParams }: { params
   const card = (await scorecards(db, market.slug)).find((candidate) => candidate.tradieId === tradie.id);
   const jobs = await listJobsForTradie(db, tradie.id, { limit: 12 });
   const at = now();
+  const names = await staffNames(db, [tradie.recordCheckSeenBy]);
   const noShows = await recentNoShows(db, tradie.id, at);
   // Jobs the app could not confirm (DECISIONS.md, 2026-11-19), and whether an unanswered one is paid without the team.
   const flagged = await recentFlags(db, tradie.id, at);
@@ -94,7 +96,7 @@ export default async function StaffTradiePage({ params, searchParams }: { params
     {
       ok: Boolean(tradie.recordCheckSeenAt),
       label: tradie.recordCheckSeenAt
-        ? `Criminal record check seen (${tradie.recordCheckSeenBy ?? "staff"}, ${formatDate(tradie.recordCheckSeenAt, market.timezone)})`
+        ? `Criminal record check seen (${names.get(tradie.recordCheckSeenBy ?? "") ?? "the team"}, ${formatDate(tradie.recordCheckSeenAt, market.timezone)})`
         : "Criminal record check seen",
       fix: "They request it free from the Ministry of Justice (up to 20 working days) and send it to you. Look at it, then press \"I've seen their record check\" below. Only that note is kept.",
     },

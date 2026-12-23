@@ -104,3 +104,14 @@ export function actorFor(viewer: Viewer, as: "owner" | "tradie" | "staff"): stri
   if (as === "tradie" && viewer.tradieId) return `tradie:${viewer.tradieId}`;
   return `staff:${viewer.user.id}`;
 }
+
+/**
+ * The names to show for "staff:<id>" labels saved with a note or a decision. Labels of anyone not found are left out,
+ * so a screen can fall back to its own words and never shows a raw id.
+ */
+export async function staffNames(db: Db, actors: (string | null)[]): Promise<Map<string, string>> {
+  const ids = [...new Set(actors.flatMap((actor) => /^staff:([0-9a-f-]{36})$/.exec(actor ?? "")?.[1] ?? []))];
+  if (ids.length === 0) return new Map();
+  const rows = await db.query<{ id: string; name: string }>("select id, name from public.users where id = any($1::uuid[])", [ids]);
+  return new Map(rows.filter((row) => row.name).map((row) => [`staff:${row.id}`, row.name]));
+}

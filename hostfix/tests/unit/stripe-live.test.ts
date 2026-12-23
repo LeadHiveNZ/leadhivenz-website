@@ -372,7 +372,7 @@ describe.skipIf(!RUN)("the app's money code against Stripe's real test area", ()
     }
     // The sandbox's finished account: can be paid.
     expect(await gateway.payoutAccountStatus(PAYEE)).toMatchObject({ payoutsEnabled: true });
-    note(`The tradie's Stripe dashboard link: ${(await gateway.payoutDashboardUrl(PAYEE)) ? "given" : "not available for this account"}`);
+    note(`The tradie's Stripe dashboard link: ${(await gateway.payoutDashboardUrl(PAYEE).catch(() => null)) ? "given" : "not available for this account"}`);
   });
 
   it("a goodwill credit lands on the owner's Stripe balance", { timeout: 60_000 }, async () => {

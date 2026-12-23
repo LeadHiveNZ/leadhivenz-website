@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
 import { TradeButtons } from "@/components/jobs/TradeButtons";
 import { requireStaff } from "@/lib/auth/current";
+import { staffNames } from "@/lib/auth/users";
 import { MINUTE, now } from "@/lib/clock";
 import { getDb } from "@/lib/db";
 import { lastTick } from "@/lib/dispatch/tick";
@@ -29,6 +30,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Search
   const db = await getDb();
   const showDone = query.show === "done";
   const items = await listExceptions(db, { status: showDone ? "resolved" : "open", limit: 150 });
+  const names = await staffNames(db, items.map((item) => item.resolvedBy));
   const markets = new Map((await listMarkets(db)).map((market) => [market.slug, market]));
   const zone = (slug: string | null) => (slug ? markets.get(slug)?.timezone : undefined) ?? [...markets.values()][0]?.timezone ?? "Pacific/Auckland";
   const at = now();
@@ -150,7 +152,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Search
                 </>
               ) : (
                 <p className="mt-2 text-sm text-muted">
-                  Dealt with by {item.resolvedBy === "system" ? "the system" : (item.resolvedBy ?? "someone")}
+                  Dealt with by {item.resolvedBy === "system" ? "the system" : (names.get(item.resolvedBy ?? "") ?? "the team")}
                   {item.resolvedAt ? ` on ${formatDateTime(item.resolvedAt, zone(item.market))}` : ""}
                   {item.resolutionNote ? `: ${item.resolutionNote}` : "."}
                   {item.jobId && (

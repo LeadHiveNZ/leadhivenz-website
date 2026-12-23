@@ -226,6 +226,12 @@ export function redactLinks(body: string): string {
   return body.replace(/(\/(?:o|j|q|s)\/)[A-Za-z0-9._-]+/g, "$1...");
 }
 
+/** What is kept of a message once it has gone: no one-tap links and, in a sign-in message, no code (the email has it in the subject too). */
+export function redactSent(template: string, words: string): string {
+  const linked = redactLinks(words);
+  return template === "sign_in_code" ? linked.replace(/\b\d{6}\b/g, "......") : linked;
+}
+
 /**
  * Sends everything that is due. Safe to call from anywhere, any number of
  * times: each message is claimed first, so two callers never send it twice.
@@ -317,9 +323,12 @@ export async function flushOutbox(db: Db, deps: FlushDeps = {}): Promise<{ sent:
             : null;
       await db.query(
         `update public.notifications
-            set status = 'sent', sent_at = $2::timestamptz, provider = $3, provider_message_id = $4, body = $5, error = null
+            set status = 'sent', sent_at = $2::timestamptz, provider = $3, provider_message_id = $4, body = $5, subject = $6, error = null
           where id = $1::uuid`,
-        [message.id, at.toISOString(), outcome?.provider ?? null, outcome?.messageId ?? null, redactLinks(message.body)],
+        [
+          message.id, at.toISOString(), outcome?.provider ?? null, outcome?.messageId ?? null,
+          redactSent(message.template, message.body), message.subject === null ? null : redactSent(message.template, message.subject),
+        ],
       );
       result.sent += 1;
     } catch (error) {
@@ -380,6 +389,10 @@ export async function listMessages(db: Db, filter: { jobId?: string; recipient?:
   );
   return rows.map((row) => ({
     id: row.id, createdAt: new Date(row.created_at), channel: row.channel, recipient: row.recipient, template: row.template,
-    status: row.status, body: row.body, subject: row.subject, audience: row.audience, jobId: row.job_id, error: row.error,
+    status: row.status,
+    // Sign-in codes sent before 23 Dec 2026 were stored with the code in them, so they are blanked again here.
+    body: row.status === "sent" && row.body !== null ? redactSent(row.template, row.body) : row.body,
+    subject: row.status === "sent" && row.subject !== null ? redactSent(row.template, row.subject) : row.subject,
+    audience: row.audience, jobId: row.job_id, error: row.error,
   }));
 }
